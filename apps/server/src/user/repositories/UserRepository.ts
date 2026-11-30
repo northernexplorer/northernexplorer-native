@@ -1,5 +1,4 @@
 import {EditProfileParams, ImageType, PointOfInterestSummary, UserEvents, UserType} from '@northernexplorer/types';
-import {hash, compare} from 'bcrypt';
 import {wrap} from '@mikro-orm/core';
 import {BaseRepository} from '../../core/BaseRepository';
 import {User} from '../entities/User';
@@ -23,51 +22,11 @@ export class UserRepository extends BaseRepository<User> {
 		});
 	}
 
-	async hashPassword(userPassword: string) {
-		return hash(userPassword, 12);
-	}
-
-	async checkPassword(userInput: string, storedHash: string) {
-		return compare(userInput, storedHash);
-	}
 	async getById(id: string) {
 		return this.findOneOrFail({id}, {populate: ['avatar', 'subscription', 'subscription.subscriptionLevel']});
 	}
 	async getByUsername(username: string) {
 		return this.findOneOrFail({username}, {populate: ['avatar', 'subscription', 'subscription.subscriptionLevel']});
-	}
-
-	async passwordValidation({
-		password,
-		confirmPassword,
-		oldPassword,
-		currentHash,
-	}: {
-		password: string;
-		confirmPassword: string;
-		oldPassword?: string;
-		currentHash?: string;
-	}) {
-		const isContextChange = oldPassword !== undefined;
-
-		if (password !== confirmPassword) {
-			throw new Error(isContextChange ? 'New password and confirmation password do not match' : 'Passwords do not match');
-		}
-
-		if (password.length < 8) {
-			throw new Error(isContextChange ? 'New password must be at least 8 characters long' : 'Password must be at least 8 characters long');
-		}
-
-		if (isContextChange && oldPassword === password) {
-			throw new Error('New password cannot be identical to your current password');
-		}
-
-		if (isContextChange && currentHash) {
-			const isValid = await this.checkPassword(oldPassword, currentHash);
-			if (!isValid) {
-				throw new Error('The current password you entered is incorrect');
-			}
-		}
 	}
 
 	async getAll({limit, offset}: {limit?: number; offset?: number}): Promise<UserType[]> {
@@ -96,7 +55,6 @@ export class UserRepository extends BaseRepository<User> {
 
 		return users.map(user => {
 			const plain = wrap(user).toObject();
-			delete (plain as {passwordHash?: string}).passwordHash;
 			const lastActive = lastActiveMap.get(user.id) || null;
 			const subscriptionStatus = user.subscription.subscriptionLevel.name || 'Core';
 

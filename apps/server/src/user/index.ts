@@ -8,6 +8,7 @@ export {Session} from './entities/Session';
 export {Subscription} from './entities/Subscription';
 export {SubscriptionLevel} from './entities/SubscriptionLevel';
 export {User} from './entities/User';
+export {UserService} from './entities/UserService';
 
 export {AvatarRepository} from './repositories/AvatarRepository';
 export {SessionRepository} from './repositories/SessionRepository';
@@ -15,6 +16,7 @@ export {SubscriptionRepository} from './repositories/SubscriptionRepository';
 export {SubscriptionFeatureRepository} from './repositories/SubscriptionFeatureRepository';
 export {SubscriptionLevelRepository} from './repositories/SubscriptionLevelRepository';
 export {UserRepository} from './repositories/UserRepository';
+export {UserServiceRepository} from './repositories/UserServiceRepository';
 
 export {CleanUsersHeartbeat} from './heartbeats/CleanUsersHeartbeat';
 export {CleanSessionsHeartbeat} from './heartbeats/CleanSessionsHeartbeat';
