@@ -2090,6 +2090,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@iabtcf/core@npm:^1.5.6":
+  version: 1.5.6
+  resolution: "@iabtcf/core@npm:1.5.6"
+  checksum: 10c0/e7bb104fab82c5c2a051986b51bf31577f6cc9ca84b5561612d649d4503aa7db21113e667c241cb9ec93c8fe9ce65e1266396174e2f64dd1105f91a097ffa85c
+  languageName: node
+  linkType: hard
+
 "@img/colour@npm:^1.1.0":
   version: 1.1.0
   resolution: "@img/colour@npm:1.1.0"
@@ -9292,6 +9299,7 @@ __metadata:
     react-native-device-info: "npm:^15.0.2"
     react-native-enriched-markdown: "npm:^1.1.1"
     react-native-gesture-handler: "npm:~3.3.0"
+    react-native-google-mobile-ads: "npm:^17.4.0"
     react-native-purchases: "npm:^10.4.4"
     react-native-reanimated: "npm:^4.7.1"
     react-native-safe-area-context: "npm:~5.11.1"
@@ -10291,6 +10299,23 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/6a710722f59eca293e2ff30852cbaf8fb4705712068c9ebb4d1d9d737cda61f175b2b0b452c9fab322d9e14efae3b6d0ab7c884439125b7f5cfb57934f7a65f8
+  languageName: node
+  linkType: hard
+
+"react-native-google-mobile-ads@npm:^17.4.0":
+  version: 17.4.0
+  resolution: "react-native-google-mobile-ads@npm:17.4.0"
+  dependencies:
+    "@iabtcf/core": "npm:^1.5.6"
+    use-deep-compare-effect: "npm:^1.8.1"
+  peerDependencies:
+    expo: ">=47.0.0"
+    react: "*"
+    react-native: ">=0.86.0"
+  peerDependenciesMeta:
+    expo:
+      optional: true
+  checksum: 10c0/fe159f786cd47de72a439214c8c16a6887366f26df08189b77f52100d579d705436dee6dbd13101faa873696fab12b4a38aa8b58067781d5f8d98dd2899f8900
   languageName: node
   linkType: hard
 

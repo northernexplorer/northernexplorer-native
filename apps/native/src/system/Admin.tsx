@@ -156,6 +156,13 @@ export function Admin() {
 					</View>
 					<Text style={styles.statLabel}>Debug Information</Text>
 				</Pressable>
+
+				<Pressable style={({pressed}) => [styles.card, pressed && styles.cardPressed]} onPress={() => router.push('/admin/article-ads')}>
+					<View style={[styles.iconBadge, {backgroundColor: '#e0f2fe'}]}>
+						<Ionicons name="megaphone-outline" size={24} color="#0284c7" />
+					</View>
+					<Text style={styles.statLabel}>Article Advertising</Text>
+				</Pressable>
 			</View>
 		</View>
 	);

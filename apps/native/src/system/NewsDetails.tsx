@@ -5,6 +5,7 @@ import {formatDate, Spinner} from '@northernexplorer/tools-web';
 import {Markdown} from '~/layout/Layout';
 import {useApiFetch} from '~/core/useApiFetch';
 import {styles} from '~/location/PointOfInterestDetails/styles';
+import {ArticleAds} from '~/system/ArticleAds';
 
 export function NewsDetails() {
 	const {url} = useLocalSearchParams<{url: string}>();
@@ -23,11 +24,13 @@ export function NewsDetails() {
 				<View style={styles.metaContainer}>
 					<Text style={styles.metaLabel}>Created At: {formatDate(data.createdAt)}</Text>
 					<Text style={styles.metaLabel}>Updated At: {formatDate(data.updatedAt)}</Text>
-					<Text style={styles.metaLabel}>Category: {data.category.name}</Text>
+				<Text style={styles.metaLabel}>Category: {data.category.name}</Text>
 				</View>
 
 				<View style={styles.divider} />
-				<Markdown content={data.content} />
+				<ArticleAds categoryId={data.category.id}>
+					<Markdown content={data.content} />
+				</ArticleAds>
 			</View>
 		</View>
 	);

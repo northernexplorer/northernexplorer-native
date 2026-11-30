@@ -10,107 +10,164 @@ const apiCache = new Map<string, unknown>();
 
 export interface UseApiFetchOptions {
 	skip?: boolean;
+	fresh?: boolean;
+	silent?: boolean;
+	requestScope?: string;
 }
+
+export type ArticleAdsResponse = {
+	topCode: string;
+	bottomCode: string;
+	androidTopAdUnitId: string;
+	androidBottomAdUnitId: string;
+	iosTopAdUnitId: string;
+	iosBottomAdUnitId: string;
+} | null;
+
+type UseApiFetchResult<T> = {
+	data: T | null;
+	loading: boolean;
+	error: Error | null;
+	refetch: () => Promise<void>;
+};
+
+type FetchState<T> = {
+	key: string | null;
+	data: T | null;
+	loading: boolean;
+	error: Error | null;
+};
+
+export function useApiFetch<TResponse>(
+	category: 'system',
+	controller: 'ArticleAdsController',
+	method: 'getForCategory',
+	params: {categoryId: string} | null,
+	options?: UseApiFetchOptions,
+): UseApiFetchResult<TResponse>;
 
 export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K]>(
 	category: C,
 	controller: K,
 	method: M,
 	params: GetParams<C, K, M> | null,
+ 	options?: UseApiFetchOptions,
+): UseApiFetchResult<GetResponse<C, K, M>>;
+
+export function useApiFetch<TResponse = unknown>(
+	category: NonEmptyCategory,
+	controller: string,
+	method: string,
+	params: unknown | null,
 	options?: UseApiFetchOptions,
-) {
+): UseApiFetchResult<TResponse> {
 	const skip = Boolean(options?.skip);
+	const fresh = Boolean(options?.fresh);
+	const silent = Boolean(options?.silent);
+	const requestScope = options?.requestScope ?? '';
 	const {isOffline} = useIsOffline();
 	const authentication = useAuthentication();
 
 	const isSkipped = skip || params === null;
 	const serializedParams = !isSkipped && params ? JSON.stringify(params) : null;
-	const cacheKey =
+	const requestKey =
 		serializedParams !== null
-			? `${category}:${String(controller)}:${String(method)}:${authentication?.userId ?? 'anonymous'}:${serializedParams}`
+			? `${category}:${String(controller)}:${String(method)}:${authentication?.userId ?? 'anonymous'}:${serializedParams}:${requestScope}`
 			: null;
 
-	const cacheKeyRef = useRef(cacheKey);
-	cacheKeyRef.current = cacheKey;
+	const requestKeyRef = useRef(requestKey);
+	requestKeyRef.current = requestKey;
 
 	const paramsRef = useRef(params);
 	paramsRef.current = params;
 
 	const skipRef = useRef(skip);
 	skipRef.current = skip;
+	const freshRef = useRef(fresh);
+	freshRef.current = fresh;
+	const silentRef = useRef(silent);
+	silentRef.current = silent;
+	const requestIdRef = useRef(0);
 
 	// Type-safe helper to retrieve cached data without returning 'unknown'
-	const getCachedData = useCallback((key: string | null): GetResponse<C, K, M> | null => {
+	const getCachedData = useCallback((key: string | null): TResponse | null => {
 		if (key && apiCache.has(key)) {
-			return apiCache.get(key) as GetResponse<C, K, M>;
+			return apiCache.get(key) as TResponse;
 		}
 		return null;
 	}, []);
 
-	const [data, setData] = useState<GetResponse<C, K, M> | null>(() => (isSkipped ? null : getCachedData(cacheKey)));
-	const [loading, setLoading] = useState<boolean>(() => !isSkipped && !getCachedData(cacheKey));
-	const [error, setError] = useState<Error | null>(null);
+	const getInitialState = useCallback(
+		(key: string | null, shouldSkip: boolean): FetchState<TResponse> => {
+			const cached = !fresh && !shouldSkip ? getCachedData(key) : null;
+			return {
+				key,
+				data: cached,
+				loading: !shouldSkip && (fresh || cached === null),
+				error: null,
+			};
+		},
+		[fresh, getCachedData],
+	);
+	const [state, setState] = useState<FetchState<TResponse>>(() => getInitialState(requestKey, isSkipped));
+	const currentState = state.key === requestKey ? state : getInitialState(requestKey, isSkipped);
 
 	// Sync state when cacheKey or skip status changes
 	useEffect(() => {
 		if (isSkipped) {
-			setData(null);
-			setLoading(false);
+			setState({key: requestKey, data: null, loading: false, error: null});
 			return;
 		}
 
-		const cached = getCachedData(cacheKey);
-		if (cached !== null) {
-			setData(cached);
-			setLoading(false);
-		} else if (!cacheKey) {
-			setData(null);
-			setLoading(false);
-		}
-	}, [cacheKey, getCachedData, isSkipped]);
+		setState(getInitialState(requestKey, false));
+	}, [getInitialState, isSkipped, requestKey]);
 
 	const fetchData = useCallback(async () => {
-		if (skipRef.current) {
-			setLoading(false);
-			setData(null);
+		const currentRequestKey = requestKeyRef.current;
+		const requestId = ++requestIdRef.current;
+		const isCurrentRequest = (requestId: number) => requestIdRef.current === requestId && requestKeyRef.current === currentRequestKey;
+
+		if (skipRef.current || paramsRef.current === null) {
+			setState({key: currentRequestKey, data: null, loading: false, error: null});
 			return;
 		}
 
-		const currentCacheKey = cacheKeyRef.current;
 		const currentParams = paramsRef.current;
+		const shouldFetchFresh = freshRef.current;
+		const cached = shouldFetchFresh ? null : getCachedData(currentRequestKey);
 
 		if (isOffline) {
-			setLoading(false);
-			const cached = getCachedData(currentCacheKey);
-			if (cached !== null) {
-				setData(cached);
-			}
+			setState({key: currentRequestKey, data: cached, loading: false, error: null});
 			return;
 		}
 
-		if (!currentParams) {
-			setLoading(false);
-			setData(null);
-			return;
-		}
-
-		// Only show full loading state on initial load when cache is empty
-		if (!currentCacheKey || !apiCache.has(currentCacheKey)) {
-			setLoading(true);
-		}
-
-		setError(null);
+		setState({key: currentRequestKey, data: shouldFetchFresh ? null : cached, loading: shouldFetchFresh || cached === null, error: null});
 
 		try {
-			const result = await apiClient(category, controller, method, currentParams, 'GET');
+			const requestApi = apiClient as unknown as (
+				category: string,
+				controller: string,
+				method: string,
+				params: unknown,
+				requestType: 'GET',
+			) => Promise<unknown>;
+			const result = await requestApi(category, controller, method, currentParams, 'GET');
 
-			if (currentCacheKey) {
-				apiCache.set(currentCacheKey, result);
+			if (!isCurrentRequest(requestId)) return;
+
+			if (currentRequestKey && !shouldFetchFresh) {
+				apiCache.set(currentRequestKey, result);
 			}
-			setData(result as GetResponse<C, K, M>);
+			setState({key: currentRequestKey, data: result as TResponse, loading: false, error: null});
 		} catch (err) {
 			const e = err instanceof Error ? err : new Error(typeof err === 'string' ? err : 'Network request failed');
-			setError(e);
+			if (!isCurrentRequest(requestId)) return;
+			setState(current => ({
+				key: currentRequestKey,
+				data: shouldFetchFresh ? null : current.key === currentRequestKey ? current.data : cached,
+				loading: false,
+				error: e,
+			}));
 
 			const msg = e.message.toLowerCase();
 
@@ -124,6 +181,8 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 				msg.includes('networkerror') ||
 				msg.includes('load failed');
 
+			if (silentRef.current) return;
+
 			if (!isNetworkError) {
 				const alertType = e.message.includes('Session Expired') ? 'warning' : 'error';
 				alertStore.showAlert({message: e.message, type: alertType});
@@ -131,7 +190,9 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 				console.log(`Silencing alert for network failure on ${String(method)}. Relying on cache.`);
 			}
 		} finally {
-			setLoading(false);
+			if (isCurrentRequest(requestId)) {
+				setState(current => (current.key === currentRequestKey ? {...current, loading: false} : current));
+			}
 		}
 	}, [
 		category,
@@ -139,6 +200,9 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 		method,
 		serializedParams,
 		skip,
+		fresh,
+		silent,
+		requestScope,
 		isOffline,
 		authentication?.accessToken,
 		authentication?.refreshToken,
@@ -146,11 +210,15 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 		getCachedData,
 	]);
 
+	useEffect(() => () => {
+		requestIdRef.current++;
+	}, []);
+
 	useFocusEffect(
 		useCallback(() => {
 			fetchData();
 		}, [fetchData]),
 	);
 
-	return {data, loading, error, refetch: fetchData};
+	return {data: currentState.data, loading: currentState.loading, error: currentState.error, refetch: fetchData};
 }
