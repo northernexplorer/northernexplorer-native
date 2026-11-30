@@ -21,7 +21,7 @@ export function Logout() {
 		useCallback(() => {
 			const refreshToken = authRef.current?.refreshToken;
 			if (refreshToken) {
-				void mutateRef.current({refreshToken}).catch(error => console.error('Server logout failed:', error));
+				void mutateRef.current({refreshToken}, {anonymous: true}).catch(error => console.error('Server logout failed:', error));
 			}
 			dispatch(clearAuthentication());
 			dispatch(clearSubscription());

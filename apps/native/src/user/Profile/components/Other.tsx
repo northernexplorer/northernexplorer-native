@@ -1,4 +1,4 @@
-import {View, Text, Pressable} from 'react-native';
+import {Pressable, Text, View} from 'react-native';
 import React from 'react';
 import {router} from 'expo-router';
 import {useDispatch} from 'react-redux';
@@ -31,7 +31,7 @@ export function Other({username}: Props) {
 					onPress: async () => {
 						await mutate({username});
 						if (auth?.refreshToken) {
-							await logout({refreshToken: auth.refreshToken});
+							await logout({refreshToken: auth.refreshToken}, {anonymous: true});
 						}
 						dispatch(clearAuthentication());
 						dispatch(clearSubscription());

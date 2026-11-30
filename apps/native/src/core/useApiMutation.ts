@@ -1,6 +1,6 @@
 import {useState} from 'react';
-import {ROUTES, GetParams, NonEmptyCategory} from '@northernexplorer/types';
-import {apiClient} from '~/core/apiClient';
+import {GetParams, NonEmptyCategory, ROUTES} from '@northernexplorer/types';
+import {apiClient, ApiClientOptions} from '~/core/apiClient';
 import {alertStore} from '~/core/alertStore';
 import {useIsOffline} from '~/core/ConnectivityProvider';
 
@@ -12,14 +12,14 @@ export function useApiMutation<C extends NonEmptyCategory, K extends keyof ROUTE
 	const {isOffline} = useIsOffline();
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<Error | null>(null);
-	const mutate = async (params: GetParams<C, K, M>) => {
+	const mutate = async (params: GetParams<C, K, M>, options?: ApiClientOptions) => {
 		if (isOffline) {
 			return;
 		}
 		setLoading(true);
 		setError(null);
 		try {
-			return await apiClient(category, controller, method, params, 'POST');
+			return await apiClient(category, controller, method, params, 'POST', options);
 		} catch (err) {
 			const e = err instanceof Error ? err : new Error(typeof err === 'string' ? err : 'Network request failed');
 			setError(e);
