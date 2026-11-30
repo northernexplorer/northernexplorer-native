@@ -14,7 +14,7 @@ import {
 } from '../location';
 import {Article, ArticleCategory, Migration, Notification, Report} from '../system';
 import {WeatherCache, WeatherWarningCache} from '../environment';
-import {Avatar, Session, Subscription, SubscriptionLevel, User} from '../user';
+import {Avatar, Session, Subscription, SubscriptionLevel, User, UserService} from '../user';
 
 export const entities = [
 	Avatar,
@@ -39,6 +39,7 @@ export const entities = [
 	SubscriptionLevel,
 	Article,
 	User,
+	UserService,
 	WeatherCache,
 	WeatherWarningCache,
 ];
