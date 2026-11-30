@@ -84,7 +84,7 @@ export class PointOfInterestController extends BaseController {
 		} = params;
 
 		let hasAdvancedAccess = false;
-		let showDraftsParsed = showDrafts === true || (showDrafts as unknown) === 'true';
+		let showDraftsParsed = false;
 
 		if (auth?.userId) {
 			const user = await this.repos.user.getById(auth.userId);
@@ -96,9 +96,7 @@ export class PointOfInterestController extends BaseController {
 				hasAdvancedAccess = true;
 			}
 
-			if (!user.roles?.includes(RolesEnum.Admin)) {
-				showDraftsParsed = false;
-			}
+			showDraftsParsed = !!user.roles?.includes(RolesEnum.Admin) && (showDrafts === true || (showDrafts as unknown) === 'true');
 		}
 
 		const maxAllowedDifficultyIndex = hasAdvancedAccess ? Object.values(SiteDifficultyEnum).length - 1 : 3;
@@ -214,7 +212,7 @@ export class PointOfInterestController extends BaseController {
 		} = params;
 
 		let hasAdvancedAccess = false;
-		let showDraftsParsed = showDrafts === true || (showDrafts as unknown) === 'true';
+		let showDraftsParsed = false;
 
 		if (auth?.userId) {
 			const user = await this.repos.user.getById(auth.userId);
@@ -226,9 +224,7 @@ export class PointOfInterestController extends BaseController {
 				hasAdvancedAccess = true;
 			}
 
-			if (!user.roles?.includes(RolesEnum.Admin)) {
-				showDraftsParsed = false;
-			}
+			showDraftsParsed = !!user.roles?.includes(RolesEnum.Admin) && (showDrafts === true || (showDrafts as unknown) === 'true');
 		}
 
 		const maxAllowedDifficultyIndex = hasAdvancedAccess ? Object.values(SiteDifficultyEnum).length - 1 : 3;
