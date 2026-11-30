@@ -23,7 +23,6 @@ const appReducer = combineReducers({
 
 const rootReducer = (state: ReturnType<typeof appReducer> | undefined, action: UnknownAction) => {
 	if (action.type === clearAuthentication.type) {
-		AsyncStorage.removeItem('persist:root');
 		const resetState = appReducer(undefined, action);
 		return {...resetState, location: state?.location ?? resetState.location};
 	}

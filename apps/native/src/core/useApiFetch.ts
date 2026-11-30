@@ -1,7 +1,8 @@
-import {useState, useCallback, useEffect, useRef} from 'react';
-import {ROUTES, GetParams, GetResponse, NonEmptyCategory} from '@northernexplorer/types';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {GetParams, GetResponse, NonEmptyCategory, ROUTES} from '@northernexplorer/types';
 import {useFocusEffect} from 'expo-router';
 import {apiClient} from '~/core/apiClient';
+import {store} from '~/core/store';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {alertStore} from '~/core/alertStore';
 import {useIsOffline} from '~/core/ConnectivityProvider';
@@ -70,14 +71,16 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 	}, [cacheKey, getCachedData, isSkipped]);
 
 	const fetchData = useCallback(async () => {
-		if (skipRef.current) {
-			setLoading(false);
-			setData(null);
-			return;
-		}
-
 		const currentCacheKey = cacheKeyRef.current;
 		const currentParams = paramsRef.current;
+		const requestAuthentication = authentication;
+		const isCurrentRequest = () =>
+			!skipRef.current &&
+			currentCacheKey !== null &&
+			cacheKeyRef.current === currentCacheKey &&
+			store.getState().authentication.data === requestAuthentication;
+
+		if (!isCurrentRequest()) return;
 
 		if (isOffline) {
 			setLoading(false);
@@ -103,12 +106,15 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 
 		try {
 			const result = await apiClient(category, controller, method, currentParams, 'GET');
+			if (!isCurrentRequest()) return;
 
 			if (currentCacheKey) {
 				apiCache.set(currentCacheKey, result);
 			}
 			setData(result as GetResponse<C, K, M>);
 		} catch (err) {
+			if (!isCurrentRequest()) return;
+
 			const e = err instanceof Error ? err : new Error(typeof err === 'string' ? err : 'Network request failed');
 			setError(e);
 
@@ -131,7 +137,7 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 				console.log(`Silencing alert for network failure on ${String(method)}. Relying on cache.`);
 			}
 		} finally {
-			setLoading(false);
+			if (isCurrentRequest()) setLoading(false);
 		}
 	}, [
 		category,

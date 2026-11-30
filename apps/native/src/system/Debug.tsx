@@ -1,6 +1,7 @@
 import React from 'react';
 import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect} from 'expo-router';
+import {formatTime} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityProvider';
@@ -42,7 +43,7 @@ export function Debug() {
 					<>
 						<InfoRow label="Node.js" value={data.nodeVersion} />
 						<InfoRow label="Platform" value={data.platform} />
-						<InfoRow label="Uptime" value={`${data.uptimeSeconds.toLocaleString()} seconds`} />
+						<InfoRow label="Uptime" value={formatTime(data.uptimeSeconds)} />
 						<InfoRow label="Resident memory" value={`${(data.memoryUsageBytes / 1024 / 1024).toFixed(1)} MB`} />
 						<InfoRow label="Checked at" value={new Date(data.checkedAt).toLocaleString()} />
 					</>
