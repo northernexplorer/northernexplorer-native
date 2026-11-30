@@ -48,7 +48,7 @@ const initialState: MapState = {
 	maxDifficultyIndex: null,
 	minCostIndex: 0,
 	maxCostIndex: COST_OPTIONS.length - 1,
-	showDrafts: false,
+	showDrafts: true,
 	measuring: false,
 };
 

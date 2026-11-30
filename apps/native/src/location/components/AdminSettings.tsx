@@ -11,7 +11,7 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 export function AdminSettings({description}: {description: string}) {
 	const dispatch = useDispatch();
 	const authentication = useAuthentication();
-	const {showDrafts = false} = useMap();
+	const {showDrafts = true} = useMap();
 
 	if (!authentication?.roles?.includes(RolesEnum.Admin)) {
 		return null;
