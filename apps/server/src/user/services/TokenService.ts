@@ -1,3 +1,4 @@
+import {randomUUID} from 'crypto';
 import jwt, {JwtPayload} from 'jsonwebtoken';
 import {config} from '../../config';
 
@@ -29,6 +30,7 @@ export class TokenService {
 	 */
 	generateRefreshToken(payload: Pick<TokenPayload, 'userId'>): string {
 		return jwt.sign(payload, config.REFRESH_SECRET, {
+			jwtid: randomUUID(),
 			expiresIn: '30d',
 		});
 	}
