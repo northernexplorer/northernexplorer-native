@@ -295,6 +295,26 @@ export function PhotoPreviewModal({
 		return () => imageWrapper.removeEventListener('wheel', handleWheel);
 	}, [imageData?.id, selectedImageId]);
 
+	useEffect(() => {
+		if (Platform.OS !== 'web' || isReporting) return;
+
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+			const {selectedIndex: index, totalImages: total, onPrevious: prevFn, onNext: nextFn} = navRef.current;
+			if (event.key === 'ArrowLeft' && index > 0) {
+				event.preventDefault();
+				prevFn();
+			} else if (event.key === 'ArrowRight' && index < total - 1) {
+				event.preventDefault();
+				nextFn();
+			}
+		};
+
+		window.addEventListener('keydown', handleKeyDown);
+		return () => window.removeEventListener('keydown', handleKeyDown);
+	}, [isReporting]);
+
 	const animatedImageStyle = useAnimatedStyle(() => ({
 		transform: [{translateX: translateX.value}, {translateY: translateY.value}, {scale: scale.value}],
 	}));
