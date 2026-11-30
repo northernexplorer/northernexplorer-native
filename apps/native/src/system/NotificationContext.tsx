@@ -17,11 +17,7 @@ const NotificationStatusContext = createContext<NotificationStatus>({
 export function NotificationProvider({children}: PropsWithChildren) {
 	const authentication = useAuthentication();
 
-	return (
-		<NotificationStatusProvider key={authentication?.userId ?? 'anonymous'} userId={authentication?.userId}>
-			{children}
-		</NotificationStatusProvider>
-	);
+	return <NotificationStatusProvider userId={authentication?.userId}>{children}</NotificationStatusProvider>;
 }
 
 function NotificationStatusProvider({children, userId}: PropsWithChildren<{userId?: string}>) {
@@ -58,7 +54,7 @@ function NotificationStatusProvider({children, userId}: PropsWithChildren<{userI
 	const refreshUnreadStatus = useCallback(() => refetch(), [refetch]);
 
 	return (
-		<NotificationStatusContext.Provider value={{hasUnread: data?.hasUnread ?? false, refreshUnreadStatus}}>
+		<NotificationStatusContext.Provider value={{hasUnread: userId ? (data?.hasUnread ?? false) : false, refreshUnreadStatus}}>
 			{children}
 		</NotificationStatusContext.Provider>
 	);
