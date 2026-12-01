@@ -12,6 +12,7 @@ import {AuthContext} from '../../core/types';
 import {BaseController} from '../../core/BaseController';
 import {Subscription} from '../entities/Subscription';
 import {User} from '../entities/User';
+import {UserService} from '../entities/UserService';
 import {Session} from '../entities/Session';
 import {Avatar} from '../entities/Avatar';
 
@@ -48,11 +49,11 @@ export class UserController extends BaseController {
 		const existingUserWithUsername = await this.repos.user.findByIdentifier(params.username.toLowerCase());
 		if (existingUserWithUsername) throw new Error('This username is already taken.');
 
-		await this.repos.user.passwordValidation({
+		await this.repos.userService.passwordValidation({
 			password: params.password,
 			confirmPassword: params.confirmPassword,
 		});
-		const passwordHash = await this.repos.user.hashPassword(params.password);
+		const passwordHash = await this.repos.userService.hashPassword(params.password);
 
 		const subscriptionLevel = await this.repos.subscriptionLevel.getByName('Core');
 
@@ -67,11 +68,11 @@ export class UserController extends BaseController {
 			birthday: params.birthday,
 			gender: params.gender,
 			isActive: false,
-			passwordHash,
 			subscription,
 		});
 
 		this.persist(user);
+		this.persist(new UserService({user, passwordHash, passwordCreatedAt: user.createdAt}));
 		await this.flush();
 
 		const activationToken = this.tokenService.generateToken({userId: user.id, email: user.email.toLowerCase()}, 'account_activation');
@@ -100,7 +101,8 @@ export class UserController extends BaseController {
 		if (!user) throw new Error("We couldn't find an account matching that information.");
 		if (!user.isActive) throw new Error("Your account isn't active yet. Please check your email for the activation link.");
 
-		const isPasswordValid = await this.repos.user.checkPassword(params.login.password, user.passwordHash);
+		const userService = await this.repos.userService.getByUser(user);
+		const isPasswordValid = await this.repos.userService.checkPassword(params.login.password, userService.passwordHash);
 		if (!isPasswordValid) throw new Error('Incorrect password. Please try again or tap forgot password to reset it.');
 
 		const accessToken = this.tokenService.generateAccessToken({
@@ -188,18 +190,16 @@ export class UserController extends BaseController {
 		const user = await this.repos.user.getByUsername(params.username.toLowerCase());
 		this.permissionService.canAccessProfile({targetId: user.id}, auth);
 
-		await this.repos.user.passwordValidation({
+		const userService = await this.repos.userService.getByUser(user);
+		await this.repos.userService.passwordValidation({
 			password: params.newPassword,
 			confirmPassword: params.confirmPassword,
 			oldPassword: params.currentPassword,
-			currentHash: user.passwordHash,
+			currentHash: userService.passwordHash,
 		});
 
-		const passwordHash = await this.repos.user.hashPassword(params.newPassword);
-
-		wrap(user).assign({
-			passwordHash,
-		});
+		userService.passwordHash = await this.repos.userService.hashPassword(params.newPassword);
+		userService.passwordCreatedAt = new Date();
 
 		await this.flush();
 
@@ -312,10 +312,7 @@ export class UserController extends BaseController {
 		const user = await this.repos.user.getByUsername(params.username.toLowerCase());
 		this.permissionService.canAccessProfile({targetId: user.id}, auth);
 
-		const safeUser = wrap(user).toObject();
-		delete (safeUser as Partial<typeof safeUser>).passwordHash;
-
-		return safeUser;
+		return wrap(user).toObject();
 	}
 
 	async refresh(params: Params<Route<'refresh'>>): Promise<Response<Route<'refresh'>>> {
@@ -405,16 +402,14 @@ export class UserController extends BaseController {
 		const user = await this.repos.user.getById(userId);
 		if (!user.isActive) throw new Error("Your account isn't active yet. Please check your email for the activation link.");
 
-		await this.repos.user.passwordValidation({
+		const userService = await this.repos.userService.getByUser(user);
+		await this.repos.userService.passwordValidation({
 			password: params.newPassword,
 			confirmPassword: params.confirmPassword,
 		});
 
-		const passwordHash = await this.repos.user.hashPassword(params.newPassword);
-
-		wrap(user).assign({
-			passwordHash,
-		});
+		userService.passwordHash = await this.repos.userService.hashPassword(params.newPassword);
+		userService.passwordCreatedAt = new Date();
 
 		await this.flush();
 

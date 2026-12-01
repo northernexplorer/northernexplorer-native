@@ -38,6 +38,8 @@ import {
 	SubscriptionRepository,
 	User,
 	UserRepository,
+	UserService,
+	UserServiceRepository,
 } from '../user';
 import {Article, ArticleRepository, Notification, NotificationRepository, Report, ReportRepository} from '../system';
 import {SubscriptionFeature} from '../user/entities/SubscriptionFeature';
@@ -67,6 +69,7 @@ export function repositories(em: EntityManager) {
 		subscriptionLevel: new SubscriptionLevelRepository(em, SubscriptionLevel),
 		article: new ArticleRepository(em, Article),
 		user: new UserRepository(em, User),
+		userService: new UserServiceRepository(em, UserService),
 		weather: new WeatherRepository(em, WeatherCache),
 	};
 }

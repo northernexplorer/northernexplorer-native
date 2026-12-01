@@ -9,7 +9,6 @@ type UserInput = {
 	lastName: string;
 	username: string;
 	email: string;
-	passwordHash: string;
 	isActive: boolean;
 	subscription: Subscription;
 	birthday: Date;
@@ -44,9 +43,6 @@ export class User {
 	@Property({type: 'datetime'})
 	createdAt = new Date();
 
-	@Property({type: 'text'})
-	passwordHash: string;
-
 	@Property({type: 'boolean'})
 	isActive: boolean = true;
 
@@ -70,7 +66,6 @@ export class User {
 		this.lastName = data.lastName;
 		this.username = data.username;
 		this.email = data.email;
-		this.passwordHash = data.passwordHash;
 		this.isActive = data.isActive;
 		this.subscription = data.subscription;
 		this.birthday = data.birthday;
