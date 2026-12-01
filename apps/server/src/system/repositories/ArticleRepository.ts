@@ -7,6 +7,14 @@ type CategoryPathRow = {
 	category_path: ArticleCategoryType[];
 };
 
+export type AdminArticleMetadata = Pick<Article, 'id' | 'version' | 'title' | 'url' | 'updatedAt'> & {
+	category: Pick<Article['category'], 'id' | 'name'>;
+	author: Pick<Article['author'], 'id' | 'username' | 'firstName' | 'lastName'>;
+	categoryPath: ArticleCategoryType[];
+};
+
+export type AdminArticleDetail = AdminArticleMetadata & Pick<Article, 'content' | 'createdAt'>;
+
 export class ArticleRepository extends BaseRepository<Article> {
 	private async getCategoryPaths(categoryName: ArticleCategoryName) {
 		const rows = await this.execute<CategoryPathRow[]>(
@@ -76,5 +84,87 @@ export class ArticleRepository extends BaseRepository<Article> {
 
 	getNewsHeadings(): Promise<ArticleHeadingType[]> {
 		return this.getArticleHeadings(ArticleCategoryName.News, {createdAt: 'desc'});
+	}
+
+	async getAdminArticles({limit, offset}: {limit: number; offset: number}): Promise<{items: AdminArticleMetadata[]; totalCount: number}> {
+		const [supportCategoryPaths, newsCategoryPaths] = await Promise.all([
+			this.getCategoryPaths(ArticleCategoryName.Support),
+			this.getCategoryPaths(ArticleCategoryName.News),
+		]);
+		const categoryPaths = new Map([...supportCategoryPaths, ...newsCategoryPaths]);
+		const categoryIds = [...categoryPaths.keys()];
+		const where = {category: {id: {$in: categoryIds}}};
+
+		const [articles, totalCount] = await Promise.all([
+			this.find(where, {
+				limit,
+				offset,
+				orderBy: {updatedAt: 'desc'},
+				fields: [
+					'id',
+					'version',
+					'title',
+					'url',
+					'createdAt',
+					'updatedAt',
+					'category.id',
+					'category.name',
+					'author.id',
+					'author.username',
+					'author.firstName',
+					'author.lastName',
+				],
+				populate: ['category', 'author'],
+			}),
+			this.count(where),
+		]);
+
+		return {
+			items: articles.map(article => ({...article, categoryPath: categoryPaths.get(article.category.id) ?? []})),
+			totalCount,
+		};
+	}
+
+	async getAdminArticleById(id: string): Promise<AdminArticleDetail> {
+		const [supportCategoryPaths, newsCategoryPaths] = await Promise.all([
+			this.getCategoryPaths(ArticleCategoryName.Support),
+			this.getCategoryPaths(ArticleCategoryName.News),
+		]);
+		const categoryPaths = new Map([...supportCategoryPaths, ...newsCategoryPaths]);
+		const categoryIds = [...categoryPaths.keys()];
+		const article = await this.findOneOrFail(
+			{id, category: {id: {$in: categoryIds}}},
+			{
+				fields: [
+					'id',
+					'version',
+					'content',
+					'title',
+					'url',
+					'createdAt',
+					'updatedAt',
+					'category.id',
+					'category.name',
+					'author.id',
+					'author.username',
+					'author.firstName',
+					'author.lastName',
+				],
+				populate: ['category', 'author'],
+			},
+		);
+
+		return Object.assign(article, {categoryPath: categoryPaths.get(article.category.id) ?? []});
+	}
+
+	async hasUrlInSection({url, articleId, section}: {url: string; articleId: string; section: ArticleCategoryName}) {
+		const categoryPaths = await this.getCategoryPaths(section);
+		return Boolean(
+			await this.findOne({
+				url,
+				id: {$ne: articleId},
+				category: {id: {$in: [...categoryPaths.keys()]}},
+			}),
+		);
 	}
 }

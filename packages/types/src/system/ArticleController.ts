@@ -32,6 +32,26 @@ export type ArticleHeadingType = {
 	categoryPath: ArticleCategoryType[];
 };
 
+export type AdminArticleAuthorType = Pick<UserType, 'id' | 'username' | 'firstName' | 'lastName'>;
+
+export type AdminArticleType = {
+	id: string;
+	version: number;
+	content: string;
+	title: string;
+	url: string;
+	createdAt: Date;
+	updatedAt: Date;
+	author: AdminArticleAuthorType;
+	category: ArticleCategoryType;
+	categoryPath: ArticleCategoryType[];
+};
+
+export type AdminArticleListItemType = Pick<
+	AdminArticleType,
+	'id' | 'version' | 'title' | 'url' | 'updatedAt' | 'author' | 'category' | 'categoryPath'
+>;
+
 export type ContactParams = {
 	name: string;
 	email: string;
@@ -42,7 +62,7 @@ export type ContactParams = {
 	website?: string;
 };
 
-export const SupportController = {
+export const ArticleController = {
 	getByUrl: {
 		params: {} as {url: string},
 		response: null as unknown as ArticleType,
@@ -58,6 +78,18 @@ export const SupportController = {
 	getNewsHeadings: {
 		params: {} as Record<string, never>,
 		response: null as unknown as ArticleHeadingType[],
+	},
+	getAllAdminPaginated: {
+		params: {} as {limit?: number; offset?: number},
+		response: null as unknown as {items: AdminArticleListItemType[]; totalCount: number},
+	},
+	getAdminById: {
+		params: {} as {id: string},
+		response: null as unknown as AdminArticleType,
+	},
+	editAdmin: {
+		params: {} as {id: string; title: string; url: string; content: string},
+		response: null as unknown as {success: boolean},
 	},
 	getCaptcha: {
 		params: {} as Record<string, never>,

@@ -25,8 +25,8 @@ export function Contact() {
 	const [errors, setErrors] = useState<Partial<Record<FormKeys, string>>>({});
 	const [submitted, setSubmitted] = useState(false);
 
-	const {mutate, loading} = useApiMutation('system', 'SupportController', 'contact');
-	const {data: captcha, loading: captchaLoading, refetch: refetchCaptcha} = useApiFetch('system', 'SupportController', 'getCaptcha', {});
+	const {mutate, loading} = useApiMutation('system', 'ArticleController', 'contact');
+	const {data: captcha, loading: captchaLoading, refetch: refetchCaptcha} = useApiFetch('system', 'ArticleController', 'getCaptcha', {});
 
 	useEffect(() => {
 		if (captcha?.captchaId) {

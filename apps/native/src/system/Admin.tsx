@@ -123,6 +123,13 @@ export function Admin() {
 					<Text style={styles.statLabel}>Registered Users</Text>
 				</Pressable>
 
+				<Pressable style={({pressed}) => [styles.card, pressed && styles.cardPressed]} onPress={() => router.push('/admin/articles')}>
+					<View style={[styles.iconBadge, {backgroundColor: '#e8eaf6'}]}>
+						<Ionicons name="newspaper-outline" size={24} color="#3949ab" />
+					</View>
+					<Text style={styles.statLabel}>Manage Articles</Text>
+				</Pressable>
+
 				{/* Countries Card */}
 				<Pressable style={({pressed}) => [styles.card, pressed && styles.cardPressed]} onPress={() => router.push('/admin/countries')}>
 					<View style={[styles.iconBadge, {backgroundColor: '#e0f7fa'}]}>
