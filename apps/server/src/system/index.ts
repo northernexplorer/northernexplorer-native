@@ -1,5 +1,5 @@
 export {StatusController} from './controllers/StatusController';
-export {SupportController} from './controllers/SupportController';
+export {ArticleController} from './controllers/ArticleController';
 export {ReportController} from './controllers/ReportController';
 export {NotificationController} from './controllers/NotificationController';
 

@@ -9,7 +9,7 @@ import {
 	OrganizationController,
 	ImageController,
 } from '../location';
-import {NotificationController, ReportController, StatusController, SupportController} from '../system';
+import {NotificationController, ReportController, StatusController, ArticleController} from '../system';
 import {SessionController, SubscriptionController, SubscriptionLevelController, UserController} from '../user';
 import {Repositories} from './repositories';
 import {BaseController} from './BaseController';
@@ -33,6 +33,6 @@ export const controllers: ControllerConstructor[] = [
 	SubscriptionController,
 	SessionController,
 	SubscriptionLevelController,
-	SupportController,
+	ArticleController,
 	WeatherController,
 ];

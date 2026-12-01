@@ -7,7 +7,7 @@ import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 
 export function Support() {
-	const {data, loading} = useApiFetch('system', 'SupportController', 'getHeadings', {});
+	const {data, loading} = useApiFetch('system', 'ArticleController', 'getHeadings', {});
 
 	const groupedData = useMemo(() => {
 		if (!data) return [];
