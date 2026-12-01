@@ -11,6 +11,12 @@ export function Admin() {
 	const router = useRouter();
 	const authentication = useAuthentication();
 	const {data, loading} = useApiFetch('system', 'StatusController', 'getOverview', {});
+	const {data: articlesData} = useApiFetch(
+		'system',
+		'ArticleController',
+		'getAllAdminPaginated',
+		authentication?.roles?.includes(RolesEnum.Admin) ? {limit: 1, offset: 0} : null,
+	);
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
@@ -127,6 +133,7 @@ export function Admin() {
 					<View style={[styles.iconBadge, {backgroundColor: '#e8eaf6'}]}>
 						<Ionicons name="newspaper-outline" size={24} color="#3949ab" />
 					</View>
+					<Text style={styles.statValue}>{articlesData?.totalCount ?? '—'}</Text>
 					<Text style={styles.statLabel}>Manage Articles</Text>
 				</Pressable>
 
