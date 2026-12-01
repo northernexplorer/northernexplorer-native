@@ -11,6 +11,18 @@ export default [
 	{
 		ignores: ['**/dist/**', '**/.expo/**', '**/node_modules/**', 'web-build/**', 'android/**', '**/android/**', 'ios/**', '**/ios/**'],
 	},
+	{
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector:
+						'CallExpression[callee.type="MemberExpression"][callee.object.type="ThisExpression"][callee.property.name="persist"] > NewExpression',
+					message: 'Do not instantiate a new object directly inside this.persist(...).',
+				},
+			],
+		},
+	},
 	// Target pure JS/MJS scripts for Prettier
 	{
 		files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
