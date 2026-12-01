@@ -4,6 +4,7 @@ export {DateField} from './DateField';
 export {DropdownField} from './DropdownField';
 export {FormField} from './FormField';
 export {FormActions} from './FormActions';
+export {StatComponent} from './StatComponent';
 export {ImageView} from './ImageView';
 export {ImageUpload} from './ImageUpload';
 export {Pagination} from './Pagination';
