@@ -5,12 +5,13 @@ import {
 	ImageLike,
 	Organization,
 	PointOfInterest,
-	PointOfInterestFavorite,
+	PointOfInterestListItem,
+	PointOfInterestList,
 	PointOfInterestSuggestion,
 	Region,
 	Review,
-	ReviewReply,
 	ReviewLike,
+	ReviewReply,
 } from '../location';
 import {Article, ArticleCategory, Migration, Notification, Report} from '../system';
 import {WeatherCache, WeatherWarningCache} from '../environment';
@@ -27,7 +28,8 @@ export const entities = [
 	Notification,
 	Organization,
 	PointOfInterest,
-	PointOfInterestFavorite,
+	PointOfInterestListItem,
+	PointOfInterestList,
 	PointOfInterestSuggestion,
 	Region,
 	Report,

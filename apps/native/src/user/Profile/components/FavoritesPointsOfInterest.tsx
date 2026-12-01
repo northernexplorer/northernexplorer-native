@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import {View, Text, StyleSheet, Pressable, useWindowDimensions, ActivityIndicator} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView, Spinner} from '@northernexplorer/tools-web';
@@ -15,17 +15,113 @@ import {DifficultyLabel} from '~/location/components/DifficultyLabel';
 export function FavoritePointsOfInterest() {
 	const {width} = useWindowDimensions();
 	const coords = useLocation();
-	const {data, loading, refetch} = useApiFetch('location', 'PointOfInterestController', 'getPointOfInterestFavorites', {});
+	const {
+		data: listData,
+		loading: listsLoading,
+		refetch: refetchLists,
+	} = useApiFetch('location', 'PointOfInterestController', 'getPointOfInterestLists', {});
+	const lists = listData ?? [];
+	const [selectedListId, setSelectedListId] = useState<string>();
+	const [isCreateListVisible, setIsCreateListVisible] = useState(false);
+	const [newListName, setNewListName] = useState('');
+	const {mutate: createListMutation, loading: isCreatingList} = useApiMutation(
+		'location',
+		'PointOfInterestController',
+		'createPointOfInterestList',
+	);
+	const selectedList = lists.find(list => list.id === selectedListId) ?? lists.find(list => list.isDefault);
+	const {data, loading, refetch} = useApiFetch(
+		'location',
+		'PointOfInterestController',
+		'getPointOfInterestFavorites',
+		selectedList ? {listId: selectedList.id} : null,
+	);
 	const {mutate: unfavoriteMutation} = useApiMutation('location', 'PointOfInterestController', 'unmarkPointOfInterestFavorite');
 	const [removingId, setRemovingId] = useState<string | null>(null);
 
 	const isTwoColumns = width >= 640;
 
+	useEffect(() => {
+		if (selectedListId && !lists.some(list => list.id === selectedListId)) {
+			setSelectedListId(undefined);
+		}
+	}, [lists, selectedListId]);
+
+	const handleCreateList = async () => {
+		const name = newListName.trim();
+		if (!name) return;
+
+		const list = await createListMutation({name});
+		if (!list) return;
+
+		setNewListName('');
+		setIsCreateListVisible(false);
+		await refetchLists();
+		setSelectedListId(list.id);
+	};
+
+	const listSelector = (
+		<View style={listStyles.selectorRow}>
+			<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={listStyles.listTabs}>
+				{lists.map(list => (
+					<Pressable
+						key={list.id}
+						style={[listStyles.listTab, selectedList?.id === list.id && listStyles.listTabSelected]}
+						onPress={() => setSelectedListId(list.id)}
+						accessibilityRole="button"
+						accessibilityState={{selected: selectedList?.id === list.id}}
+					>
+						{list.isDefault && <Ionicons name="star" size={13} color={selectedList?.id === list.id ? '#ffffff' : '#f59e0b'} />}
+						<Text style={[listStyles.listTabText, selectedList?.id === list.id && listStyles.listTabTextSelected]}>{list.name}</Text>
+					</Pressable>
+				))}
+			</ScrollView>
+			<Pressable
+				style={({pressed}) => [listStyles.createButton, pressed && listStyles.createButtonPressed]}
+				onPress={() => setIsCreateListVisible(true)}
+				accessibilityRole="button"
+				accessibilityLabel="Create a list"
+			>
+				<Ionicons name="add" size={18} color="#ffffff" />
+			</Pressable>
+		</View>
+	);
+
+	const createListModal = (
+		<Modal visible={isCreateListVisible} transparent animationType="fade" onRequestClose={() => setIsCreateListVisible(false)}>
+			<View style={listStyles.modalOverlay}>
+				<View style={listStyles.modalContent}>
+					<Text style={listStyles.modalTitle}>Create a list</Text>
+					<TextInput
+						value={newListName}
+						onChangeText={setNewListName}
+						placeholder="List name"
+						maxLength={100}
+						style={listStyles.listNameInput}
+						autoFocus
+					/>
+					<View style={listStyles.modalActions}>
+						<Pressable onPress={() => setIsCreateListVisible(false)} style={listStyles.cancelButton}>
+							<Text style={listStyles.cancelButtonText}>Cancel</Text>
+						</Pressable>
+						<Pressable
+							onPress={handleCreateList}
+							disabled={isCreatingList || !newListName.trim()}
+							style={[listStyles.saveButton, (isCreatingList || !newListName.trim()) && listStyles.saveButtonDisabled]}
+						>
+							<Text style={listStyles.saveButtonText}>{isCreatingList ? 'Creating…' : 'Create'}</Text>
+						</Pressable>
+					</View>
+				</View>
+			</View>
+		</Modal>
+	);
+
 	const handleRemoveFavorite = (poiId: string, poiName: string) => {
 		alertStore.showAlert({
 			type: 'warning',
-			title: 'Remove Favorite',
-			message: `Remove "${poiName}" from your saved favorites?`,
+			title: `Remove from ${selectedList?.name ?? 'list'}`,
+			message: `Remove "${poiName}" from this list?`,
 			buttons: [
 				{
 					text: 'Remove',
@@ -33,7 +129,7 @@ export function FavoritePointsOfInterest() {
 					onPress: async () => {
 						setRemovingId(poiId);
 						try {
-							await unfavoriteMutation({id: poiId});
+							await unfavoriteMutation({id: poiId, listId: selectedList?.id});
 							await refetch();
 						} catch {
 							alertStore.showAlert({
@@ -75,7 +171,7 @@ export function FavoritePointsOfInterest() {
 		return `${distInKm.toFixed(1)} km away`;
 	};
 
-	if (loading) {
+	if (listsLoading || loading) {
 		return (
 			<View style={styles.loadingContainer}>
 				<Spinner />
@@ -87,171 +183,177 @@ export function FavoritePointsOfInterest() {
 
 	if (favorites.length === 0) {
 		return (
-			<View style={styles.emptyContainer}>
-				<View style={styles.emptyIconCircle}>
-					<Ionicons name="heart-outline" size={38} color="#0284c7" />
+			<>
+				{listSelector}
+				<View style={styles.emptyContainer}>
+					<View style={styles.emptyIconCircle}>
+						<Ionicons name={selectedList?.isDefault ? 'heart-outline' : 'list-outline'} size={38} color="#0284c7" />
+					</View>
+					<Text style={styles.emptyTitle}>No Destinations in {selectedList?.name ?? 'this list'} Yet</Text>
+					<Text style={styles.emptySubtitle}>Save destinations to this list to keep them handy for your next adventure.</Text>
+					<Link href="/destinations" asChild>
+						<Pressable style={({pressed}) => [styles.exploreButton, pressed && styles.exploreButtonPressed]}>
+							<Ionicons name="compass-outline" size={18} color="#ffffff" style={styles.buttonIcon} />
+							<Text style={styles.exploreButtonText}>Explore Destinations</Text>
+						</Pressable>
+					</Link>
 				</View>
-				<Text style={styles.emptyTitle}>No Saved Favorites Yet</Text>
-				<Text style={styles.emptySubtitle}>
-					When you find destinations you love or want to explore later, tap the star icon to save them here for quick access.
-				</Text>
-				<Link href="/destinations" asChild>
-					<Pressable style={({pressed}) => [styles.exploreButton, pressed && styles.exploreButtonPressed]}>
-						<Ionicons name="compass-outline" size={18} color="#ffffff" style={styles.buttonIcon} />
-						<Text style={styles.exploreButtonText}>Explore Destinations</Text>
-					</Pressable>
-				</Link>
-			</View>
+				{createListModal}
+			</>
 		);
 	}
 
 	return (
-		<View style={styles.container}>
-			{/* Header info bar */}
-			<View style={styles.headerRow}>
-				<View>
-					<Text style={styles.sectionTitle}>Favorite Destinations</Text>
-					<Text style={styles.sectionSubtitle}>Places you saved to visit and explore</Text>
+		<>
+			{listSelector}
+			<View style={styles.container}>
+				{/* Header info bar */}
+				<View style={styles.headerRow}>
+					<View>
+						<Text style={styles.sectionTitle}>{selectedList?.name ?? 'Saved Destinations'}</Text>
+						<Text style={styles.sectionSubtitle}>Places you saved to visit and explore</Text>
+					</View>
+					<View style={styles.countBadge}>
+						<Ionicons name="star" size={13} color="#b45309" />
+						<Text style={styles.countBadgeText}>
+							{favorites.length} {favorites.length === 1 ? 'place' : 'places'}
+						</Text>
+					</View>
 				</View>
-				<View style={styles.countBadge}>
-					<Ionicons name="star" size={13} color="#b45309" />
-					<Text style={styles.countBadgeText}>
-						{favorites.length} {favorites.length === 1 ? 'place' : 'places'}
-					</Text>
-				</View>
-			</View>
 
-			{/* Cards list / grid */}
-			<View style={[styles.grid, isTwoColumns && styles.gridTwoColumns]}>
-				{favorites.map(favorite => {
-					const poi = favorite.pointOfInterest;
-					const countryName = poi.country;
-					const regionName = poi.region;
-					const difficultyInfo = poi.difficulty ? DIFFICULTY_CONFIG[poi.difficulty as SiteDifficultyEnum] : null;
-					const distanceText = calculateDistance(poi.lat, poi.lon);
-					const rawRating = poi.rating ? (typeof poi.rating === 'number' ? poi.rating : parseFloat(String(poi.rating))) : 0;
-					const averageRating = !isNaN(rawRating) && rawRating > 0 ? rawRating : 0;
-					const isCurrentlyRemoving = removingId === poi.id;
+				{/* Cards list / grid */}
+				<View style={[styles.grid, isTwoColumns && styles.gridTwoColumns]}>
+					{favorites.map(favorite => {
+						const poi = favorite.pointOfInterest;
+						const countryName = poi.country;
+						const regionName = poi.region;
+						const difficultyInfo = poi.difficulty ? DIFFICULTY_CONFIG[poi.difficulty as SiteDifficultyEnum] : null;
+						const distanceText = calculateDistance(poi.lat, poi.lon);
+						const rawRating = poi.rating ? (typeof poi.rating === 'number' ? poi.rating : parseFloat(String(poi.rating))) : 0;
+						const averageRating = !isNaN(rawRating) && rawRating > 0 ? rawRating : 0;
+						const isCurrentlyRemoving = removingId === poi.id;
 
-					return (
-						<View key={favorite.id} style={[styles.cardWrapper, isTwoColumns && styles.cardWrapperTwoColumns]}>
-							<Link
-								href={{
-									pathname: '/[country]/[region]/[name]/[id]',
-									params: {
-										country: getUrlSafeString(countryName),
-										region: getUrlSafeString(regionName),
-										id: getUrlSafeString(poi.id),
-										name: getUrlSafeString(poi.name),
-									},
-								}}
-								asChild
-							>
-								<Pressable style={({pressed}) => [styles.card, pressed && styles.cardPressed]}>
-									{/* Card Image Cover */}
-									<View style={styles.imageContainer}>
-										<ImageView
-											source={{
-												uri: getImageUrl({
-													path: favorite.image.url,
-													cdn: config.CONTENT_DELIVERY_NETWORK,
-													processed: favorite.image.processed,
-													size: 'thumbnail',
-												}),
-											}}
-											style={styles.cardImage}
-										/>
+						return (
+							<View key={favorite.id} style={[styles.cardWrapper, isTwoColumns && styles.cardWrapperTwoColumns]}>
+								<Link
+									href={{
+										pathname: '/[country]/[region]/[name]/[id]',
+										params: {
+											country: getUrlSafeString(countryName),
+											region: getUrlSafeString(regionName),
+											id: getUrlSafeString(poi.id),
+											name: getUrlSafeString(poi.name),
+										},
+									}}
+									asChild
+								>
+									<Pressable style={({pressed}) => [styles.card, pressed && styles.cardPressed]}>
+										{/* Card Image Cover */}
+										<View style={styles.imageContainer}>
+											<ImageView
+												source={{
+													uri: getImageUrl({
+														path: favorite.image.url,
+														cdn: config.CONTENT_DELIVERY_NETWORK,
+														processed: favorite.image.processed,
+														size: 'thumbnail',
+													}),
+												}}
+												style={styles.cardImage}
+											/>
 
-										{/* Difficulty Badge */}
-										{difficultyInfo && (
-											<View
-												style={[
-													styles.difficultyBadge,
-													{
-														backgroundColor: difficultyInfo.bgColor,
-														borderColor: difficultyInfo.borderColor,
-													},
-												]}
-											>
-												<DifficultyLabel
-													difficulty={poi.difficulty as SiteDifficultyEnum}
-													iconSize={12}
-													textStyle={styles.difficultyText}
-												/>
-											</View>
-										)}
-
-										{/* Rating Badge */}
-										{averageRating > 0 && (
-											<View style={styles.ratingBadge}>
-												<Ionicons name="star" size={12} color="#f59e0b" />
-												<Text style={styles.ratingText}>{averageRating.toFixed(1)}</Text>
-											</View>
-										)}
-
-										{/* Unfavorite Button */}
-										<Pressable
-											onPress={e => {
-												e.stopPropagation();
-												handleRemoveFavorite(poi.id, poi.name);
-											}}
-											style={({pressed}) => [styles.favoriteActionButton, pressed && styles.favoriteActionButtonPressed]}
-											hitSlop={8}
-											accessibilityRole="button"
-											accessibilityLabel={`Remove ${poi.name} from favorites`}
-										>
-											{isCurrentlyRemoving ? (
-												<ActivityIndicator size="small" color="#ef4444" />
-											) : (
-												<Ionicons name="star" size={18} color="#f59e0b" />
+											{/* Difficulty Badge */}
+											{difficultyInfo && (
+												<View
+													style={[
+														styles.difficultyBadge,
+														{
+															backgroundColor: difficultyInfo.bgColor,
+															borderColor: difficultyInfo.borderColor,
+														},
+													]}
+												>
+													<DifficultyLabel
+														difficulty={poi.difficulty as SiteDifficultyEnum}
+														iconSize={12}
+														textStyle={styles.difficultyText}
+													/>
+												</View>
 											)}
-										</Pressable>
-									</View>
 
-									{/* Card Content */}
-									<View style={styles.cardContent}>
-										{/* Location row */}
-										<View style={styles.locationRow}>
-											<MaterialCommunityIcons name="map-marker" size={14} color="#0284c7" />
-											<Text style={styles.locationText} numberOfLines={1}>
-												{regionName ? `${regionName}, ` : ''}
-												{countryName}
-											</Text>
+											{/* Rating Badge */}
+											{averageRating > 0 && (
+												<View style={styles.ratingBadge}>
+													<Ionicons name="star" size={12} color="#f59e0b" />
+													<Text style={styles.ratingText}>{averageRating.toFixed(1)}</Text>
+												</View>
+											)}
+
+											{/* Unfavorite Button */}
+											<Pressable
+												onPress={e => {
+													e.stopPropagation();
+													handleRemoveFavorite(poi.id, poi.name);
+												}}
+												style={({pressed}) => [styles.favoriteActionButton, pressed && styles.favoriteActionButtonPressed]}
+												hitSlop={8}
+												accessibilityRole="button"
+												accessibilityLabel={`Remove ${poi.name} from ${selectedList?.name ?? 'this list'}`}
+											>
+												{isCurrentlyRemoving ? (
+													<ActivityIndicator size="small" color="#ef4444" />
+												) : (
+													<Ionicons name="star" size={18} color="#f59e0b" />
+												)}
+											</Pressable>
 										</View>
 
-										{/* Title */}
-										<Text style={styles.cardTitle} numberOfLines={1}>
-											{poi.name}
-										</Text>
-
-										{/* Distance tag if available */}
-										{distanceText && (
-											<View style={styles.distanceRow}>
-												<MaterialCommunityIcons name="navigation-variant-outline" size={12} color="#0369a1" />
-												<Text style={styles.distanceText}>{distanceText}</Text>
+										{/* Card Content */}
+										<View style={styles.cardContent}>
+											{/* Location row */}
+											<View style={styles.locationRow}>
+												<MaterialCommunityIcons name="map-marker" size={14} color="#0284c7" />
+												<Text style={styles.locationText} numberOfLines={1}>
+													{regionName ? `${regionName}, ` : ''}
+													{countryName}
+												</Text>
 											</View>
-										)}
 
-										{/* Description snippet */}
-										{poi.description ? (
-											<Text style={styles.cardDescription} numberOfLines={2}>
-												{poi.description}
+											{/* Title */}
+											<Text style={styles.cardTitle} numberOfLines={1}>
+												{poi.name}
 											</Text>
-										) : null}
 
-										{/* Card Footer */}
-										<View style={styles.cardFooter}>
-											<Text style={styles.viewDetailsText}>View Destination</Text>
-											<Ionicons name="arrow-forward" size={14} color="#0284c7" />
+											{/* Distance tag if available */}
+											{distanceText && (
+												<View style={styles.distanceRow}>
+													<MaterialCommunityIcons name="navigation-variant-outline" size={12} color="#0369a1" />
+													<Text style={styles.distanceText}>{distanceText}</Text>
+												</View>
+											)}
+
+											{/* Description snippet */}
+											{poi.description ? (
+												<Text style={styles.cardDescription} numberOfLines={2}>
+													{poi.description}
+												</Text>
+											) : null}
+
+											{/* Card Footer */}
+											<View style={styles.cardFooter}>
+												<Text style={styles.viewDetailsText}>View Destination</Text>
+												<Ionicons name="arrow-forward" size={14} color="#0284c7" />
+											</View>
 										</View>
-									</View>
-								</Pressable>
-							</Link>
-						</View>
-					);
-				})}
+									</Pressable>
+								</Link>
+							</View>
+						);
+					})}
+				</View>
 			</View>
-		</View>
+			{createListModal}
+		</>
 	);
 }
 
@@ -514,5 +616,102 @@ const styles = StyleSheet.create({
 		fontSize: 13,
 		fontWeight: '600',
 		color: '#0284c7',
+	},
+});
+
+const listStyles = StyleSheet.create({
+	selectorRow: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+		marginBottom: 16,
+	},
+	listTabs: {
+		gap: 8,
+		paddingRight: 4,
+	},
+	listTab: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 6,
+		paddingHorizontal: 12,
+		paddingVertical: 8,
+		borderRadius: 18,
+		backgroundColor: '#f1f5f9',
+	},
+	listTabSelected: {
+		backgroundColor: '#0284c7',
+	},
+	listTabText: {
+		color: '#475569',
+		fontWeight: '600',
+		fontSize: 13,
+	},
+	listTabTextSelected: {
+		color: '#ffffff',
+	},
+	createButton: {
+		width: 36,
+		height: 36,
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderRadius: 18,
+		backgroundColor: '#0284c7',
+	},
+	createButtonPressed: {
+		opacity: 0.75,
+	},
+	modalOverlay: {
+		flex: 1,
+		justifyContent: 'center',
+		padding: 24,
+		backgroundColor: 'rgba(15, 23, 42, 0.45)',
+	},
+	modalContent: {
+		padding: 20,
+		borderRadius: 16,
+		backgroundColor: '#ffffff',
+	},
+	modalTitle: {
+		marginBottom: 14,
+		fontSize: 18,
+		fontWeight: '700',
+		color: '#0f172a',
+	},
+	listNameInput: {
+		paddingHorizontal: 12,
+		paddingVertical: 10,
+		borderWidth: 1,
+		borderColor: '#cbd5e1',
+		borderRadius: 8,
+		fontSize: 16,
+		color: '#0f172a',
+	},
+	modalActions: {
+		flexDirection: 'row',
+		justifyContent: 'flex-end',
+		gap: 10,
+		marginTop: 16,
+	},
+	cancelButton: {
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+	},
+	cancelButtonText: {
+		color: '#475569',
+		fontWeight: '600',
+	},
+	saveButton: {
+		paddingHorizontal: 16,
+		paddingVertical: 10,
+		borderRadius: 8,
+		backgroundColor: '#0284c7',
+	},
+	saveButtonDisabled: {
+		backgroundColor: '#94a3b8',
+	},
+	saveButtonText: {
+		color: '#ffffff',
+		fontWeight: '700',
 	},
 });

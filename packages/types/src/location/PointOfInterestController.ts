@@ -84,7 +84,7 @@ export type PointOfInterestEditType = {
 	rejectionReason?: RejectionReasonEnum;
 };
 
-export type PointOfInterestFavoriteType = {
+export type PointOfInterestListItemType = {
 	id: string;
 	pointOfInterest: {
 		name: string;
@@ -99,6 +99,13 @@ export type PointOfInterestFavoriteType = {
 	};
 	image: ImageHeaderType;
 	user: string;
+};
+
+export type PointOfInterestListType = {
+	id: string;
+	name: string;
+	isDefault: boolean;
+	containsPointOfInterest?: boolean;
 };
 export type PointOfInterestCreateType = {
 	name: string;
@@ -161,17 +168,25 @@ export const PointOfInterestController = {
 		response: null as unknown as PointOfInterestType,
 	},
 	getPointOfInterestFavorites: {
-		params: {},
-		response: null as unknown as PointOfInterestFavoriteType[],
+		params: {} as {listId?: string},
+		response: null as unknown as PointOfInterestListItemType[],
+	},
+	getPointOfInterestLists: {
+		params: {} as {pointOfInterestId?: string},
+		response: null as unknown as PointOfInterestListType[],
+	},
+	createPointOfInterestList: {
+		params: {} as {name: string},
+		response: null as unknown as PointOfInterestListType,
 	},
 	createPointOfInterestFavorite: {
-		params: {} as {id: string},
+		params: {} as {id: string; listId?: string},
 		response: null as unknown as {
 			success: boolean;
 		},
 	},
 	unmarkPointOfInterestFavorite: {
-		params: {} as {id: string},
+		params: {} as {id: string; listId?: string},
 		response: null as unknown as {
 			success: boolean;
 		},

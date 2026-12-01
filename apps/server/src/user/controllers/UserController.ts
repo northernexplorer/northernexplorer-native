@@ -15,6 +15,7 @@ import {User} from '../entities/User';
 import {UserService} from '../entities/UserService';
 import {Session} from '../entities/Session';
 import {Avatar} from '../entities/Avatar';
+import {PointOfInterestList} from '../../location/entities/PointOfInterestList';
 
 type Route<M extends keyof ROUTES['user']['UserController']> = RouteDefinition<'user', 'UserController'>[M];
 
@@ -72,6 +73,7 @@ export class UserController extends BaseController {
 		});
 
 		this.persist(user);
+		this.persist(new PointOfInterestList({name: 'Favorites', isDefault: true, user}));
 		this.persist(new UserService({user, passwordHash, passwordCreatedAt: user.createdAt}));
 		await this.flush();
 

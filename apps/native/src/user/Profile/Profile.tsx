@@ -91,7 +91,7 @@ export function Profile() {
 									style={[styles.tabButton, activeTab === 'favorite' && styles.activeTabButton]}
 									onPress={() => switchTab('favorite')}
 								>
-									<Text style={activeTab === 'favorite' ? styles.activeTabText : styles.tabText}>Favorites</Text>
+									<Text style={activeTab === 'favorite' ? styles.activeTabText : styles.tabText}>Lists</Text>
 								</TouchableOpacity>
 								<TouchableOpacity
 									style={[styles.tabButton, activeTab === 'security' && styles.activeTabButton]}
