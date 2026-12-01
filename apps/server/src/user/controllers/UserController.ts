@@ -72,7 +72,8 @@ export class UserController extends BaseController {
 		});
 
 		this.persist(user);
-		this.persist(new UserService({user, passwordHash, passwordCreatedAt: user.createdAt}));
+		const userService = new UserService({user, passwordHash, passwordCreatedAt: user.createdAt});
+		this.persist(userService);
 		await this.flush();
 
 		const activationToken = this.tokenService.generateToken({userId: user.id, email: user.email.toLowerCase()}, 'account_activation');
