@@ -22,6 +22,7 @@ export function FavoritePointsOfInterest() {
 	} = useApiFetch('location', 'PointOfInterestController', 'getPointOfInterestLists', {});
 	const lists = listData ?? [];
 	const [selectedListId, setSelectedListId] = useState<string>();
+	const [isListDropdownOpen, setIsListDropdownOpen] = useState(false);
 	const [isCreateListVisible, setIsCreateListVisible] = useState(false);
 	const [newListName, setNewListName] = useState('');
 	const {mutate: createListMutation, loading: isCreatingList} = useApiMutation(
@@ -61,29 +62,62 @@ export function FavoritePointsOfInterest() {
 	};
 
 	const listSelector = (
-		<View style={listStyles.selectorRow}>
-			<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={listStyles.listTabs}>
-				{lists.map(list => (
-					<Pressable
-						key={list.id}
-						style={[listStyles.listTab, selectedList?.id === list.id && listStyles.listTabSelected]}
-						onPress={() => setSelectedListId(list.id)}
-						accessibilityRole="button"
-						accessibilityState={{selected: selectedList?.id === list.id}}
-					>
-						{list.isDefault && <Ionicons name="star" size={13} color={selectedList?.id === list.id ? '#ffffff' : '#f59e0b'} />}
-						<Text style={[listStyles.listTabText, selectedList?.id === list.id && listStyles.listTabTextSelected]}>{list.name}</Text>
-					</Pressable>
-				))}
-			</ScrollView>
-			<Pressable
-				style={({pressed}) => [listStyles.createButton, pressed && listStyles.createButtonPressed]}
-				onPress={() => setIsCreateListVisible(true)}
-				accessibilityRole="button"
-				accessibilityLabel="Create a list"
-			>
-				<Ionicons name="add" size={18} color="#ffffff" />
-			</Pressable>
+		<View style={listStyles.selectorContainer}>
+			<View style={listStyles.selectorRow}>
+				<Pressable
+					style={({pressed}) => [listStyles.selectedListTab, pressed && listStyles.selectedListTabPressed]}
+					onPress={() => setIsListDropdownOpen(open => !open)}
+					accessibilityRole="button"
+					accessibilityLabel={`Select list, current list ${selectedList?.name ?? 'none'}`}
+					accessibilityState={{expanded: isListDropdownOpen}}
+				>
+					{selectedList?.isDefault && <Ionicons name="star" size={14} color="#b45309" />}
+					<Text style={listStyles.selectedListText} numberOfLines={1}>
+						{selectedList?.name ?? 'Select a list'}
+					</Text>
+					<Ionicons name={isListDropdownOpen ? 'chevron-up' : 'chevron-down'} size={16} color="#475569" />
+				</Pressable>
+				<Pressable
+					style={({pressed}) => [listStyles.createButton, pressed && listStyles.createButtonPressed]}
+					onPress={() => {
+						setIsListDropdownOpen(false);
+						setIsCreateListVisible(true);
+					}}
+					accessibilityRole="button"
+					accessibilityLabel="Create a list"
+				>
+					<Ionicons name="add" size={18} color="#ffffff" />
+				</Pressable>
+			</View>
+			{isListDropdownOpen && (
+				<ScrollView style={listStyles.listDropdown} keyboardShouldPersistTaps="handled">
+					{lists.map(list => {
+						const isSelected = selectedList?.id === list.id;
+						return (
+							<Pressable
+								key={list.id}
+								style={({pressed}) => [
+									listStyles.listOption,
+									isSelected && listStyles.listOptionSelected,
+									pressed && listStyles.listOptionPressed,
+								]}
+								onPress={() => {
+									setSelectedListId(list.id);
+									setIsListDropdownOpen(false);
+								}}
+								accessibilityRole="button"
+								accessibilityState={{selected: isSelected}}
+							>
+								<Ionicons name={list.isDefault ? 'star' : 'list-outline'} size={15} color={isSelected ? '#0369a1' : '#64748b'} />
+								<Text style={[listStyles.listOptionText, isSelected && listStyles.listOptionTextSelected]} numberOfLines={1}>
+									{list.name}
+								</Text>
+								{isSelected && <Ionicons name="checkmark" size={17} color="#0284c7" />}
+							</Pressable>
+						);
+					})}
+				</ScrollView>
+			)}
 		</View>
 	);
 
@@ -620,35 +654,77 @@ const styles = StyleSheet.create({
 });
 
 const listStyles = StyleSheet.create({
+	selectorContainer: {
+		position: 'relative',
+		zIndex: 10,
+		marginBottom: 16,
+	},
 	selectorRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,
-		marginBottom: 16,
 	},
-	listTabs: {
-		gap: 8,
-		paddingRight: 4,
-	},
-	listTab: {
+	selectedListTab: {
+		flex: 1,
+		minWidth: 0,
+		minHeight: 42,
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 6,
+		gap: 8,
+		paddingHorizontal: 4,
+		borderBottomWidth: 2,
+		borderBottomColor: '#0284c7',
+	},
+	selectedListTabPressed: {
+		opacity: 0.7,
+	},
+	selectedListText: {
+		flex: 1,
+		minWidth: 0,
+		color: '#0f172a',
+		fontWeight: '700',
+		fontSize: 15,
+	},
+	listDropdown: {
+		position: 'absolute',
+		top: 46,
+		left: 0,
+		right: 44,
+		maxHeight: 240,
+		borderWidth: 1,
+		borderColor: '#e2e8f0',
+		borderRadius: 10,
+		backgroundColor: '#ffffff',
+		zIndex: 20,
+		elevation: 8,
+		shadowColor: '#0f172a',
+		shadowOffset: {width: 0, height: 4},
+		shadowOpacity: 0.15,
+		shadowRadius: 8,
+	},
+	listOption: {
+		minHeight: 44,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
 		paddingHorizontal: 12,
 		paddingVertical: 8,
-		borderRadius: 18,
+	},
+	listOptionSelected: {
+		backgroundColor: '#f0f9ff',
+	},
+	listOptionPressed: {
 		backgroundColor: '#f1f5f9',
 	},
-	listTabSelected: {
-		backgroundColor: '#0284c7',
+	listOptionText: {
+		flex: 1,
+		minWidth: 0,
+		color: '#334155',
+		fontSize: 14,
 	},
-	listTabText: {
-		color: '#475569',
+	listOptionTextSelected: {
+		color: '#0369a1',
 		fontWeight: '600',
-		fontSize: 13,
-	},
-	listTabTextSelected: {
-		color: '#ffffff',
 	},
 	createButton: {
 		width: 36,
@@ -664,10 +740,13 @@ const listStyles = StyleSheet.create({
 	modalOverlay: {
 		flex: 1,
 		justifyContent: 'center',
+		alignItems: 'center',
 		padding: 24,
 		backgroundColor: 'rgba(15, 23, 42, 0.45)',
 	},
 	modalContent: {
+		width: '100%',
+		maxWidth: 440,
 		padding: 20,
 		borderRadius: 16,
 		backgroundColor: '#ffffff',
