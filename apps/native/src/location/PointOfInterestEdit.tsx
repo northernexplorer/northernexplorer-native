@@ -1,10 +1,11 @@
 import React, {useState, useEffect} from 'react';
-import {ScrollView, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator} from 'react-native';
-import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
+import {ScrollView, View, Text, StyleSheet} from 'react-native';
+import {Redirect, router, useLocalSearchParams} from 'expo-router';
 import {
 	getUrlSafeString,
 	Spinner,
 	FormField,
+	FormActions,
 	FormattedTextAreaField,
 	DropdownField,
 	ImageView,
@@ -395,9 +396,9 @@ export function PointOfInterestEdit() {
 					</View>
 				)}
 
-				<View style={formStyles.buttonRow}>
-					<Link
-						href={{
+				<FormActions
+					onCancel={() =>
+						router.push({
 							pathname: '/[country]/[region]/[name]/[id]',
 							params: {
 								country: getUrlSafeString(data.country.name),
@@ -405,26 +406,12 @@ export function PointOfInterestEdit() {
 								id: getUrlSafeString(data.id),
 								name: getUrlSafeString(data.name),
 							},
-						}}
-						asChild
-					>
-						<TouchableOpacity style={{...formStyles.button, ...formStyles.cancelButton}} disabled={mutationLoading}>
-							<Text style={formStyles.cancelButtonText}>Cancel</Text>
-						</TouchableOpacity>
-					</Link>
-
-					<TouchableOpacity
-						style={[formStyles.button, formStyles.saveButton, mutationLoading && formStyles.disabledButton]}
-						onPress={validateForm}
-						disabled={mutationLoading}
-					>
-						{mutationLoading ? (
-							<ActivityIndicator color="#FFFFFF" />
-						) : (
-							<Text style={formStyles.saveButtonText}>{isAdmin ? 'Save Changes' : 'Submit Suggestion'}</Text>
-						)}
-					</TouchableOpacity>
-				</View>
+						})
+					}
+					onSubmit={validateForm}
+					loading={mutationLoading}
+					submitLabel={isAdmin ? 'Save Changes' : 'Submit Suggestion'}
+				/>
 			</View>
 		</ScrollView>
 	);
@@ -459,36 +446,5 @@ const formStyles = StyleSheet.create({
 	},
 	halfWidth: {
 		flex: 1,
-	},
-	buttonRow: {
-		flexDirection: 'row',
-		gap: 12,
-		marginTop: 24,
-	},
-	button: {
-		flex: 1,
-		paddingVertical: 14,
-		borderRadius: 8,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	saveButton: {
-		backgroundColor: '#0088cc',
-	},
-	saveButtonText: {
-		color: '#FFFFFF',
-		fontSize: 16,
-		fontWeight: '600',
-	},
-	cancelButton: {
-		backgroundColor: '#E5E5EA',
-	},
-	cancelButtonText: {
-		color: '#3A3A3C',
-		fontSize: 16,
-		fontWeight: '600',
-	},
-	disabledButton: {
-		opacity: 0.6,
 	},
 });

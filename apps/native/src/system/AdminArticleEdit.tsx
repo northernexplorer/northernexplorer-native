@@ -1,12 +1,13 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {Spinner} from '@northernexplorer/tools-web';
+import {FormActions, FormField, FormattedTextAreaField, Spinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {Markdown} from '~/layout/Layout';
 
 export function AdminArticleEdit() {
 	const router = useRouter();
@@ -16,6 +17,7 @@ export function AdminArticleEdit() {
 	const [url, setUrl] = useState('');
 	const [content, setContent] = useState('');
 	const [loadedArticleId, setLoadedArticleId] = useState('');
+	const [dirty, setDirty] = useState(false);
 	const [errors, setErrors] = useState<{title?: string; url?: string; content?: string}>({});
 	const {
 		data: article,
@@ -26,13 +28,14 @@ export function AdminArticleEdit() {
 	const {mutate: editArticle, loading: mutationLoading} = useApiMutation('system', 'ArticleController', 'editAdmin');
 
 	useEffect(() => {
-		if (!article || article.id !== id || loadedArticleId === id) return;
+		if (!article || article.id !== id || (loadedArticleId === id && dirty)) return;
 		setTitle(article.title);
 		setUrl(article.url);
 		setContent(article.content);
 		setErrors({});
 		setLoadedArticleId(id);
-	}, [article, id, loadedArticleId]);
+		setDirty(false);
+	}, [article, id, loadedArticleId, dirty]);
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
@@ -66,70 +69,53 @@ export function AdminArticleEdit() {
 		}
 	};
 
+	const updateField = (field: 'title' | 'url' | 'content', value: string) => {
+		if (field === 'title') setTitle(value);
+		if (field === 'url') setUrl(value);
+		if (field === 'content') setContent(value);
+		setDirty(true);
+		setErrors(previous => ({...previous, [field]: undefined}));
+	};
+
 	return (
 		<ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
-			<View style={styles.card}>
+			<View style={styles.content}>
 				<Text style={styles.category}>{article?.categoryPath.map(category => category.name).join(' › ')}</Text>
+				<Text style={styles.heading}>Edit Article</Text>
 				<Text style={styles.author}>By {article?.author.username || `${article?.author.firstName} ${article?.author.lastName}`.trim()}</Text>
-				<Text style={styles.label}>Title</Text>
-				<TextInput
-					value={title}
-					onChangeText={value => {
-						setTitle(value);
-						if (errors.title) setErrors(previous => ({...previous, title: undefined}));
-					}}
-					editable={!mutationLoading}
-					style={[styles.input, errors.title && styles.inputError]}
-				/>
-				{errors.title && <Text style={styles.errorText}>{errors.title}</Text>}
-
-				<Text style={styles.label}>URL</Text>
-				<TextInput
-					value={url}
-					onChangeText={value => {
-						setUrl(value);
-						if (errors.url) setErrors(previous => ({...previous, url: undefined}));
-					}}
-					editable={!mutationLoading}
-					autoCapitalize="none"
-					style={[styles.input, errors.url && styles.inputError]}
-				/>
-				{errors.url && <Text style={styles.errorText}>{errors.url}</Text>}
-
-				<Text style={styles.label}>Markdown Content</Text>
-				<TextInput
-					value={content}
-					onChangeText={value => {
-						setContent(value);
-						if (errors.content) setErrors(previous => ({...previous, content: undefined}));
-					}}
-					editable={!mutationLoading}
-					multiline
-					textAlignVertical="top"
-					style={[styles.contentInput, errors.content && styles.inputError]}
-				/>
-				{errors.content && <Text style={styles.errorText}>{errors.content}</Text>}
-
-				<View style={styles.buttonRow}>
-					<TouchableOpacity
-						style={[styles.button, styles.cancelButton]}
-						onPress={() => router.push('/admin/articles')}
-						disabled={mutationLoading}
-					>
-						<Text style={styles.cancelButtonText}>Cancel</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						style={[styles.button, styles.saveButton, mutationLoading && styles.buttonDisabled]}
-						onPress={handleSubmit}
-						disabled={mutationLoading}
-					>
-						{mutationLoading ? (
-							<ActivityIndicator size="small" color="#ffffff" />
-						) : (
-							<Text style={styles.saveButtonText}>Save Changes</Text>
-						)}
-					</TouchableOpacity>
+				<View style={styles.formGroup}>
+					<FormField
+						fieldName="title"
+						label="Title"
+						placeholder="Enter article title"
+						value={title}
+						updateField={updateField}
+						error={errors.title}
+						loading={mutationLoading}
+					/>
+					<FormField
+						fieldName="url"
+						label="URL"
+						placeholder="Enter article URL"
+						value={url}
+						updateField={updateField}
+						error={errors.url}
+						loading={mutationLoading}
+						autoCapitalize="none"
+					/>
+					<FormattedTextAreaField
+						fieldName="content"
+						label="Content"
+						placeholder="Enter article content..."
+						value={content}
+						updateField={updateField}
+						error={errors.content}
+						loading={mutationLoading}
+						numberOfLines={8}
+						renderPreview={value => <Markdown content={value} />}
+					/>
 				</View>
+				<FormActions onCancel={() => router.push('/admin/articles')} onSubmit={handleSubmit} loading={mutationLoading} />
 			</View>
 		</ScrollView>
 	);
@@ -137,31 +123,14 @@ export function AdminArticleEdit() {
 
 const styles = StyleSheet.create({
 	container: {flex: 1},
-	contentContainer: {padding: 16, maxWidth: 800, width: '100%', alignSelf: 'center'},
-	card: {backgroundColor: '#ffffff', borderRadius: 16, padding: 20, borderWidth: 1, borderColor: '#e9ecef'},
-	category: {fontSize: 13, fontWeight: '600', color: '#495057', marginBottom: 4},
-	author: {fontSize: 12, color: '#6c757d', marginBottom: 20},
-	label: {fontSize: 14, fontWeight: '600', color: '#212529', marginTop: 16, marginBottom: 6},
-	input: {borderWidth: 1, borderColor: '#ced4da', borderRadius: 8, padding: 12, fontSize: 14, color: '#212529'},
-	contentInput: {
-		borderWidth: 1,
-		borderColor: '#ced4da',
-		borderRadius: 8,
-		padding: 12,
-		fontSize: 14,
-		color: '#212529',
-		minHeight: 360,
-	},
-	inputError: {borderColor: '#dc3545'},
+	contentContainer: {paddingBottom: 32},
+	content: {padding: 24},
+	category: {color: '#0088cc', fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1},
+	heading: {fontSize: 22, fontWeight: '700', color: '#111', marginVertical: 12},
+	author: {fontSize: 14, color: '#666', marginBottom: 12, lineHeight: 20},
+	formGroup: {gap: 16, marginVertical: 12},
 	errorText: {fontSize: 12, color: '#dc3545', marginTop: 4},
 	errorContainer: {padding: 24, alignItems: 'center', gap: 12},
 	retryButton: {backgroundColor: '#0088cc', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 18},
 	retryButtonText: {color: '#ffffff', fontWeight: '600'},
-	buttonRow: {flexDirection: 'row', justifyContent: 'flex-end', gap: 12, marginTop: 24},
-	button: {minWidth: 120, paddingVertical: 12, paddingHorizontal: 20, borderRadius: 8, alignItems: 'center', justifyContent: 'center'},
-	cancelButton: {backgroundColor: '#f1f3f5'},
-	cancelButtonText: {color: '#495057', fontWeight: '600', fontSize: 14},
-	saveButton: {backgroundColor: '#0088cc'},
-	saveButtonText: {color: '#ffffff', fontWeight: '600', fontSize: 14},
-	buttonDisabled: {opacity: 0.6},
 });
