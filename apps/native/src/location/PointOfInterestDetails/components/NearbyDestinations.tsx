@@ -40,8 +40,8 @@ export function NearbyDestinations({currentPoiId, site}: Props) {
 							name={destination.name}
 							description={destination.description}
 							image={destination.image}
-							country={destination.country?.name}
-							region={destination.region?.name}
+							country={destination.country.name}
+							region={destination.region.name}
 							id={destination.id}
 							latitude={destination.lat}
 							longitude={destination.lon}
@@ -49,6 +49,7 @@ export function NearbyDestinations({currentPoiId, site}: Props) {
 							rating={destination.rating}
 							reviews={destination.reviews}
 							distanceOrigin={{lat, lon}}
+							theme="light"
 						/>
 					))}
 				</ScrollView>
