@@ -5,12 +5,13 @@ import {BBox, Point, Feature} from 'geojson';
 import Supercluster, {AnyProps} from 'supercluster';
 import useSupercluster from 'use-supercluster';
 import {Spinner} from '@northernexplorer/tools-web';
-import {PointOfInterestType} from '@northernexplorer/types';
+import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
 import {MapView} from './components/MapView';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useLocation} from '~/location/state/location/useLocation';
 import {useMap} from '~/location/state/map/useMap';
 import {usePermissions} from '~/user/state/subscription';
+import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {MapStyleObject, setMeasuring} from '~/location/state/map/mapSlice';
 
 export interface PointOfInterestProperties {
@@ -58,6 +59,7 @@ export function Map() {
 	const coords = useLocation();
 	const params = useLocalSearchParams<{lat?: string; lon?: string; zoom?: string; selectedId?: string}>();
 	const permissions = usePermissions();
+	const authentication = useAuthentication();
 
 	// Permissions
 	const canAccessRemoteDifficulty = permissions?.navigation.useRemoteDifficulty ?? false;
@@ -155,7 +157,7 @@ export function Map() {
 		maxDifficultyIndex,
 		minCostIndex,
 		maxCostIndex,
-		showDrafts,
+		showDrafts: !!authentication?.roles?.includes(RolesEnum.Admin) && showDrafts,
 	});
 
 	const points = useMemo<PointOfInterestFeature[]>(() => {
