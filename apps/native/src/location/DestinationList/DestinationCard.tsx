@@ -36,9 +36,8 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 
 	const distance = useMemo(() => {
 		if (!userCoords) return null;
-		if (!userCoords.lat || !userCoords.lon) return null;
-		const userLat = Number(userCoords.lat);
-		const userLon = Number(userCoords.lon);
+		const userLat = Number.parseFloat(String(userCoords.lat));
+		const userLon = Number.parseFloat(String(userCoords.lon));
 		const siteLat = Number(site.lat);
 		const siteLon = Number(site.lon);
 

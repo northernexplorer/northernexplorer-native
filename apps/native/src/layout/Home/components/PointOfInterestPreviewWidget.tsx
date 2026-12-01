@@ -21,6 +21,7 @@ type PreviewProps = {
 	region?: string | null;
 	latitude: number | string;
 	longitude: number | string;
+	distanceOrigin?: {lat: number; lon: number};
 	rating?: number | string;
 	difficulty?: keyof typeof DIFFICULTY_CONFIG;
 	reviews?: {id: string; rating: number}[];
@@ -62,14 +63,26 @@ export function PointOfInterestPreviewWidget({id, country, onPress, ...previewPr
 	);
 }
 
-export function PointOfInterestPreview({name, description, image, region, latitude, longitude, rating, difficulty, reviews}: PreviewProps) {
-	const coords = useLocation();
+export function PointOfInterestPreview({
+	name,
+	description,
+	image,
+	region,
+	latitude,
+	longitude,
+	distanceOrigin,
+	rating,
+	difficulty,
+	reviews,
+}: PreviewProps) {
+	const location = useLocation();
+	const coords = distanceOrigin ?? location;
 	const permissions = usePermissions();
 	const canAccessRemoteDifficulty = permissions?.navigation.useRemoteDifficulty ?? false;
 	const isRestricted = !hasSiteDifficultyAccess(difficulty, canAccessRemoteDifficulty);
 
 	const distance = useMemo(() => {
-		if (!coords?.lat) return null;
+		if (coords?.lat == null || coords.lon == null) return null;
 
 		const userLat = Number(coords.lat);
 		const userLon = Number(coords.lon);
