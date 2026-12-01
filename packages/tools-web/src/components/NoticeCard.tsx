@@ -2,15 +2,13 @@ import {Text, View, StyleSheet} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import React from 'react';
 
-export function ProFeatureOnly() {
+export function NoticeCard({title, subtitle}: {title: string; subtitle: string}) {
 	return (
 		<View style={styles.container}>
 			<View style={styles.centerContainer}>
 				<MaterialCommunityIcons name="lock-open-alert-outline" size={80} color="#64748b" />
-				<Text style={styles.unavailableTitle}>Pro Feature</Text>
-				<Text style={styles.unavailableSubtext}>
-					This feature is not available on your current plan. Upgrade your subscription level to unlock access.
-				</Text>
+				<Text style={styles.unavailableTitle}>{title}</Text>
+				<Text style={styles.unavailableSubtext}>{subtitle}</Text>
 			</View>
 		</View>
 	);
