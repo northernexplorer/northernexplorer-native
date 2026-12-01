@@ -1,7 +1,7 @@
 import React from 'react';
 import {View, Text, Animated, StyleSheet} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {ProFeatureOnly} from '@northernexplorer/tools-web';
+import {NoticeCard} from '@northernexplorer/tools-web';
 import {usePermissions} from '~/user/state/subscription';
 import {useCompass} from '~/location/hooks/useCompass';
 
@@ -11,7 +11,13 @@ export function Compass() {
 	const permissions = usePermissions();
 	const canUseCompass = !!permissions?.navigation.useCompass;
 
-	if (!canUseCompass) return <ProFeatureOnly />;
+	if (!canUseCompass)
+		return (
+			<NoticeCard
+				title="Pro Feature"
+				subtitle="This feature is not available on your current plan. Upgrade your subscription level to unlock access."
+			/>
+		);
 
 	if (!isAvailable) {
 		return (

@@ -6,7 +6,7 @@ export {FormField} from './FormField';
 export {ImageView} from './ImageView';
 export {ImageUpload} from './ImageUpload';
 export {Pagination} from './Pagination';
-export {ProFeatureOnly} from './ProFeatureOnly';
+export {NoticeCard} from './NoticeCard';
 export {SliderField, SliderOption, SliderFieldProps} from './SliderField';
 export {Spinner} from './Spinner';
 export {SwitchField} from './SwitchField';

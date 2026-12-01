@@ -3,7 +3,7 @@ import {View, Text, StyleSheet, Platform, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import NetInfo, {NetInfoStateType, NetInfoState} from '@react-native-community/netinfo';
 import {Accuracy, LocationObjectCoords, LocationSubscription, requestForegroundPermissionsAsync, watchPositionAsync} from 'expo-location';
-import {ProFeatureOnly} from '@northernexplorer/tools-web';
+import {NoticeCard} from '@northernexplorer/tools-web';
 import {usePermissions} from '~/user/state/subscription';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -60,7 +60,13 @@ export function Signal() {
 		};
 	}, [isWeb]);
 
-	if (!canUseSignal) return <ProFeatureOnly />;
+	if (!canUseSignal)
+		return (
+			<NoticeCard
+				title="Pro Feature"
+				subtitle="This feature is not available on your current plan. Upgrade your subscription level to unlock access."
+			/>
+		);
 
 	if (isWeb) {
 		return (
