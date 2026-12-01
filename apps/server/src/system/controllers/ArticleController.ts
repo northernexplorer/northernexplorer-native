@@ -7,6 +7,7 @@ import {AuthContext} from '../../core/types';
 import {PermissionService} from '../../user/services/PermisionService';
 import {AdminArticleDetail, AdminArticleMetadata} from '../repositories/ArticleRepository';
 import {Article} from '../entities/Article';
+import {ArticleCategory} from '../entities/ArticleCategory';
 
 type Route<M extends keyof ROUTES['system']['ArticleController']> = RouteDefinition<'system', 'ArticleController'>[M];
 
@@ -90,6 +91,33 @@ export class ArticleController extends BaseController {
 	async getAdminCategories(_params: Params<Route<'getAdminCategories'>>, auth?: AuthContext): Promise<Response<Route<'getAdminCategories'>>> {
 		this.permissionService.canAccessAdmin(auth);
 		return this.repos.article.getAdminCategories();
+	}
+
+	async createAdminCategory(params: Params<Route<'createAdminCategory'>>, auth?: AuthContext): Promise<Response<Route<'createAdminCategory'>>> {
+		this.permissionService.canAccessAdmin(auth);
+		if (typeof params.name !== 'string' || !params.name.trim()) throw new Error('Category name is required.');
+		if (typeof params.parentId !== 'string' || !params.parentId.trim()) throw new Error('Parent category is required.');
+		const {category: parent} = await this.repos.article.getAdminCategoryById(params.parentId.trim());
+		const category = new ArticleCategory(params.name.trim(), parent);
+		this.persist(category);
+		await this.flush();
+		return {success: true};
+	}
+
+	async editAdminCategory(params: Params<Route<'editAdminCategory'>>, auth?: AuthContext): Promise<Response<Route<'editAdminCategory'>>> {
+		this.permissionService.canAccessAdmin(auth);
+		if (typeof params.id !== 'string' || !params.id.trim()) throw new Error('Category ID is required.');
+		if (typeof params.name !== 'string' || !params.name.trim()) throw new Error('Category name is required.');
+		if (typeof params.parentId !== 'string' || !params.parentId.trim()) throw new Error('Parent category is required.');
+		const {category, categoryPath} = await this.repos.article.getAdminCategoryById(params.id.trim());
+		if (categoryPath.length < 2) throw new Error('Public section roots cannot be edited.');
+		const {category: parent, categoryPath: parentPath} = await this.repos.article.getAdminCategoryById(params.parentId.trim());
+		if (parentPath.some(item => item.id === category.id)) throw new Error('A category cannot be its own parent or a descendant of itself.');
+		if (categoryPath[0].id !== parentPath[0]?.id) throw new Error('A category cannot be moved to another public section.');
+		category.name = params.name.trim();
+		category.parent = parent;
+		await this.flush();
+		return {success: true};
 	}
 
 	async createAdmin(params: Params<Route<'createAdmin'>>, auth?: AuthContext): Promise<Response<Route<'createAdmin'>>> {

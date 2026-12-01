@@ -96,6 +96,14 @@ export const ArticleController = {
 		params: {} as Record<string, never>,
 		response: null as unknown as AdminArticleCategoryType[],
 	},
+	createAdminCategory: {
+		params: {} as {name: string; parentId: string},
+		response: null as unknown as {success: boolean},
+	},
+	editAdminCategory: {
+		params: {} as {id: string; name: string; parentId: string},
+		response: null as unknown as {success: boolean},
+	},
 	createAdmin: {
 		params: {} as {title: string; url: string; content: string; categoryId: string},
 		response: null as unknown as {success: boolean},

@@ -108,6 +108,13 @@ export function Admin() {
 					onPress={() => router.push('/admin/articles')}
 				/>
 				<StatComponent
+					name="Manage Article Categories"
+					icon="folder-outline"
+					iconBackgroundColor="#e8eaf6"
+					iconColor="#3949ab"
+					onPress={() => router.push('/admin/article-categories')}
+				/>
+				<StatComponent
 					name="Countries"
 					icon="globe-outline"
 					amount={data?.countries ?? 0}
