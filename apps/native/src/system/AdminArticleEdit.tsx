@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {FormActions, FormField, FormattedTextAreaField, Spinner} from '@northernexplorer/tools-web';
+import {DropdownField, FormActions, FormField, FormattedTextAreaField, Spinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -13,32 +13,45 @@ export function AdminArticleEdit() {
 	const router = useRouter();
 	const {id} = useLocalSearchParams<{id: string}>();
 	const authentication = useAuthentication();
+	const isAdmin = Boolean(authentication?.roles?.includes(RolesEnum.Admin));
 	const [title, setTitle] = useState('');
 	const [url, setUrl] = useState('');
 	const [content, setContent] = useState('');
+	const [categoryId, setCategoryId] = useState('');
 	const [loadedArticleId, setLoadedArticleId] = useState('');
 	const [dirty, setDirty] = useState(false);
-	const [errors, setErrors] = useState<{title?: string; url?: string; content?: string}>({});
+	const [errors, setErrors] = useState<{title?: string; url?: string; content?: string; categoryId?: string}>({});
 	const {
 		data: article,
 		loading: fetchingArticle,
 		error: fetchError,
 		refetch,
-	} = useApiFetch('system', 'ArticleController', 'getAdminById', id ? {id} : null);
+	} = useApiFetch('system', 'ArticleController', 'getAdminById', isAdmin && id ? {id} : null);
+	const {
+		data: categories,
+		loading: fetchingCategories,
+		error: categoryError,
+		refetch: refetchCategories,
+	} = useApiFetch('system', 'ArticleController', 'getAdminCategories', isAdmin ? {} : null);
 	const {mutate: editArticle, loading: mutationLoading} = useApiMutation('system', 'ArticleController', 'editAdmin');
+	const categoryOptions = (categories ?? []).map(category => ({
+		label: category.categoryPath.map(item => item.name).join(' › '),
+		value: category.id,
+	}));
 
 	useEffect(() => {
 		if (!article || article.id !== id || (loadedArticleId === id && dirty)) return;
 		setTitle(article.title);
 		setUrl(article.url);
 		setContent(article.content);
+		setCategoryId(article.category.id);
 		setErrors({});
 		setLoadedArticleId(id);
 		setDirty(false);
 	}, [article, id, loadedArticleId, dirty]);
 
 	if (!authentication) return <Redirect href="/user/login" />;
-	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
+	if (!isAdmin) return <Redirect href="404" />;
 	if (loadedArticleId !== id && fetchingArticle) return <Spinner />;
 	if (loadedArticleId !== id && fetchError) {
 		return (
@@ -53,26 +66,28 @@ export function AdminArticleEdit() {
 	if (loadedArticleId !== id) return <Spinner />;
 
 	const handleSubmit = async () => {
-		const nextErrors: {title?: string; url?: string; content?: string} = {};
+		const nextErrors: {title?: string; url?: string; content?: string; categoryId?: string} = {};
 		if (!title.trim()) nextErrors.title = 'Article title is required.';
 		if (!url.trim()) nextErrors.url = 'Article URL is required.';
 		if (!content.trim()) nextErrors.content = 'Article content is required.';
+		if (!categoryOptions.some(category => category.value === categoryId)) nextErrors.categoryId = 'Select an article category.';
 		if (Object.keys(nextErrors).length > 0) {
 			setErrors(nextErrors);
 			return;
 		}
 
-		const result = await editArticle({id, title, url, content});
+		const result = await editArticle({id, title, url, content, categoryId});
 		if (result?.success) {
 			alertStore.showAlert({message: 'Article updated successfully.', type: 'success'});
 			router.push('/admin/articles');
 		}
 	};
 
-	const updateField = (field: 'title' | 'url' | 'content', value: string) => {
+	const updateField = (field: 'title' | 'url' | 'content' | 'categoryId', value: string) => {
 		if (field === 'title') setTitle(value);
 		if (field === 'url') setUrl(value);
 		if (field === 'content') setContent(value);
+		if (field === 'categoryId') setCategoryId(value);
 		setDirty(true);
 		setErrors(previous => ({...previous, [field]: undefined}));
 	};
@@ -84,6 +99,22 @@ export function AdminArticleEdit() {
 				<Text style={styles.heading}>Edit Article</Text>
 				<Text style={styles.author}>By {article?.author.username || `${article?.author.firstName} ${article?.author.lastName}`.trim()}</Text>
 				<View style={styles.formGroup}>
+					<DropdownField
+						fieldName="categoryId"
+						label="Category"
+						value={categoryId}
+						options={categoryOptions}
+						updateField={updateField}
+						error={errors.categoryId}
+						loading={mutationLoading || fetchingCategories}
+						disabled={!categoryOptions.length}
+						isSearchable
+					/>
+					{!categories && categoryError && (
+						<TouchableOpacity onPress={refetchCategories}>
+							<Text style={styles.errorText}>{categoryError.message} — Retry</Text>
+						</TouchableOpacity>
+					)}
 					<FormField
 						fieldName="title"
 						label="Title"
@@ -115,7 +146,12 @@ export function AdminArticleEdit() {
 						renderPreview={value => <Markdown content={value} />}
 					/>
 				</View>
-				<FormActions onCancel={() => router.push('/admin/articles')} onSubmit={handleSubmit} loading={mutationLoading} />
+				<FormActions
+					onCancel={() => router.push('/admin/articles')}
+					onSubmit={handleSubmit}
+					loading={mutationLoading}
+					submitDisabled={!categoryOptions.length}
+				/>
 			</View>
 		</ScrollView>
 	);

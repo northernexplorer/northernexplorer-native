@@ -6,6 +6,7 @@ import {CaptchaService} from '../../user/services/CaptchaService';
 import {AuthContext} from '../../core/types';
 import {PermissionService} from '../../user/services/PermisionService';
 import {AdminArticleDetail, AdminArticleMetadata} from '../repositories/ArticleRepository';
+import {Article} from '../entities/Article';
 
 type Route<M extends keyof ROUTES['system']['ArticleController']> = RouteDefinition<'system', 'ArticleController'>[M];
 
@@ -86,6 +87,37 @@ export class ArticleController extends BaseController {
 		return this.formatAdminArticle(article);
 	}
 
+	async getAdminCategories(_params: Params<Route<'getAdminCategories'>>, auth?: AuthContext): Promise<Response<Route<'getAdminCategories'>>> {
+		this.permissionService.canAccessAdmin(auth);
+		return this.repos.article.getAdminCategories();
+	}
+
+	async createAdmin(params: Params<Route<'createAdmin'>>, auth?: AuthContext): Promise<Response<Route<'createAdmin'>>> {
+		const {userId} = this.permissionService.canAccessAdmin(auth);
+		if (typeof params.title !== 'string' || !params.title.trim()) throw new Error('Article title is required.');
+		if (typeof params.url !== 'string' || !params.url.trim()) throw new Error('Article URL is required.');
+		if (typeof params.content !== 'string' || !params.content.trim()) throw new Error('Article content is required.');
+		if (typeof params.categoryId !== 'string' || !params.categoryId.trim()) throw new Error('Article category is required.');
+
+		const {category, categoryPath} = await this.repos.article.getAdminCategoryById(params.categoryId.trim());
+		const section = categoryPath[0]?.name;
+		if (section !== ArticleCategoryName.Support && section !== ArticleCategoryName.News) {
+			throw new Error('Article category must belong to Support or News.');
+		}
+
+		const url = params.url.trim();
+		if (await this.repos.article.hasUrlInSection({url, section})) {
+			throw new Error('An article with this URL already exists in this section.');
+		}
+
+		const author = await this.repos.user.getById(userId);
+		const article = new Article({content: params.content, title: params.title.trim(), url, author, category});
+		this.persist(article);
+		await this.flush();
+
+		return {success: true};
+	}
+
 	async editAdmin(params: Params<Route<'editAdmin'>>, auth?: AuthContext): Promise<Response<Route<'editAdmin'>>> {
 		this.permissionService.canAccessAdmin(auth);
 		if (!params.id) throw new Error('Article ID is required.');
@@ -94,9 +126,11 @@ export class ArticleController extends BaseController {
 		if (typeof params.content !== 'string' || !params.content.trim()) throw new Error('Article content is required.');
 
 		const article = await this.repos.article.getAdminArticleById(params.id);
-		const section = article.categoryPath[0]?.name;
+		if (typeof params.categoryId !== 'string' || !params.categoryId.trim()) throw new Error('Article category is required.');
+		const {category, categoryPath} = await this.repos.article.getAdminCategoryById(params.categoryId.trim());
+		const section = categoryPath[0]?.name;
 		if (section !== ArticleCategoryName.Support && section !== ArticleCategoryName.News) {
-			throw new Error('Article does not belong to a public section.');
+			throw new Error('Article category must belong to Support or News.');
 		}
 
 		const url = params.url.trim();
@@ -107,6 +141,7 @@ export class ArticleController extends BaseController {
 		article.title = params.title.trim();
 		article.url = url;
 		article.content = params.content;
+		article.category = category;
 		await this.flush();
 
 		return {success: true};

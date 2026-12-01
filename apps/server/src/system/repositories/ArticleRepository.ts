@@ -1,6 +1,7 @@
-import {ArticleCategoryName, ArticleCategoryType, ArticleHeadingType, ArticleType} from '@northernexplorer/types';
+import {AdminArticleCategoryType, ArticleCategoryName, ArticleCategoryType, ArticleHeadingType, ArticleType} from '@northernexplorer/types';
 import {BaseRepository} from '../../core/BaseRepository';
 import {Article} from '../entities/Article';
+import {ArticleCategory} from '../entities/ArticleCategory';
 
 type CategoryPathRow = {
 	id: string;
@@ -14,6 +15,8 @@ export type AdminArticleMetadata = Pick<Article, 'id' | 'version' | 'title' | 'u
 };
 
 export type AdminArticleDetail = AdminArticleMetadata & Pick<Article, 'content' | 'createdAt'>;
+
+type AdminArticleCategoryEntity = {category: ArticleCategory; categoryPath: ArticleCategoryType[]};
 
 export class ArticleRepository extends BaseRepository<Article> {
 	private async getCategoryPaths(categoryName: ArticleCategoryName) {
@@ -35,6 +38,38 @@ export class ArticleRepository extends BaseRepository<Article> {
 		);
 
 		return new Map(rows.map(row => [row.id, row.category_path]));
+	}
+
+	private async getPublicCategoryPaths() {
+		const [supportCategoryPaths, newsCategoryPaths] = await Promise.all([
+			this.getCategoryPaths(ArticleCategoryName.Support),
+			this.getCategoryPaths(ArticleCategoryName.News),
+		]);
+		return new Map([...supportCategoryPaths, ...newsCategoryPaths]);
+	}
+
+	async getAdminCategories(): Promise<AdminArticleCategoryType[]> {
+		const categoryPaths = await this.getPublicCategoryPaths();
+		return [...categoryPaths.values()]
+			.map(categoryPath => ({
+				...categoryPath[categoryPath.length - 1],
+				categoryPath,
+				section: categoryPath[0].name as ArticleCategoryName,
+			}))
+			.sort((first, second) =>
+				first.categoryPath
+					.map(category => category.name)
+					.join(' › ')
+					.localeCompare(second.categoryPath.map(category => category.name).join(' › ')),
+			);
+	}
+
+	async getAdminCategoryById(id: string): Promise<AdminArticleCategoryEntity> {
+		const categoryPath = (await this.getPublicCategoryPaths()).get(id);
+		if (!categoryPath) throw new Error('Article category must belong to Support or News.');
+
+		const category = await this.getEntityManager().findOneOrFail(ArticleCategory, {id});
+		return {category, categoryPath};
 	}
 
 	async getByUrl(url: string): Promise<ArticleType> {
@@ -157,12 +192,12 @@ export class ArticleRepository extends BaseRepository<Article> {
 		return Object.assign(article, {categoryPath: categoryPaths.get(article.category.id) ?? []});
 	}
 
-	async hasUrlInSection({url, articleId, section}: {url: string; articleId: string; section: ArticleCategoryName}) {
+	async hasUrlInSection({url, articleId, section}: {url: string; articleId?: string; section: ArticleCategoryName}) {
 		const categoryPaths = await this.getCategoryPaths(section);
 		return Boolean(
 			await this.findOne({
 				url,
-				id: {$ne: articleId},
+				...(articleId ? {id: {$ne: articleId}} : {}),
 				category: {id: {$in: [...categoryPaths.keys()]}},
 			}),
 		);

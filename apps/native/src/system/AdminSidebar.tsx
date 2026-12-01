@@ -17,6 +17,9 @@ export function AdminSidebar() {
 			<Link href="/admin/add-organization/" style={[styles.button, styles.secondaryButton]}>
 				<Text style={[styles.buttonText, styles.secondaryButtonText]}>+ Add Organization</Text>
 			</Link>
+			<Link href="/admin/articles/create" style={[styles.button, styles.secondaryButton]}>
+				<Text style={[styles.buttonText, styles.secondaryButtonText]}>+ Add Article</Text>
+			</Link>
 		</View>
 	);
 }

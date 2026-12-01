@@ -23,6 +23,11 @@ export type ArticleCategoryType = {
 	name: string;
 };
 
+export type AdminArticleCategoryType = ArticleCategoryType & {
+	categoryPath: ArticleCategoryType[];
+	section: ArticleCategoryName;
+};
+
 export type ArticleHeadingType = {
 	id: string;
 	title: string;
@@ -87,8 +92,16 @@ export const ArticleController = {
 		params: {} as {id: string},
 		response: null as unknown as AdminArticleType,
 	},
+	getAdminCategories: {
+		params: {} as Record<string, never>,
+		response: null as unknown as AdminArticleCategoryType[],
+	},
+	createAdmin: {
+		params: {} as {title: string; url: string; content: string; categoryId: string},
+		response: null as unknown as {success: boolean},
+	},
 	editAdmin: {
-		params: {} as {id: string; title: string; url: string; content: string},
+		params: {} as {id: string; title: string; url: string; content: string; categoryId: string},
 		response: null as unknown as {success: boolean},
 	},
 	getCaptcha: {

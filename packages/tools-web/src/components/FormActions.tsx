@@ -6,15 +6,21 @@ interface FormActionsProps {
 	onSubmit: () => void;
 	loading?: boolean;
 	submitLabel?: string;
+	submitDisabled?: boolean;
 }
 
-export function FormActions({onCancel, onSubmit, loading, submitLabel = 'Save Changes'}: FormActionsProps) {
+export function FormActions({onCancel, onSubmit, loading, submitLabel = 'Save Changes', submitDisabled = false}: FormActionsProps) {
+	const isSubmitDisabled = Boolean(loading || submitDisabled);
 	return (
 		<View style={styles.buttonRow}>
 			<TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onCancel} disabled={loading}>
 				<Text style={styles.cancelButtonText}>Cancel</Text>
 			</TouchableOpacity>
-			<TouchableOpacity style={[styles.button, styles.saveButton, loading && styles.disabledButton]} onPress={onSubmit} disabled={loading}>
+			<TouchableOpacity
+				style={[styles.button, styles.saveButton, isSubmitDisabled && styles.disabledButton]}
+				onPress={onSubmit}
+				disabled={isSubmitDisabled}
+			>
 				{loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveButtonText}>{submitLabel}</Text>}
 			</TouchableOpacity>
 		</View>
