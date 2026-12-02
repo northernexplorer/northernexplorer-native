@@ -1,6 +1,7 @@
-import {ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {useState} from 'react';
+import {formStore} from '~/core/formStore';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -11,9 +12,32 @@ type PoiProps = {
 
 export function AddNewPointOfInterestFavorite({pointOfInterestId}: PoiProps) {
 	const authentication = useAuthentication();
+
+	if (!authentication?.userId) {
+		return null;
+	}
+
+	return (
+		<>
+			<View style={styles.actions}>
+				<Pressable
+					onPress={() => formStore.showForm(() => <PointOfInterestListPickerForm pointOfInterestId={pointOfInterestId} />)}
+					style={({pressed}) => [styles.listButton, pressed && styles.favoriteButtonPressed]}
+					accessibilityRole="button"
+					accessibilityLabel="Save to a list"
+				>
+					<Ionicons name="bookmark-outline" size={18} color="#64748b" />
+				</Pressable>
+			</View>
+		</>
+	);
+}
+
+function PointOfInterestListPickerForm({pointOfInterestId}: PoiProps) {
+	const authentication = useAuthentication();
+	const {height} = useWindowDimensions();
 	const {mutate: unfavoriteMutation} = useApiMutation('location', 'PointOfInterestController', 'unmarkPointOfInterestFavorite');
 	const {mutate: favoriteMutation} = useApiMutation('location', 'PointOfInterestController', 'createPointOfInterestFavorite');
-	const [isListPickerVisible, setIsListPickerVisible] = useState(false);
 	const [savingListId, setSavingListId] = useState<string | null>(null);
 	const {
 		data: lists,
@@ -35,70 +59,51 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: PoiProps) {
 		}
 	};
 
-	if (!authentication?.userId) {
-		return null;
-	}
-
 	return (
-		<>
-			<View style={styles.actions}>
-				<Pressable
-					onPress={() => setIsListPickerVisible(true)}
-					style={({pressed}) => [styles.listButton, pressed && styles.favoriteButtonPressed]}
-					accessibilityRole="button"
-					accessibilityLabel="Save to a list"
-				>
-					<Ionicons name="bookmark-outline" size={18} color="#64748b" />
+		<View>
+			<View style={styles.modalHeader}>
+				<Text style={styles.modalTitle}>Save to a list</Text>
+				<Pressable onPress={() => formStore.clearForm()} accessibilityRole="button" accessibilityLabel="Close list picker">
+					<Ionicons name="close" size={22} color="rgba(255, 255, 255, 0.7)" />
 				</Pressable>
 			</View>
-			<Modal visible={isListPickerVisible} transparent animationType="fade" onRequestClose={() => setIsListPickerVisible(false)}>
-				<View style={styles.modalOverlay}>
-					<View style={styles.modalContent}>
-						<View style={styles.modalHeader}>
-							<Text style={styles.modalTitle}>Save to a list</Text>
-							<Pressable
-								onPress={() => setIsListPickerVisible(false)}
-								accessibilityRole="button"
-								accessibilityLabel="Close list picker"
-							>
-								<Ionicons name="close" size={22} color="#64748b" />
-							</Pressable>
-						</View>
-						{listsLoading ? (
-							<Text style={styles.modalMessage}>Loading lists…</Text>
-						) : (
-							<ScrollView>
-								{(lists ?? []).map(list => (
-									<Pressable
-										key={list.id}
-										onPress={() => toggleListMembership(list.id, Boolean(list.containsPointOfInterest))}
-										disabled={savingListId !== null}
-										style={({pressed}) => [styles.listRow, pressed && styles.listRowPressed]}
-										accessibilityRole="checkbox"
-										accessibilityState={{checked: Boolean(list.containsPointOfInterest)}}
-									>
-										{savingListId === list.id ? (
-											<ActivityIndicator size="small" color="#0284c7" />
-										) : (
-											<>
-												<Ionicons name={list.icon} size={20} color="#64748b" />
-												<Ionicons
-													name={list.containsPointOfInterest ? 'checkmark-circle' : 'ellipse-outline'}
-													size={20}
-													color={list.containsPointOfInterest ? '#0284c7' : '#94a3b8'}
-												/>
-											</>
-										)}
-										<Text style={styles.listName}>{list.name}</Text>
-										{list.isDefault && <Text style={styles.defaultListLabel}>Default</Text>}
-									</Pressable>
-								))}
-							</ScrollView>
-						)}
-					</View>
+			{listsLoading ? (
+				<View style={styles.loadingContainer}>
+					<ActivityIndicator size="small" color="#38bdf8" />
 				</View>
-			</Modal>
-		</>
+			) : (
+				<ScrollView style={{maxHeight: Math.min(480, Math.max(100, height - 260))}}>
+					{(lists ?? []).map(list => (
+						<Pressable
+							key={list.id}
+							onPress={() => toggleListMembership(list.id, Boolean(list.containsPointOfInterest))}
+							disabled={savingListId !== null}
+							style={({pressed}) => [styles.listRow, pressed && styles.listRowPressed]}
+							accessibilityRole="checkbox"
+							accessibilityLabel={list.name}
+							accessibilityState={{checked: Boolean(list.containsPointOfInterest)}}
+						>
+							{savingListId === list.id ? (
+								<ActivityIndicator size="small" color="#38bdf8" />
+							) : (
+								<>
+									<Ionicons name={list.icon} size={20} color="rgba(255, 255, 255, 0.7)" />
+									<Ionicons
+										name={list.containsPointOfInterest ? 'checkmark-circle' : 'ellipse-outline'}
+										size={20}
+										color={list.containsPointOfInterest ? '#38bdf8' : 'rgba(255, 255, 255, 0.45)'}
+									/>
+								</>
+							)}
+							<Text style={styles.listName} numberOfLines={1} ellipsizeMode="tail">
+								{list.name}
+							</Text>
+							{list.isDefault && <Text style={styles.defaultListLabel}>Default</Text>}
+						</Pressable>
+					))}
+				</ScrollView>
+			)}
+		</View>
 	);
 }
 
@@ -121,53 +126,45 @@ const styles = StyleSheet.create({
 	favoriteButtonPressed: {
 		opacity: 0.75,
 	},
-	modalOverlay: {
-		flex: 1,
-		justifyContent: 'center',
-		padding: 24,
-		backgroundColor: 'rgba(15, 23, 42, 0.45)',
-	},
-	modalContent: {
-		maxHeight: '80%',
-		padding: 20,
-		borderRadius: 16,
-		backgroundColor: '#ffffff',
-	},
 	modalHeader: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'space-between',
-		marginBottom: 8,
+		marginBottom: 12,
 	},
 	modalTitle: {
-		fontSize: 18,
+		flex: 1,
+		fontSize: 20,
 		fontWeight: '700',
-		color: '#0f172a',
+		color: '#ffffff',
+		textAlign: 'center',
+		letterSpacing: 0.4,
 	},
-	modalMessage: {
+	loadingContainer: {
 		paddingVertical: 12,
-		color: '#64748b',
+		alignItems: 'center',
 	},
 	listRow: {
-		minHeight: 48,
+		minHeight: 52,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 10,
 		borderBottomWidth: 1,
-		borderBottomColor: '#f1f5f9',
+		borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+		paddingHorizontal: 2,
 	},
 	listRowPressed: {
-		backgroundColor: '#f8fafc',
+		backgroundColor: 'rgba(255, 255, 255, 0.08)',
 	},
 	listName: {
 		flex: 1,
 		fontSize: 15,
 		fontWeight: '500',
-		color: '#334155',
+		color: 'rgba(255, 255, 255, 0.9)',
 	},
 	defaultListLabel: {
 		fontSize: 11,
 		fontWeight: '600',
-		color: '#b45309',
+		color: '#FF9F0A',
 	},
 });
