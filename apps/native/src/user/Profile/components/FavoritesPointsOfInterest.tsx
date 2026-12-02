@@ -3,7 +3,7 @@ import {ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString, IconPicker, ImageView, Spinner} from '@northernexplorer/tools-web';
-import {PointOfInterestListIcon, SiteDifficultyEnum} from '@northernexplorer/types';
+import {POINT_OF_INTEREST_LIST_ICONS, PointOfInterestListIcon, SiteDifficultyEnum} from '@northernexplorer/types';
 import {config} from '~/config';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -193,7 +193,7 @@ export function FavoritePointsOfInterest() {
 						style={listStyles.listNameInput}
 						autoFocus
 					/>
-					<IconPicker value={newListIcon} onChange={setNewListIcon} />
+					<IconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={newListIcon} onChange={setNewListIcon} />
 					<View style={listStyles.modalActions}>
 						{editingListId && selectedList && !selectedList.isDefault && (
 							<Pressable onPress={confirmDeleteList} disabled={isDeletingList} style={listStyles.deleteButton}>

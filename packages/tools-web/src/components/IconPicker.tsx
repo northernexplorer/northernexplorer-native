@@ -1,17 +1,17 @@
 import React from 'react';
 import {Ionicons} from '@expo/vector-icons';
 import {Pressable, StyleSheet, View} from 'react-native';
-import {POINT_OF_INTEREST_LIST_ICONS, PointOfInterestListIcon} from '@northernexplorer/types';
 
-export type IconPickerProps = {
-	value: PointOfInterestListIcon;
-	onChange: (icon: PointOfInterestListIcon) => void;
+export type IconPickerProps<T extends keyof typeof Ionicons.glyphMap> = {
+	icons: readonly T[];
+	value: T;
+	onChange: (icon: T) => void;
 };
 
-export function IconPicker({value, onChange}: IconPickerProps) {
+export function IconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, value, onChange}: IconPickerProps<T>) {
 	return (
 		<View style={styles.container}>
-			{POINT_OF_INTEREST_LIST_ICONS.map(icon => {
+			{icons.map(icon => {
 				const selected = icon === value;
 				return (
 					<Pressable
