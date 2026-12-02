@@ -131,14 +131,13 @@ export class ReviewController extends BaseController {
 			const query = new URLSearchParams({reviewId: review.id, replyId: reply.id});
 			const link = `${path}?${query}`;
 			if (notificationRecipient) {
-				this.persist(
-					new Notification({
-						user: notificationRecipient,
-						title: parent ? 'New reply to your reply' : 'New reply to your review',
-						message: parent ? `${user.username} replied to your reply.` : `${user.username} replied to your review.`,
-						link,
-					}),
-				);
+				const notification = new Notification({
+					user: notificationRecipient,
+					title: parent ? 'New reply to your reply' : 'New reply to your review',
+					message: parent ? `${user.username} replied to your reply.` : `${user.username} replied to your review.`,
+					link,
+				});
+				this.persist(notification);
 			}
 		}
 		await this.flush();

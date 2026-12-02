@@ -15,6 +15,7 @@ import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {usePermissions} from '~/user/state/subscription';
 import {Map} from '~/location/PointOfInterestDetails/components/Map';
+import {NearbyDestinations} from '~/location/PointOfInterestDetails/components/NearbyDestinations';
 import {useLocation} from '~/location/state/location/useLocation';
 import {hasSiteDifficultyAccess} from '~/location/lib/siteDifficulty';
 import {SubscriptionRequiredNotice} from '~/location/components/SubscriptionRequiredNotice';
@@ -228,6 +229,8 @@ export function PointOfInterestDetails() {
 						<Text style={sectionStyles.title}>Reviews ({reviewCount})</Text>
 					</View>
 					<Reviews data={data} refetch={refetch} targetReviewId={reviewId} targetReplyId={replyId} />
+
+					<NearbyDestinations key={`${id}:${data.id}:${data.lat}:${data.lon}`} currentPoiId={id} site={data} />
 				</View>
 			) : (
 				<View style={styles.content}>

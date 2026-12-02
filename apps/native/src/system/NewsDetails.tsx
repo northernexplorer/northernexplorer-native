@@ -8,7 +8,7 @@ import {styles} from '~/location/PointOfInterestDetails/styles';
 
 export function NewsDetails() {
 	const {url} = useLocalSearchParams<{url: string}>();
-	const {data, loading} = useApiFetch('system', 'SupportController', 'getNewsByUrl', {url});
+	const {data, loading} = useApiFetch('system', 'ArticleController', 'getNewsByUrl', {url});
 
 	if (loading || !data) return <Spinner />;
 

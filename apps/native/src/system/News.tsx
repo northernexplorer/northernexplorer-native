@@ -6,7 +6,7 @@ import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 
 export function News() {
-	const {data, loading} = useApiFetch('system', 'SupportController', 'getNewsHeadings', {});
+	const {data, loading} = useApiFetch('system', 'ArticleController', 'getNewsHeadings', {});
 
 	if (loading) return <Spinner />;
 
