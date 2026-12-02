@@ -2,7 +2,7 @@ import {WeatherWarningType} from '@northernexplorer/types';
 import {BaseRepository} from '../../core/BaseRepository';
 import {WeatherCache} from '../entities/WeatherCache';
 import {WeatherWarningCache} from '../entities/WeatherWarningCache';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 import {filterWeatherWarnings} from './filterWeatherWarnings';
 
 interface RawInternalWeatherRow {
@@ -36,7 +36,7 @@ export class WeatherRepository extends BaseRepository<WeatherCache> {
 			return typeof cachedRecord.weatherData === 'string' ? JSON.parse(cachedRecord.weatherData) : cachedRecord.weatherData;
 		}
 
-		const apiUrl = `https://api.weatherapi.com/v1/current.json?key=${config.WEATHER_API_KEY}&q=${encodeURIComponent(`${lat},${lon}`)}&aqi=no`;
+		const apiUrl = `https://api.weatherapi.com/v1/current.json?key=${getDomainConfig().WEATHER_API_KEY}&q=${encodeURIComponent(`${lat},${lon}`)}&aqi=no`;
 
 		const apiResponse = await fetch(apiUrl);
 		if (!apiResponse.ok) {
@@ -87,7 +87,7 @@ export class WeatherRepository extends BaseRepository<WeatherCache> {
 			return filterWeatherWarnings(warnings);
 		}
 
-		const apiUrl = `https://api.weatherapi.com/v1/alerts.json?key=${config.WEATHER_API_KEY}&q=${encodeURIComponent(`${lat},${lon}`)}`;
+		const apiUrl = `https://api.weatherapi.com/v1/alerts.json?key=${getDomainConfig().WEATHER_API_KEY}&q=${encodeURIComponent(`${lat},${lon}`)}`;
 
 		const apiResponse = await fetch(apiUrl);
 		if (!apiResponse.ok) {

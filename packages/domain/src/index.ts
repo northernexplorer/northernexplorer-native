@@ -1,4 +1,5 @@
-export * from './config';
+export {configureDomainConfig, getDomainConfig} from './config';
+export type {DomainConfig} from './config';
 export * from './core/BaseController';
 export * from './core/BaseRepository';
 export * from './core/controllers';

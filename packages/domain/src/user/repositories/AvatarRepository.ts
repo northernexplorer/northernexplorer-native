@@ -1,7 +1,7 @@
 import path from 'node:path';
 import {BaseRepository} from '../../core/BaseRepository';
 import {Avatar, User} from '../../user';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 
 export class AvatarRepository extends BaseRepository<Avatar> {
 	async getById(id: string) {
@@ -23,7 +23,7 @@ export class AvatarRepository extends BaseRepository<Avatar> {
 		const uniqueSuffix = Math.random().toString(36).substring(2, 8);
 		const filename = `${now.getTime()}-${uniqueSuffix}${ext}`;
 
-		return path.posix.join('uploads', config.SPACES_DOCUMENT_ROOT || '', 'avatars', year, month, day, filename);
+		return path.posix.join('uploads', getDomainConfig().SPACES_DOCUMENT_ROOT || '', 'avatars', year, month, day, filename);
 	}
 
 	getDuplicate(hash: string, user: User) {

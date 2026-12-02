@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 
 const FONT_5X7: Record<string, number[]> = {
 	'0': [0x0e, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0e],
@@ -79,7 +79,7 @@ export class CaptchaService {
 		const image = `data:image/bmp;base64,${bmpBuffer.toString('base64')}`;
 
 		const hash = crypto.createHash('sha256').update(code.toUpperCase()).digest('hex');
-		const captchaId = jwt.sign({hash, nonce: crypto.randomUUID(), purpose: 'captcha'}, config.ACCESS_SECRET, {
+		const captchaId = jwt.sign({hash, nonce: crypto.randomUUID(), purpose: 'captcha'}, getDomainConfig().ACCESS_SECRET, {
 			expiresIn: '10m',
 		});
 
@@ -97,7 +97,7 @@ export class CaptchaService {
 
 		let payload: {hash: string; nonce: string; purpose: string};
 		try {
-			payload = jwt.verify(captchaId, config.ACCESS_SECRET) as {hash: string; nonce: string; purpose: string};
+			payload = jwt.verify(captchaId, getDomainConfig().ACCESS_SECRET) as {hash: string; nonce: string; purpose: string};
 		} catch {
 			throw new Error('Verification code has expired. Please refresh the captcha and try again.');
 		}

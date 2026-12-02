@@ -11,7 +11,7 @@ import {
 } from '@northernexplorer/types';
 import {Repositories} from '../../core/repositories';
 import {BaseController} from '../../core/BaseController';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 import {AuthContext} from '../../core/types';
 import {PermissionService} from '../../user/services/PermisionService';
 
@@ -27,14 +27,14 @@ export class StatusController extends BaseController {
 	public getStatus(params: Params<Route<'getStatus'>>): Response<Route<'getStatus'>> {
 		let upgradeRequired = false;
 
-		if (params.androidVersion && config.REQUIRED_ANDROID_VERSION) {
-			if (parseInt(params.androidVersion, 10) < Number(config.REQUIRED_ANDROID_VERSION)) {
+		if (params.androidVersion && getDomainConfig().REQUIRED_ANDROID_VERSION) {
+			if (parseInt(params.androidVersion, 10) < Number(getDomainConfig().REQUIRED_ANDROID_VERSION)) {
 				upgradeRequired = true;
 			}
 		}
 
-		if (params.iosVersion && config.REQUIRED_IOS_VERSION) {
-			if (parseInt(params.iosVersion, 10) < Number(config.REQUIRED_IOS_VERSION)) {
+		if (params.iosVersion && getDomainConfig().REQUIRED_IOS_VERSION) {
+			if (parseInt(params.iosVersion, 10) < Number(getDomainConfig().REQUIRED_IOS_VERSION)) {
 				upgradeRequired = true;
 			}
 		}

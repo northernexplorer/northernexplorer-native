@@ -1,6 +1,6 @@
 import {BaseRepository} from '../../core/BaseRepository';
 import {CityCache} from '../entities/CityCache';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 
 export class CityRepository extends BaseRepository<CityCache> {
 	async getCache(lat: number, lon: number) {
@@ -28,7 +28,7 @@ export class CityRepository extends BaseRepository<CityCache> {
 			return Array.isArray(parsed) ? parsed[0] : parsed;
 		}
 
-		const apiUrl = `https://api.weatherapi.com/v1/search.json?key=${config.WEATHER_API_KEY}&q=${lat},${lon}`;
+		const apiUrl = `https://api.weatherapi.com/v1/search.json?key=${getDomainConfig().WEATHER_API_KEY}&q=${lat},${lon}`;
 
 		const apiResponse = await fetch(apiUrl);
 

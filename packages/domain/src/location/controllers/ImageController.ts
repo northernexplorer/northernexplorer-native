@@ -7,17 +7,17 @@ import {AuthContext} from '../../core/types';
 import {PermissionService} from '../../user/services/PermisionService';
 import {Image} from '../entities/Image';
 import {ImageLike} from '../entities/ImageLike';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 
 type Route<M extends keyof ROUTES['location']['ImageController']> = RouteDefinition<'location', 'ImageController'>[M];
 
 export class ImageController extends BaseController {
 	private permissionService = new PermissionService();
 	private spacesManagementService = new SpacesManagementService({
-		region: config.SPACES_REGION,
-		defaultBucket: config.SPACES_BUCKET,
-		spacesSecretKey: config.SPACES_SECRET_KEY,
-		spacesAccessKey: config.SPACES_ACCESS_KEY,
+		region: getDomainConfig().SPACES_REGION,
+		defaultBucket: getDomainConfig().SPACES_BUCKET,
+		spacesSecretKey: getDomainConfig().SPACES_SECRET_KEY,
+		spacesAccessKey: getDomainConfig().SPACES_ACCESS_KEY,
 	});
 
 	constructor(repos: Repositories) {

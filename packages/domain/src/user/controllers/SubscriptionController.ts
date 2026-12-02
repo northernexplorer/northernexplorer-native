@@ -3,7 +3,7 @@ import {Repositories} from '../../core/repositories';
 import {PermissionService} from '../services/PermisionService';
 import {AuthContext} from '../../core/types';
 import {BaseController} from '../../core/BaseController';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 
 type Route<M extends keyof ROUTES['user']['SubscriptionController']> = RouteDefinition<'user', 'SubscriptionController'>[M];
 
@@ -36,7 +36,7 @@ export class SubscriptionController extends BaseController {
 	}
 
 	async revenueCatUpgrade(params: Params<Route<'revenueCatUpgrade'>>) {
-		if (params.secret !== config.REVENUE_CAT_ACCESS_CODE) throw new Error('Unauthorized');
+		if (params.secret !== getDomainConfig().REVENUE_CAT_ACCESS_CODE) throw new Error('Unauthorized');
 		if (!params.event) throw new Error('Invalid webhook payload');
 
 		const {type, app_user_id: username, product_id: productId, expiration_at_ms: expirationAtMs} = params.event;

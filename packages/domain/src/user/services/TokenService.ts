@@ -1,6 +1,6 @@
 import {randomUUID} from 'crypto';
 import jwt, {JwtPayload} from 'jsonwebtoken';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 
 export interface TokenPayload {
 	userId: string;
@@ -20,7 +20,7 @@ export class TokenService {
 	 * Generates a short-lived access token (expires in 15 minutes)
 	 */
 	generateAccessToken(payload: TokenPayload): string {
-		return jwt.sign(payload, config.ACCESS_SECRET, {
+		return jwt.sign(payload, getDomainConfig().ACCESS_SECRET, {
 			expiresIn: '10m',
 		});
 	}
@@ -29,7 +29,7 @@ export class TokenService {
 	 * Generates a long-lived refresh token (expires in 7 days)
 	 */
 	generateRefreshToken(payload: Pick<TokenPayload, 'userId'>): string {
-		return jwt.sign(payload, config.REFRESH_SECRET, {
+		return jwt.sign(payload, getDomainConfig().REFRESH_SECRET, {
 			jwtid: randomUUID(),
 			expiresIn: '30d',
 		});
@@ -39,28 +39,28 @@ export class TokenService {
 	 * Verifies an access token string and returns its typed payload
 	 */
 	verifyAccessToken(token: string): TokenPayload {
-		return jwt.verify(token, config.ACCESS_SECRET) as TokenPayload;
+		return jwt.verify(token, getDomainConfig().ACCESS_SECRET) as TokenPayload;
 	}
 
 	/**
 	 * Verifies a refresh token string and returns its typed payload
 	 */
 	verifyRefreshToken(token: string): RefreshTokenPayload {
-		return jwt.verify(token, config.REFRESH_SECRET) as RefreshTokenPayload;
+		return jwt.verify(token, getDomainConfig().REFRESH_SECRET) as RefreshTokenPayload;
 	}
 
 	/**
 	 * Generates a stateless account activation token (expires in 24 hours)
 	 */
 	generateToken(payload: Omit<ActivationTokenPayload, 'purpose'>, purpose: 'account_activation' | 'password_reset'): string {
-		return jwt.sign({...payload, purpose}, config.ACTIVATION_SECRET, {expiresIn: '24h'});
+		return jwt.sign({...payload, purpose}, getDomainConfig().ACTIVATION_SECRET, {expiresIn: '24h'});
 	}
 
 	/**
 	 * Verifies an activation token and returns its typed payload
 	 */
 	verifyToken(token: string): ActivationTokenPayload {
-		const payload = jwt.verify(token, config.ACTIVATION_SECRET) as ActivationTokenPayload;
+		const payload = jwt.verify(token, getDomainConfig().ACTIVATION_SECRET) as ActivationTokenPayload;
 
 		if (payload.purpose === 'account_activation') {
 			return payload;

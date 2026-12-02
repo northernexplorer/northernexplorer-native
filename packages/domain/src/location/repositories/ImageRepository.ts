@@ -3,7 +3,7 @@ import {ImageStatusEnum, PointOfInterestTypeEnum} from '@northernexplorer/types'
 import {sql} from '@mikro-orm/core';
 import {BaseRepository} from '../../core/BaseRepository';
 import {Image} from '../../location';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 import {User} from '../../user';
 
 export class ImageRepository extends BaseRepository<Image> {
@@ -26,7 +26,7 @@ export class ImageRepository extends BaseRepository<Image> {
 		const uniqueSuffix = Math.random().toString(36).substring(2, 8);
 		const filename = `${now.getTime()}-${uniqueSuffix}${ext}`;
 
-		return path.posix.join('uploads', config.SPACES_DOCUMENT_ROOT || '', year, month, day, filename);
+		return path.posix.join('uploads', getDomainConfig().SPACES_DOCUMENT_ROOT || '', year, month, day, filename);
 	}
 
 	getDuplicate(hash: string, user: User) {

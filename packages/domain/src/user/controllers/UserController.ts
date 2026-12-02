@@ -7,7 +7,7 @@ import {TokenService} from '../services/TokenService';
 import {PermissionService} from '../services/PermisionService';
 import {CaptchaService} from '../services/CaptchaService';
 import {EmailSendService} from '../../system/services/EmailSendService';
-import {config} from '../../config';
+import {getDomainConfig} from '../../config';
 import {AuthContext} from '../../core/types';
 import {BaseController} from '../../core/BaseController';
 import {Subscription} from '../entities/Subscription';
@@ -29,10 +29,10 @@ export class UserController extends BaseController {
 	private emailSendService = new EmailSendService();
 	private captchaService = new CaptchaService();
 	private spacesManagementService = new SpacesManagementService({
-		region: config.SPACES_REGION,
-		defaultBucket: config.SPACES_BUCKET,
-		spacesSecretKey: config.SPACES_SECRET_KEY,
-		spacesAccessKey: config.SPACES_ACCESS_KEY,
+		region: getDomainConfig().SPACES_REGION,
+		defaultBucket: getDomainConfig().SPACES_BUCKET,
+		spacesSecretKey: getDomainConfig().SPACES_SECRET_KEY,
+		spacesAccessKey: getDomainConfig().SPACES_ACCESS_KEY,
 	});
 
 	async getCaptcha(): Promise<Response<Route<'getCaptcha'>>> {
@@ -80,7 +80,7 @@ export class UserController extends BaseController {
 		await this.flush();
 
 		const activationToken = this.tokenService.generateToken({userId: user.id, email: user.email.toLowerCase()}, 'account_activation');
-		const activationUrl = `${config.WEB_URL}/user/activate?token=${activationToken}`;
+		const activationUrl = `${getDomainConfig().WEB_URL}/user/activate?token=${activationToken}`;
 
 		await this.emailSendService.send({
 			to: user.email.toLowerCase(),
@@ -162,7 +162,7 @@ export class UserController extends BaseController {
 		if (!user.isActive) throw new Error("Your account isn't active yet. Please check your email for the activation link.");
 
 		const resetPasswordToken = this.tokenService.generateToken({userId: user.id, email: user.email.toLowerCase()}, 'password_reset');
-		const resetPasswordUrl = `${config.WEB_URL}/user/reset-password?token=${resetPasswordToken}`;
+		const resetPasswordUrl = `${getDomainConfig().WEB_URL}/user/reset-password?token=${resetPasswordToken}`;
 
 		await this.emailSendService.send({
 			to: user.email.toLowerCase(),
