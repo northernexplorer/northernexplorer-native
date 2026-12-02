@@ -13,3 +13,4 @@ export {SwitchField} from './SwitchField';
 export {Table, Column} from './Table';
 export {TextAreaField} from './TextAreaField';
 export {FormattedTextAreaField, FormattedTextAreaProps} from './FormattedTextAreaField';
+export {IconPicker, IconPickerProps} from './IconPicker';

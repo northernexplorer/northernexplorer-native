@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
+import {ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView, Spinner} from '@northernexplorer/tools-web';
-import {SiteDifficultyEnum} from '@northernexplorer/types';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString, IconPicker, ImageView, Spinner} from '@northernexplorer/tools-web';
+import {PointOfInterestListIcon, SiteDifficultyEnum} from '@northernexplorer/types';
 import {config} from '~/config';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -25,10 +25,22 @@ export function FavoritePointsOfInterest() {
 	const [isListDropdownOpen, setIsListDropdownOpen] = useState(false);
 	const [isCreateListVisible, setIsCreateListVisible] = useState(false);
 	const [newListName, setNewListName] = useState('');
+	const [newListIcon, setNewListIcon] = useState<PointOfInterestListIcon>('bookmark-outline');
+	const [editingListId, setEditingListId] = useState<string>();
 	const {mutate: createListMutation, loading: isCreatingList} = useApiMutation(
 		'location',
 		'PointOfInterestController',
 		'createPointOfInterestList',
+	);
+	const {mutate: updateListMutation, loading: isUpdatingList} = useApiMutation(
+		'location',
+		'PointOfInterestController',
+		'updatePointOfInterestList',
+	);
+	const {mutate: deleteListMutation, loading: isDeletingList} = useApiMutation(
+		'location',
+		'PointOfInterestController',
+		'deletePointOfInterestList',
 	);
 	const selectedList = lists.find(list => list.id === selectedListId) ?? lists.find(list => list.isDefault);
 	const {data, loading, refetch} = useApiFetch(
@@ -48,17 +60,57 @@ export function FavoritePointsOfInterest() {
 		}
 	}, [lists, selectedListId]);
 
-	const handleCreateList = async () => {
+	const handleSaveList = async () => {
 		const name = newListName.trim();
 		if (!name) return;
 
-		const list = await createListMutation({name});
+		const list = editingListId
+			? await updateListMutation({id: editingListId, name, icon: newListIcon})
+			: await createListMutation({name, icon: newListIcon});
 		if (!list) return;
 
 		setNewListName('');
+		setNewListIcon('bookmark-outline');
+		setEditingListId(undefined);
 		setIsCreateListVisible(false);
 		await refetchLists();
-		setSelectedListId(list.id);
+		if (!editingListId) setSelectedListId(list.id);
+	};
+
+	const openCreateList = () => {
+		setNewListName('');
+		setNewListIcon('bookmark-outline');
+		setEditingListId(undefined);
+		setIsListDropdownOpen(false);
+		setIsCreateListVisible(true);
+	};
+
+	const openEditList = () => {
+		if (!selectedList) return;
+		setNewListName(selectedList.name);
+		setNewListIcon(selectedList.icon);
+		setEditingListId(selectedList.id);
+		setIsListDropdownOpen(false);
+		setIsCreateListVisible(true);
+	};
+
+	const confirmDeleteList = () => {
+		if (!selectedList || selectedList.isDefault) return;
+
+		Alert.alert('Delete list?', `“${selectedList.name}” and its saved destinations will be deleted.`, [
+			{text: 'Cancel', style: 'cancel'},
+			{
+				text: 'Delete',
+				style: 'destructive',
+				onPress: async () => {
+					const response = await deleteListMutation({id: selectedList.id});
+					if (!response?.success) return;
+					setIsCreateListVisible(false);
+					setSelectedListId(undefined);
+					await refetchLists();
+				},
+			},
+		]);
 	};
 
 	const listSelector = (
@@ -71,7 +123,7 @@ export function FavoritePointsOfInterest() {
 					accessibilityLabel={`Select list, current list ${selectedList?.name ?? 'none'}`}
 					accessibilityState={{expanded: isListDropdownOpen}}
 				>
-					{selectedList?.isDefault && <Ionicons name="star" size={14} color="#b45309" />}
+					{selectedList && <Ionicons name={selectedList.icon} size={16} color={selectedList.isDefault ? '#b45309' : '#475569'} />}
 					<Text style={listStyles.selectedListText} numberOfLines={1}>
 						{selectedList?.name ?? 'Select a list'}
 					</Text>
@@ -79,15 +131,22 @@ export function FavoritePointsOfInterest() {
 				</Pressable>
 				<Pressable
 					style={({pressed}) => [listStyles.createButton, pressed && listStyles.createButtonPressed]}
-					onPress={() => {
-						setIsListDropdownOpen(false);
-						setIsCreateListVisible(true);
-					}}
+					onPress={openCreateList}
 					accessibilityRole="button"
 					accessibilityLabel="Create a list"
 				>
 					<Ionicons name="add" size={18} color="#ffffff" />
 				</Pressable>
+				{selectedList && (
+					<Pressable
+						style={({pressed}) => [listStyles.editButton, pressed && listStyles.createButtonPressed]}
+						onPress={openEditList}
+						accessibilityRole="button"
+						accessibilityLabel={`Edit ${selectedList.name}`}
+					>
+						<Ionicons name="pencil" size={16} color="#475569" />
+					</Pressable>
+				)}
 			</View>
 			{isListDropdownOpen && (
 				<ScrollView style={listStyles.listDropdown} keyboardShouldPersistTaps="handled">
@@ -108,7 +167,7 @@ export function FavoritePointsOfInterest() {
 								accessibilityRole="button"
 								accessibilityState={{selected: isSelected}}
 							>
-								<Ionicons name={list.isDefault ? 'star' : 'list-outline'} size={15} color={isSelected ? '#0369a1' : '#64748b'} />
+								<Ionicons name={list.icon} size={16} color={isSelected ? '#0369a1' : '#64748b'} />
 								<Text style={[listStyles.listOptionText, isSelected && listStyles.listOptionTextSelected]} numberOfLines={1}>
 									{list.name}
 								</Text>
@@ -125,7 +184,7 @@ export function FavoritePointsOfInterest() {
 		<Modal visible={isCreateListVisible} transparent animationType="fade" onRequestClose={() => setIsCreateListVisible(false)}>
 			<View style={listStyles.modalOverlay}>
 				<View style={listStyles.modalContent}>
-					<Text style={listStyles.modalTitle}>Create a list</Text>
+					<Text style={listStyles.modalTitle}>{editingListId ? 'Edit list' : 'Create a list'}</Text>
 					<TextInput
 						value={newListName}
 						onChangeText={setNewListName}
@@ -134,16 +193,27 @@ export function FavoritePointsOfInterest() {
 						style={listStyles.listNameInput}
 						autoFocus
 					/>
+					<IconPicker value={newListIcon} onChange={setNewListIcon} />
 					<View style={listStyles.modalActions}>
+						{editingListId && selectedList && !selectedList.isDefault && (
+							<Pressable onPress={confirmDeleteList} disabled={isDeletingList} style={listStyles.deleteButton}>
+								<Text style={listStyles.deleteButtonText}>{isDeletingList ? 'Deleting…' : 'Delete'}</Text>
+							</Pressable>
+						)}
 						<Pressable onPress={() => setIsCreateListVisible(false)} style={listStyles.cancelButton}>
 							<Text style={listStyles.cancelButtonText}>Cancel</Text>
 						</Pressable>
 						<Pressable
-							onPress={handleCreateList}
-							disabled={isCreatingList || !newListName.trim()}
-							style={[listStyles.saveButton, (isCreatingList || !newListName.trim()) && listStyles.saveButtonDisabled]}
+							onPress={handleSaveList}
+							disabled={isCreatingList || isUpdatingList || !newListName.trim()}
+							style={[
+								listStyles.saveButton,
+								(isCreatingList || isUpdatingList || !newListName.trim()) && listStyles.saveButtonDisabled,
+							]}
 						>
-							<Text style={listStyles.saveButtonText}>{isCreatingList ? 'Creating…' : 'Create'}</Text>
+							<Text style={listStyles.saveButtonText}>
+								{isCreatingList ? 'Creating…' : isUpdatingList ? 'Saving…' : editingListId ? 'Save' : 'Create'}
+							</Text>
 						</Pressable>
 					</View>
 				</View>
@@ -737,6 +807,14 @@ const listStyles = StyleSheet.create({
 	createButtonPressed: {
 		opacity: 0.75,
 	},
+	editButton: {
+		width: 36,
+		height: 36,
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderRadius: 18,
+		backgroundColor: '#f1f5f9',
+	},
 	modalOverlay: {
 		flex: 1,
 		justifyContent: 'center',
@@ -765,12 +843,23 @@ const listStyles = StyleSheet.create({
 		borderRadius: 8,
 		fontSize: 16,
 		color: '#0f172a',
+		marginBottom: 14,
 	},
 	modalActions: {
 		flexDirection: 'row',
+		alignItems: 'center',
 		justifyContent: 'flex-end',
 		gap: 10,
 		marginTop: 16,
+	},
+	deleteButton: {
+		marginRight: 'auto',
+		paddingHorizontal: 10,
+		paddingVertical: 10,
+	},
+	deleteButtonText: {
+		color: '#dc2626',
+		fontWeight: '600',
 	},
 	cancelButton: {
 		paddingHorizontal: 14,

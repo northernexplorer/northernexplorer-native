@@ -1,5 +1,7 @@
 import {
 	Params,
+	POINT_OF_INTEREST_LIST_ICONS,
+	PointOfInterestListIcon,
 	PointOfInterestTypeEnum,
 	PublishStatusEnum,
 	Response,
@@ -23,6 +25,14 @@ const DEFAULT_SEARCH_LIMIT = 20;
 const MAX_SEARCH_LIMIT = 50;
 const MAX_SEARCH_OFFSET = 100_000;
 const MAX_LIST_NAME_LENGTH = 100;
+const DEFAULT_LIST_ICON: PointOfInterestListIcon = 'bookmark-outline';
+
+function normalizeListIcon(value: unknown = DEFAULT_LIST_ICON): PointOfInterestListIcon {
+	if (typeof value !== 'string' || !POINT_OF_INTEREST_LIST_ICONS.some(icon => icon === value)) {
+		throw new Error('Unsupported list icon.');
+	}
+	return value as PointOfInterestListIcon;
+}
 
 const normalizeInteger = (value: unknown, fallback: number, min: number, max: number) => {
 	const parsedValue = Number(value);
@@ -59,6 +69,7 @@ export class PointOfInterestController extends BaseController {
 		return {
 			id: list.id,
 			name: list.name,
+			icon: list.icon,
 			isDefault: list.isDefault,
 			...(containsPointOfInterest === undefined ? {} : {containsPointOfInterest}),
 		};
@@ -332,6 +343,7 @@ export class PointOfInterestController extends BaseController {
 		const name = typeof params.name === 'string' ? params.name.trim() : '';
 		if (!name) throw new Error('List name is required.');
 		if (name.length > MAX_LIST_NAME_LENGTH) throw new Error(`List name cannot exceed ${MAX_LIST_NAME_LENGTH} characters.`);
+		const icon = normalizeListIcon(params.icon);
 
 		const existingLists = await this.repos.pointOfInterestList.findByUserId(userId);
 		if (existingLists.some(list => list.name.toLowerCase() === name.toLowerCase())) {
@@ -339,11 +351,50 @@ export class PointOfInterestController extends BaseController {
 		}
 
 		const user = await this.repos.user.getById(userId);
-		const list = new PointOfInterestList({name, isDefault: false, user});
+		const list = new PointOfInterestList({name, icon, isDefault: false, user});
 		this.persist(list);
 		await this.flush();
 
 		return this.listResponse(list);
+	}
+
+	async updatePointOfInterestList(
+		params: Params<Route<'updatePointOfInterestList'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'updatePointOfInterestList'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const list = await this.repos.pointOfInterestList.findOwnedById(params.id, userId);
+		if (!list) throw new Error('List not found.');
+
+		const name = typeof params.name === 'string' ? params.name.trim() : '';
+		if (!name) throw new Error('List name is required.');
+		if (name.length > MAX_LIST_NAME_LENGTH) throw new Error(`List name cannot exceed ${MAX_LIST_NAME_LENGTH} characters.`);
+
+		const existingLists = await this.repos.pointOfInterestList.findByUserId(userId);
+		if (existingLists.some(existingList => existingList.id !== list.id && existingList.name.toLowerCase() === name.toLowerCase())) {
+			throw new Error('A list with this name already exists.');
+		}
+
+		list.name = name;
+		if (params.icon !== undefined) list.icon = normalizeListIcon(params.icon);
+		await this.flush();
+
+		return this.listResponse(list);
+	}
+
+	async deletePointOfInterestList(
+		params: Params<Route<'deletePointOfInterestList'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'deletePointOfInterestList'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const list = await this.repos.pointOfInterestList.findOwnedById(params.id, userId);
+		if (!list) throw new Error('List not found.');
+		if (list.isDefault) throw new Error('The default list cannot be deleted.');
+
+		this.repos.pointOfInterestList.remove(list);
+		await this.flush();
+
+		return {success: true};
 	}
 
 	async getPublished(params: Params<Route<'getPublished'>>, auth?: AuthContext): Promise<Response<Route<'getPublished'>>> {

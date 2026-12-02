@@ -104,9 +104,27 @@ export type PointOfInterestListItemType = {
 export type PointOfInterestListType = {
 	id: string;
 	name: string;
+	icon: PointOfInterestListIcon;
 	isDefault: boolean;
 	containsPointOfInterest?: boolean;
 };
+
+export const POINT_OF_INTEREST_LIST_ICONS = [
+	'bookmark-outline',
+	'star-outline',
+	'heart-outline',
+	'flag-outline',
+	'map-outline',
+	'trail-sign-outline',
+	'camera-outline',
+	'compass-outline',
+	'leaf-outline',
+	'airplane-outline',
+	'water-outline',
+	'location-outline',
+] as const;
+
+export type PointOfInterestListIcon = (typeof POINT_OF_INTEREST_LIST_ICONS)[number];
 export type PointOfInterestCreateType = {
 	name: string;
 	description: string;
@@ -176,8 +194,16 @@ export const PointOfInterestController = {
 		response: null as unknown as PointOfInterestListType[],
 	},
 	createPointOfInterestList: {
-		params: {} as {name: string},
+		params: {} as {name: string; icon?: PointOfInterestListIcon},
 		response: null as unknown as PointOfInterestListType,
+	},
+	updatePointOfInterestList: {
+		params: {} as {id: string; name: string; icon?: PointOfInterestListIcon},
+		response: null as unknown as PointOfInterestListType,
+	},
+	deletePointOfInterestList: {
+		params: {} as {id: string},
+		response: null as unknown as {success: boolean},
 	},
 	createPointOfInterestFavorite: {
 		params: {} as {id: string; listId?: string},
