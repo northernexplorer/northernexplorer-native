@@ -1,15 +1,16 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString, IconPicker, ImageView, Spinner} from '@northernexplorer/tools-web';
-import {POINT_OF_INTEREST_LIST_ICONS, PointOfInterestListIcon, SiteDifficultyEnum} from '@northernexplorer/types';
+import {POINT_OF_INTEREST_LIST_ICONS, PointOfInterestListIcon, PointOfInterestListType, SiteDifficultyEnum} from '@northernexplorer/types';
 import {config} from '~/config';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useLocation} from '~/location/state/location/useLocation';
 import {DIFFICULTY_CONFIG} from '~/location/PointOfInterestDetails/components/reviewOptions';
 import {alertStore} from '~/core/alertStore';
+import {formStore} from '~/core/formStore';
 import {DifficultyLabel} from '~/location/components/DifficultyLabel';
 
 export function FavoritePointsOfInterest() {
@@ -23,25 +24,6 @@ export function FavoritePointsOfInterest() {
 	const lists = listData ?? [];
 	const [selectedListId, setSelectedListId] = useState<string>();
 	const [isListDropdownOpen, setIsListDropdownOpen] = useState(false);
-	const [isCreateListVisible, setIsCreateListVisible] = useState(false);
-	const [newListName, setNewListName] = useState('');
-	const [newListIcon, setNewListIcon] = useState<PointOfInterestListIcon>('bookmark-outline');
-	const [editingListId, setEditingListId] = useState<string>();
-	const {mutate: createListMutation, loading: isCreatingList} = useApiMutation(
-		'location',
-		'PointOfInterestController',
-		'createPointOfInterestList',
-	);
-	const {mutate: updateListMutation, loading: isUpdatingList} = useApiMutation(
-		'location',
-		'PointOfInterestController',
-		'updatePointOfInterestList',
-	);
-	const {mutate: deleteListMutation, loading: isDeletingList} = useApiMutation(
-		'location',
-		'PointOfInterestController',
-		'deletePointOfInterestList',
-	);
 	const selectedList = lists.find(list => list.id === selectedListId) ?? lists.find(list => list.isDefault);
 	const {data, loading, refetch} = useApiFetch(
 		'location',
@@ -60,62 +42,26 @@ export function FavoritePointsOfInterest() {
 		}
 	}, [lists, selectedListId]);
 
-	const handleSaveList = async () => {
-		const name = newListName.trim();
-		if (!name) return;
-
-		const list = editingListId
-			? await updateListMutation({id: editingListId, name, icon: newListIcon})
-			: await createListMutation({name, icon: newListIcon});
-		if (!list) return;
-
-		setNewListName('');
-		setNewListIcon('bookmark-outline');
-		setEditingListId(undefined);
-		setIsCreateListVisible(false);
+	const handleListSaved = async (list: PointOfInterestListType, isNew: boolean) => {
 		await refetchLists();
-		if (!editingListId) setSelectedListId(list.id);
+		if (isNew) setSelectedListId(list.id);
+	};
+
+	const handleListDeleted = async () => {
+		setSelectedListId(undefined);
+		await refetchLists();
 	};
 
 	const openCreateList = () => {
-		setNewListName('');
-		setNewListIcon('bookmark-outline');
-		setEditingListId(undefined);
 		setIsListDropdownOpen(false);
-		setIsCreateListVisible(true);
+		formStore.showForm(() => <PointOfInterestListForm onSaved={handleListSaved} onDeleted={handleListDeleted} />);
 	};
 
 	const openEditList = () => {
 		if (!selectedList) return;
-		setNewListName(selectedList.name);
-		setNewListIcon(selectedList.icon);
-		setEditingListId(selectedList.id);
+		const list = selectedList;
 		setIsListDropdownOpen(false);
-		setIsCreateListVisible(true);
-	};
-
-	const confirmDeleteList = () => {
-		if (!selectedList || selectedList.isDefault) return;
-
-		alertStore.showAlert({
-			title: 'Delete list?',
-			message: `Your list “${selectedList.name}” will be permanently deleted.`,
-			type: 'warning',
-			buttons: [
-				{text: 'Cancel', style: 'cancel'},
-				{
-					text: 'Delete',
-					style: 'destructive',
-					onPress: async () => {
-						const response = await deleteListMutation({id: selectedList.id});
-						if (!response?.success) return;
-						setIsCreateListVisible(false);
-						setSelectedListId(undefined);
-						await refetchLists();
-					},
-				},
-			],
-		});
+		formStore.showForm(() => <PointOfInterestListForm list={list} onSaved={handleListSaved} onDeleted={handleListDeleted} />);
 	};
 
 	const listSelector = (
@@ -183,47 +129,6 @@ export function FavoritePointsOfInterest() {
 				</ScrollView>
 			)}
 		</View>
-	);
-
-	const createListModal = (
-		<Modal visible={isCreateListVisible} transparent animationType="fade" onRequestClose={() => setIsCreateListVisible(false)}>
-			<View style={listStyles.modalOverlay}>
-				<View style={listStyles.modalContent}>
-					<Text style={listStyles.modalTitle}>{editingListId ? 'Edit list' : 'Create a list'}</Text>
-					<TextInput
-						value={newListName}
-						onChangeText={setNewListName}
-						placeholder="List name"
-						maxLength={100}
-						style={listStyles.listNameInput}
-						autoFocus
-					/>
-					<IconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={newListIcon} onChange={setNewListIcon} />
-					<View style={listStyles.modalActions}>
-						{editingListId && selectedList && !selectedList.isDefault && (
-							<Pressable onPress={confirmDeleteList} disabled={isDeletingList} style={listStyles.deleteButton}>
-								<Text style={listStyles.deleteButtonText}>{isDeletingList ? 'Deleting…' : 'Delete'}</Text>
-							</Pressable>
-						)}
-						<Pressable onPress={() => setIsCreateListVisible(false)} style={listStyles.cancelButton}>
-							<Text style={listStyles.cancelButtonText}>Cancel</Text>
-						</Pressable>
-						<Pressable
-							onPress={handleSaveList}
-							disabled={isCreatingList || isUpdatingList || !newListName.trim()}
-							style={[
-								listStyles.saveButton,
-								(isCreatingList || isUpdatingList || !newListName.trim()) && listStyles.saveButtonDisabled,
-							]}
-						>
-							<Text style={listStyles.saveButtonText}>
-								{isCreatingList ? 'Creating…' : isUpdatingList ? 'Saving…' : editingListId ? 'Save' : 'Create'}
-							</Text>
-						</Pressable>
-					</View>
-				</View>
-			</View>
-		</Modal>
 	);
 
 	const handleRemoveFavorite = (poiId: string, poiName: string) => {
@@ -307,7 +212,6 @@ export function FavoritePointsOfInterest() {
 						</Pressable>
 					</Link>
 				</View>
-				{createListModal}
 			</>
 		);
 	}
@@ -461,7 +365,80 @@ export function FavoritePointsOfInterest() {
 					})}
 				</View>
 			</View>
-			{createListModal}
+		</>
+	);
+}
+
+type PointOfInterestListFormProps = {
+	list?: PointOfInterestListType;
+	onSaved: (list: PointOfInterestListType, isNew: boolean) => Promise<void>;
+	onDeleted: () => Promise<void>;
+};
+
+function PointOfInterestListForm({list, onSaved, onDeleted}: PointOfInterestListFormProps) {
+	const [name, setName] = useState(list?.name ?? '');
+	const [icon, setIcon] = useState<PointOfInterestListIcon>(list?.icon ?? 'bookmark-outline');
+	const {mutate: createListMutation, loading: isCreating} = useApiMutation('location', 'PointOfInterestController', 'createPointOfInterestList');
+	const {mutate: updateListMutation, loading: isUpdating} = useApiMutation('location', 'PointOfInterestController', 'updatePointOfInterestList');
+	const {mutate: deleteListMutation, loading: isDeleting} = useApiMutation('location', 'PointOfInterestController', 'deletePointOfInterestList');
+
+	const handleSave = async () => {
+		const trimmedName = name.trim();
+		if (!trimmedName) return;
+
+		const savedList = list
+			? await updateListMutation({id: list.id, name: trimmedName, icon})
+			: await createListMutation({name: trimmedName, icon});
+		if (!savedList) return;
+
+		formStore.clearForm();
+		await onSaved(savedList, !list);
+	};
+
+	const confirmDelete = () => {
+		if (!list || list.isDefault) return;
+
+		alertStore.showAlert({
+			title: 'Delete list?',
+			message: `Your list “${list.name}” will be permanently deleted.`,
+			type: 'warning',
+			buttons: [
+				{text: 'Cancel', style: 'cancel'},
+				{
+					text: 'Delete',
+					style: 'destructive',
+					onPress: async () => {
+						const response = await deleteListMutation({id: list.id});
+						if (!response?.success) return;
+						formStore.clearForm();
+						await onDeleted();
+					},
+				},
+			],
+		});
+	};
+
+	const isSaving = isCreating || isUpdating;
+	const isDisabled = isSaving || !name.trim();
+
+	return (
+		<>
+			<Text style={listStyles.modalTitle}>{list ? 'Edit list' : 'Create a list'}</Text>
+			<TextInput value={name} onChangeText={setName} placeholder="List name" maxLength={100} style={listStyles.listNameInput} autoFocus />
+			<IconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={icon} onChange={setIcon} />
+			<View style={listStyles.modalActions}>
+				{list && !list.isDefault && (
+					<Pressable onPress={confirmDelete} disabled={isDeleting} style={listStyles.deleteButton}>
+						<Text style={listStyles.deleteButtonText}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
+					</Pressable>
+				)}
+				<Pressable onPress={() => formStore.clearForm()} style={listStyles.cancelButton}>
+					<Text style={listStyles.cancelButtonText}>Cancel</Text>
+				</Pressable>
+				<Pressable onPress={handleSave} disabled={isDisabled} style={[listStyles.saveButton, isDisabled && listStyles.saveButtonDisabled]}>
+					<Text style={listStyles.saveButtonText}>{isCreating ? 'Creating…' : isUpdating ? 'Saving…' : list ? 'Save' : 'Create'}</Text>
+				</Pressable>
+			</View>
 		</>
 	);
 }

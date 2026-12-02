@@ -5,10 +5,11 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import Head from 'expo-router/head';
 import Constants from 'expo-constants';
 import {init} from '@aptabase/react-native';
-import {store, persistor} from '~/core/store';
+import {persistor, store} from '~/core/store';
 import {AppBootstrap} from '~/layout/Layout/components/Boostrap';
 import {ConnectivityProvider} from '~/core/ConnectivityProvider';
 import {AlertHandler} from '~/layout/Layout/components/AlertHandler';
+import {FormHandler} from '~/layout/Layout/components/FormHandler';
 import {config} from '~/config';
 
 if (config.APTABASE_KEY && !__DEV__) {
@@ -29,12 +30,14 @@ export default function Layout() {
 					<SafeAreaProvider>
 						<PersistGate loading={null} persistor={persistor}>
 							<AlertHandler>
-								<AppBootstrap />
-								<Stack
-									screenOptions={{
-										headerShown: false,
-									}}
-								/>
+								<FormHandler>
+									<AppBootstrap />
+									<Stack
+										screenOptions={{
+											headerShown: false,
+										}}
+									/>
+								</FormHandler>
 							</AlertHandler>
 						</PersistGate>
 					</SafeAreaProvider>
