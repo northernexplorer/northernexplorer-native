@@ -1,16 +1,14 @@
 import {Pool} from 'pg';
-import dotenv from 'dotenv';
 import {Migration} from '@northernexplorer/domain';
+import {config} from './config';
 import {migrationsRegistry} from './migrations';
 
-dotenv.config();
-
 const pool = new Pool({
-	database: process.env.DB_NAME || 'northernexplorer',
-	user: process.env.DB_USER || 'postgres',
-	password: process.env.DB_PASS || 'password',
-	host: process.env.DB_HOST || '127.0.0.1',
-	port: parseInt(process.env.DB_PORT || '5432', 10),
+	database: config.DB_NAME,
+	user: config.DB_USER,
+	password: config.DB_PASS,
+	host: config.DB_HOST,
+	port: config.DB_PORT,
 });
 
 async function runIncrementalMigrations() {
