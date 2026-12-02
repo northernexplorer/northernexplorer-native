@@ -1,7 +1,9 @@
 import {Pool} from 'pg';
-import {Migration} from '@northernexplorer/domain';
+import {configureDomainConfig, Migration} from '@northernexplorer/domain';
 import {config} from './config';
 import {migrationsRegistry} from './migrations';
+
+configureDomainConfig(config);
 
 const pool = new Pool({
 	database: config.DB_NAME,
