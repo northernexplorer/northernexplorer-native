@@ -1,11 +1,11 @@
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {type ComponentType, useState} from 'react';
+import {styles as pointOfInterestStyles} from '../styles';
 import {formStore} from '~/core/formStore';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
-import {styles as pointOfInterestStyles} from '../styles';
 
 type PoiProps = {
 	pointOfInterestId: string;
