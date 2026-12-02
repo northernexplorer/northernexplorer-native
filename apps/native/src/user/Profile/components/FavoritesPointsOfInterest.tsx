@@ -425,7 +425,7 @@ function PointOfInterestListForm({list, onSaved, onDeleted}: PointOfInterestList
 		<>
 			<Text style={listStyles.modalTitle}>{list ? 'Edit list' : 'Create a list'}</Text>
 			<TextInput value={name} onChangeText={setName} placeholder="List name" maxLength={100} style={listStyles.listNameInput} autoFocus />
-			<IconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={icon} onChange={setIcon} />
+			<IconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={icon} onChange={setIcon} appearance="dark" />
 			<View style={listStyles.modalActions}>
 				{list && !list.isDefault && (
 					<Pressable onPress={confirmDelete} disabled={isDeleting} style={listStyles.deleteButton}>
@@ -797,71 +797,72 @@ const listStyles = StyleSheet.create({
 		borderRadius: 18,
 		backgroundColor: '#f1f5f9',
 	},
-	modalOverlay: {
-		flex: 1,
-		justifyContent: 'center',
-		alignItems: 'center',
-		padding: 24,
-		backgroundColor: 'rgba(15, 23, 42, 0.45)',
-	},
-	modalContent: {
-		width: '100%',
-		maxWidth: 440,
-		padding: 20,
-		borderRadius: 16,
-		backgroundColor: '#ffffff',
-	},
 	modalTitle: {
-		marginBottom: 14,
-		fontSize: 18,
+		marginBottom: 10,
+		fontSize: 20,
 		fontWeight: '700',
-		color: '#0f172a',
+		color: '#ffffff',
+		textAlign: 'center',
+		letterSpacing: 0.4,
 	},
 	listNameInput: {
 		paddingHorizontal: 12,
-		paddingVertical: 10,
+		paddingVertical: 14,
 		borderWidth: 1,
-		borderColor: '#cbd5e1',
-		borderRadius: 8,
+		borderColor: 'rgba(255, 255, 255, 0.15)',
+		borderRadius: 12,
+		backgroundColor: 'rgba(255, 255, 255, 0.06)',
 		fontSize: 16,
-		color: '#0f172a',
-		marginBottom: 14,
+		color: '#ffffff',
+		marginBottom: 16,
 	},
 	modalActions: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'flex-end',
-		gap: 10,
-		marginTop: 16,
+		gap: 12,
+		marginTop: 24,
 	},
 	deleteButton: {
 		marginRight: 'auto',
-		paddingHorizontal: 10,
-		paddingVertical: 10,
+		paddingHorizontal: 12,
+		paddingVertical: 14,
+		borderWidth: 1,
+		borderColor: '#FF3B30',
+		borderRadius: 12,
+		backgroundColor: 'rgba(255, 59, 48, 0.15)',
 	},
 	deleteButtonText: {
-		color: '#dc2626',
+		color: '#FF3B30',
 		fontWeight: '600',
 	},
 	cancelButton: {
-		paddingHorizontal: 14,
-		paddingVertical: 10,
+		paddingHorizontal: 12,
+		paddingVertical: 14,
+		borderWidth: 1,
+		borderColor: 'rgba(255, 255, 255, 0.15)',
+		borderRadius: 12,
+		backgroundColor: 'transparent',
 	},
 	cancelButtonText: {
-		color: '#475569',
+		color: '#ffffff',
 		fontWeight: '600',
 	},
 	saveButton: {
-		paddingHorizontal: 16,
-		paddingVertical: 10,
-		borderRadius: 8,
-		backgroundColor: '#0284c7',
+		paddingHorizontal: 14,
+		paddingVertical: 14,
+		borderWidth: 1,
+		borderColor: 'rgba(255, 255, 255, 0.15)',
+		borderRadius: 12,
+		backgroundColor: 'rgba(255, 255, 255, 0.12)',
 	},
 	saveButtonDisabled: {
-		backgroundColor: '#94a3b8',
+		backgroundColor: 'rgba(255, 255, 255, 0.06)',
+		opacity: 0.6,
 	},
 	saveButtonText: {
 		color: '#ffffff',
-		fontWeight: '700',
+		fontSize: 16,
+		fontWeight: '600',
 	},
 });

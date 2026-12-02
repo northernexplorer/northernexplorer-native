@@ -6,9 +6,12 @@ export type IconPickerProps<T extends keyof typeof Ionicons.glyphMap> = {
 	icons: readonly T[];
 	value: T;
 	onChange: (icon: T) => void;
+	appearance?: 'light' | 'dark';
 };
 
-export function IconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, value, onChange}: IconPickerProps<T>) {
+export function IconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, value, onChange, appearance = 'light'}: IconPickerProps<T>) {
+	const isDark = appearance === 'dark';
+
 	return (
 		<View style={styles.container}>
 			{icons.map(icon => {
@@ -16,13 +19,22 @@ export function IconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, val
 				return (
 					<Pressable
 						key={icon}
-						style={({pressed}) => [styles.option, selected && styles.optionSelected, pressed && styles.optionPressed]}
+						style={({pressed}) => [
+							styles.option,
+							isDark && styles.darkOption,
+							selected && (isDark ? styles.darkOptionSelected : styles.optionSelected),
+							pressed && styles.optionPressed,
+						]}
 						onPress={() => onChange(icon)}
 						accessibilityRole="button"
 						accessibilityLabel={`Choose ${icon.replace('-outline', '')} icon`}
 						accessibilityState={{selected}}
 					>
-						<Ionicons name={icon} size={20} color={selected ? '#0369a1' : '#64748b'} />
+						<Ionicons
+							name={icon}
+							size={20}
+							color={selected ? (isDark ? '#38bdf8' : '#0369a1') : isDark ? 'rgba(255, 255, 255, 0.7)' : '#64748b'}
+						/>
 					</Pressable>
 				);
 			})}
@@ -49,6 +61,14 @@ const styles = StyleSheet.create({
 	optionSelected: {
 		borderColor: '#0284c7',
 		backgroundColor: '#f0f9ff',
+	},
+	darkOption: {
+		borderColor: 'rgba(255, 255, 255, 0.15)',
+		backgroundColor: 'rgba(255, 255, 255, 0.06)',
+	},
+	darkOptionSelected: {
+		borderColor: '#0284c7',
+		backgroundColor: 'rgba(2, 132, 199, 0.2)',
 	},
 	optionPressed: {
 		opacity: 0.7,
