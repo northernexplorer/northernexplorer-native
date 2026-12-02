@@ -93,7 +93,7 @@ export const styles = StyleSheet.create({
 	},
 	headerActions: {
 		flexDirection: 'row',
-		alignItems: 'center',
+		alignItems: 'stretch',
 		flexWrap: 'wrap',
 		gap: 8,
 	},
@@ -120,7 +120,7 @@ export const styles = StyleSheet.create({
 	},
 	listActionButton: {
 		width: 34,
-		height: 34,
+		paddingVertical: 6,
 		alignItems: 'center',
 		justifyContent: 'center',
 		backgroundColor: '#f0f9ff',

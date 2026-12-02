@@ -41,11 +41,11 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: PoiProps) {
 						);
 						formStore.showForm(pickerForm);
 					}}
-					style={({pressed}) => [pointOfInterestStyles.listActionButton, pressed && styles.favoriteButtonPressed]}
+					style={({pressed}) => [pointOfInterestStyles.listActionButton, {alignSelf: 'stretch'}, pressed && styles.favoriteButtonPressed]}
 					accessibilityRole="button"
 					accessibilityLabel={isInAnyList ? 'Saved to a list' : 'Save to a list'}
 				>
-					<Ionicons name={isInAnyList ? 'bookmark' : 'bookmark-outline'} size={18} color={isInAnyList ? '#38bdf8' : '#64748b'} />
+					<Ionicons name={isInAnyList ? 'bookmark' : 'bookmark-outline'} size={18} color={isInAnyList ? '#0088cc' : '#64748b'} />
 				</Pressable>
 			</View>
 		</>
