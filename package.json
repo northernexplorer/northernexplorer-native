@@ -51,7 +51,7 @@
 		"@typescript-eslint/parser": "^8.61.1",
 		"depcheck": "^1.4.7",
 		"eslint": "^9.39.5",
-		"eslint-config-prettier": "^10.1.8",
+		"eslint-config-prettier": "^10.1.9",
 		"eslint-plugin-import": "^2.32.0",
 		"eslint-plugin-jsonc": "^3.4.2",
 		"eslint-plugin-prettier": "^5.5.7",
