@@ -35,6 +35,8 @@ export interface MapState {
 	maxDifficultyIndex: number | null;
 	minCostIndex: number;
 	maxCostIndex: number;
+	selectedListIds: string[];
+	listFilterUserId: string | null;
 	showDrafts: boolean;
 	measuring: boolean;
 }
@@ -48,6 +50,8 @@ const initialState: MapState = {
 	maxDifficultyIndex: null,
 	minCostIndex: 0,
 	maxCostIndex: COST_OPTIONS.length - 1,
+	selectedListIds: [],
+	listFilterUserId: null,
 	showDrafts: true,
 	measuring: false,
 };
@@ -83,6 +87,10 @@ export const mapSlice = createSlice({
 		setMaxCostLevel: (state, action: PayloadAction<number>) => {
 			state.maxCostIndex = action.payload;
 		},
+		setSelectedListFilter: (state, action: PayloadAction<{userId: string; listIds: string[]}>) => {
+			state.selectedListIds = action.payload.listIds;
+			state.listFilterUserId = action.payload.userId;
+		},
 		setCostLevel: (state, action: PayloadAction<number>) => {
 			state.maxCostIndex = action.payload;
 		},
@@ -105,6 +113,7 @@ export const {
 	setDifficultyLevel,
 	setMinCostLevel,
 	setMaxCostLevel,
+	setSelectedListFilter,
 	setCostLevel,
 	setShowDrafts,
 	setMeasuring,

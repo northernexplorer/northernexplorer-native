@@ -15,7 +15,7 @@ import {Country} from './Country';
 import {Review} from './Review';
 import {Organization} from './Organization';
 import {Image} from './Image';
-import {PointOfInterestFavorite} from './PointofInterestFavorite';
+import {PointOfInterestListItem} from './PointOfInterestListItem';
 
 type PointOfInterestInput = {
 	name: string;
@@ -70,8 +70,8 @@ export class PointOfInterest {
 	@OneToMany(() => Image, image => image.pointOfInterest)
 	images = new Collection<Image>(this);
 
-	@OneToMany(() => PointOfInterestFavorite, pointofinterestfavorite => pointofinterestfavorite.pointOfInterest)
-	pointOfInterestFavorite = new Collection<PointOfInterestFavorite>(this);
+	@OneToMany(() => PointOfInterestListItem, item => item.pointOfInterest)
+	listItems = new Collection<PointOfInterestListItem>(this);
 
 	@Property({type: 'datetime'})
 	createdAt = new Date();

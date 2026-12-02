@@ -84,7 +84,7 @@ export type PointOfInterestEditType = {
 	rejectionReason?: RejectionReasonEnum;
 };
 
-export type PointOfInterestFavoriteType = {
+export type PointOfInterestListItemType = {
 	id: string;
 	pointOfInterest: {
 		name: string;
@@ -100,6 +100,31 @@ export type PointOfInterestFavoriteType = {
 	image: ImageHeaderType;
 	user: string;
 };
+
+export type PointOfInterestListType = {
+	id: string;
+	name: string;
+	icon: PointOfInterestListIcon;
+	isDefault: boolean;
+	containsPointOfInterest?: boolean;
+};
+
+export const POINT_OF_INTEREST_LIST_ICONS = [
+	'bookmark-outline',
+	'star-outline',
+	'heart-outline',
+	'flag-outline',
+	'map-outline',
+	'trail-sign-outline',
+	'camera-outline',
+	'compass-outline',
+	'leaf-outline',
+	'airplane-outline',
+	'water-outline',
+	'location-outline',
+] as const;
+
+export type PointOfInterestListIcon = (typeof POINT_OF_INTEREST_LIST_ICONS)[number];
 export type PointOfInterestCreateType = {
 	name: string;
 	description: string;
@@ -152,6 +177,7 @@ export const PointOfInterestController = {
 			maxDifficultyIndex?: number | null;
 			minCostIndex?: number | null;
 			maxCostIndex?: number | null;
+			listIds?: string[];
 			showDrafts?: boolean;
 		},
 		response: null as unknown as PointOfInterestType[],
@@ -161,17 +187,37 @@ export const PointOfInterestController = {
 		response: null as unknown as PointOfInterestType,
 	},
 	getPointOfInterestFavorites: {
-		params: {},
-		response: null as unknown as PointOfInterestFavoriteType[],
+		params: {} as {listId?: string},
+		response: null as unknown as PointOfInterestListItemType[],
+	},
+	getPointOfInterestLists: {
+		params: {} as {pointOfInterestId?: string},
+		response: null as unknown as PointOfInterestListType[],
+	},
+	getSavedPointOfInterestIds: {
+		params: {} as Record<string, never>,
+		response: null as unknown as string[],
+	},
+	createPointOfInterestList: {
+		params: {} as {name: string; icon?: PointOfInterestListIcon},
+		response: null as unknown as PointOfInterestListType,
+	},
+	updatePointOfInterestList: {
+		params: {} as {id: string; name: string; icon?: PointOfInterestListIcon},
+		response: null as unknown as PointOfInterestListType,
+	},
+	deletePointOfInterestList: {
+		params: {} as {id: string},
+		response: null as unknown as {success: boolean},
 	},
 	createPointOfInterestFavorite: {
-		params: {} as {id: string},
+		params: {} as {id: string; listId?: string},
 		response: null as unknown as {
 			success: boolean;
 		},
 	},
 	unmarkPointOfInterestFavorite: {
-		params: {} as {id: string},
+		params: {} as {id: string; listId?: string},
 		response: null as unknown as {
 			success: boolean;
 		},
@@ -218,6 +264,7 @@ export const PointOfInterestController = {
 			maxDifficultyIndex?: number | null;
 			minCostIndex?: number | null;
 			maxCostIndex?: number | null;
+			listIds?: string[];
 			showDrafts?: boolean;
 		},
 		response: null as unknown as PointOfInterestType[],

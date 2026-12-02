@@ -1,5 +1,7 @@
 import {
 	Params,
+	POINT_OF_INTEREST_LIST_ICONS,
+	PointOfInterestListIcon,
 	PointOfInterestTypeEnum,
 	PublishStatusEnum,
 	Response,
@@ -13,14 +15,24 @@ import {Repositories} from '../../core/repositories';
 import {BaseController} from '../../core/BaseController';
 import {AuthContext} from '../../core/types';
 import {PermissionService} from '../../user/services/PermisionService';
-import {PointOfInterestFavorite} from '../entities/PointofInterestFavorite';
+import {PointOfInterestListItem} from '../entities/PointOfInterestListItem';
 import {PointOfInterest} from '../entities/PointOfInterest';
+import {PointOfInterestList} from '../entities/PointOfInterestList';
 
 type Route<M extends keyof ROUTES['location']['PointOfInterestController']> = RouteDefinition<'location', 'PointOfInterestController'>[M];
 
 const DEFAULT_SEARCH_LIMIT = 20;
 const MAX_SEARCH_LIMIT = 50;
 const MAX_SEARCH_OFFSET = 100_000;
+const MAX_LIST_NAME_LENGTH = 100;
+const DEFAULT_LIST_ICON: PointOfInterestListIcon = 'bookmark-outline';
+
+function normalizeListIcon(value: unknown = DEFAULT_LIST_ICON): PointOfInterestListIcon {
+	if (typeof value !== 'string' || !POINT_OF_INTEREST_LIST_ICONS.some(icon => icon === value)) {
+		throw new Error('Unsupported list icon.');
+	}
+	return value as PointOfInterestListIcon;
+}
 
 const normalizeInteger = (value: unknown, fallback: number, min: number, max: number) => {
 	const parsedValue = Number(value);
@@ -43,6 +55,24 @@ const normalizeOptionalNumber = (value: unknown, min: number, max: number) => {
 export class PointOfInterestController extends BaseController {
 	constructor(repos: Repositories) {
 		super(repos);
+	}
+
+	private async getListForUser(userId: string, listId?: string) {
+		const list = listId
+			? await this.repos.pointOfInterestList.findOwnedById(listId, userId)
+			: await this.repos.pointOfInterestList.findDefaultByUserId(userId);
+		if (!list) throw new Error(listId ? 'List not found.' : 'Favorites list could not be found.');
+		return list;
+	}
+
+	private listResponse(list: PointOfInterestList, containsPointOfInterest?: boolean) {
+		return {
+			id: list.id,
+			name: list.name,
+			icon: list.icon,
+			isDefault: list.isDefault,
+			...(containsPointOfInterest === undefined ? {} : {containsPointOfInterest}),
+		};
 	}
 	private permissionService = new PermissionService();
 
@@ -139,20 +169,19 @@ export class PointOfInterestController extends BaseController {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 
 		const user = await this.repos.user.getById(userId);
+		const list = await this.getListForUser(userId, params.listId);
 
 		const pointOfInterest = await this.repos.pointOfInterest.getById(params.id);
 
-		const existingFavorite = await this.repos.pointOfInterestFavorite.findOne({
-			user: user,
-			pointOfInterest: pointOfInterest,
-		});
+		const existingFavorite = await this.repos.pointOfInterestListItem.findItemByPointOfInterestAndList(pointOfInterest.id, list.id);
 
 		if (existingFavorite) {
 			return {success: true};
 		}
-		const newFavorite = new PointOfInterestFavorite({
+		const newFavorite = new PointOfInterestListItem({
 			pointOfInterest,
 			user,
+			list,
 		});
 
 		this.persist(newFavorite);
@@ -163,24 +192,21 @@ export class PointOfInterestController extends BaseController {
 	}
 
 	public async unmarkPointOfInterestFavorite(
-		params: Params<Route<'createPointOfInterestFavorite'>>,
+		params: Params<Route<'unmarkPointOfInterestFavorite'>>,
 		auth?: AuthContext,
 	): Promise<Response<Route<'unmarkPointOfInterestFavorite'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
-		const user = await this.repos.user.getById(userId);
+		const list = await this.getListForUser(userId, params.listId);
 
 		const pointOfInterest = await this.repos.pointOfInterest.getById(params.id);
 
-		const existingFavorite = await this.repos.pointOfInterestFavorite.findOne({
-			user: user,
-			pointOfInterest: pointOfInterest,
-		});
+		const existingFavorite = await this.repos.pointOfInterestListItem.findItemByPointOfInterestAndList(pointOfInterest.id, list.id);
 
 		if (!existingFavorite) {
 			return {success: true};
 		}
 
-		this.repos.pointOfInterestFavorite.remove(existingFavorite);
+		this.repos.pointOfInterestListItem.remove(existingFavorite);
 
 		await this.flush();
 
@@ -192,8 +218,9 @@ export class PointOfInterestController extends BaseController {
 		auth?: AuthContext,
 	): Promise<Response<Route<'isPointOfInterestFavorite'>>> {
 		if (!auth?.userId) return {Favorited: false};
+		const list = await this.getListForUser(auth.userId);
 
-		const favorite = await this.repos.pointOfInterestFavorite.findPointOfInterestFavoritesById(params.id, auth.userId);
+		const favorite = await this.repos.pointOfInterestListItem.findItemByPointOfInterestAndList(params.id, list.id);
 		return {Favorited: Boolean(favorite)};
 	}
 	public async getForMap(params: Params<Route<'getForMap'>>, auth?: AuthContext): Promise<Response<Route<'getForMap'>>> {
@@ -208,6 +235,7 @@ export class PointOfInterestController extends BaseController {
 			maxDifficultyIndex,
 			minCostIndex,
 			maxCostIndex,
+			listIds,
 			showDrafts,
 		} = params;
 
@@ -256,6 +284,9 @@ export class PointOfInterestController extends BaseController {
 			maxDifficultyIndex: parsedMaxDifficultyIndex,
 			minCostIndex: parsedMinCostIndex,
 			maxCostIndex: parsedMaxCostIndex,
+			listIds: Array.isArray(listIds)
+				? [...new Set(listIds.filter((listId): listId is string => typeof listId === 'string' && listId.length > 0))]
+				: [],
 		});
 	}
 
@@ -272,8 +303,9 @@ export class PointOfInterestController extends BaseController {
 		auth?: AuthContext,
 	): Promise<Response<Route<'getPointOfInterestFavorites'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
+		const list = await this.getListForUser(userId, params.listId);
 
-		const favorites = await this.repos.pointOfInterestFavorite.findPointOfInterestFavoritesByUserId(userId);
+		const favorites = await this.repos.pointOfInterestListItem.findItemsByListId(list.id);
 
 		return favorites.map(favorite => ({
 			id: favorite.id,
@@ -291,6 +323,91 @@ export class PointOfInterestController extends BaseController {
 			image: favorite.pointOfInterest.image,
 			user: favorite.user.id,
 		}));
+	}
+
+	async getPointOfInterestLists(
+		params: Params<Route<'getPointOfInterestLists'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'getPointOfInterestLists'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const lists = await this.repos.pointOfInterestList.findByUserId(userId);
+		const memberships = params.pointOfInterestId
+			? await this.repos.pointOfInterestListItem.findByUserAndPointOfInterest(userId, params.pointOfInterestId)
+			: [];
+		const listsContainingPointOfInterest = new Set(memberships.map(favorite => favorite.list.id));
+
+		return lists.map(list => this.listResponse(list, params.pointOfInterestId ? listsContainingPointOfInterest.has(list.id) : undefined));
+	}
+
+	async getSavedPointOfInterestIds(
+		_params: Params<Route<'getSavedPointOfInterestIds'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'getSavedPointOfInterestIds'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const pointOfInterestIds = await this.repos.pointOfInterestListItem.findPointOfInterestIdsByUserId(userId);
+		return Array.from(new Set(pointOfInterestIds));
+	}
+
+	async createPointOfInterestList(
+		params: Params<Route<'createPointOfInterestList'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'createPointOfInterestList'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const name = typeof params.name === 'string' ? params.name.trim() : '';
+		if (!name) throw new Error('List name is required.');
+		if (name.length > MAX_LIST_NAME_LENGTH) throw new Error(`List name cannot exceed ${MAX_LIST_NAME_LENGTH} characters.`);
+		const icon = normalizeListIcon(params.icon);
+
+		const existingLists = await this.repos.pointOfInterestList.findByUserId(userId);
+		if (existingLists.some(list => list.name.toLowerCase() === name.toLowerCase())) {
+			throw new Error('A list with this name already exists.');
+		}
+
+		const user = await this.repos.user.getById(userId);
+		const list = new PointOfInterestList({name, icon, isDefault: false, user});
+		this.persist(list);
+		await this.flush();
+
+		return this.listResponse(list);
+	}
+
+	async updatePointOfInterestList(
+		params: Params<Route<'updatePointOfInterestList'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'updatePointOfInterestList'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const list = await this.repos.pointOfInterestList.findOwnedById(params.id, userId);
+		if (!list) throw new Error('List not found.');
+
+		const name = typeof params.name === 'string' ? params.name.trim() : '';
+		if (!name) throw new Error('List name is required.');
+		if (name.length > MAX_LIST_NAME_LENGTH) throw new Error(`List name cannot exceed ${MAX_LIST_NAME_LENGTH} characters.`);
+
+		const existingLists = await this.repos.pointOfInterestList.findByUserId(userId);
+		if (existingLists.some(existingList => existingList.id !== list.id && existingList.name.toLowerCase() === name.toLowerCase())) {
+			throw new Error('A list with this name already exists.');
+		}
+
+		list.name = name;
+		if (params.icon !== undefined) list.icon = normalizeListIcon(params.icon);
+		await this.flush();
+
+		return this.listResponse(list);
+	}
+
+	async deletePointOfInterestList(
+		params: Params<Route<'deletePointOfInterestList'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'deletePointOfInterestList'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const list = await this.repos.pointOfInterestList.findOwnedById(params.id, userId);
+		if (!list) throw new Error('List not found.');
+		if (list.isDefault) throw new Error('The default list cannot be deleted.');
+
+		this.repos.pointOfInterestList.remove(list);
+		await this.flush();
+
+		return {success: true};
 	}
 
 	async getPublished(params: Params<Route<'getPublished'>>, auth?: AuthContext): Promise<Response<Route<'getPublished'>>> {
@@ -365,6 +482,9 @@ export class PointOfInterestController extends BaseController {
 			maxDifficultyIndex,
 			minCostIndex: normalizeOptionalInteger(params.minCostIndex, 4),
 			maxCostIndex: normalizeOptionalInteger(params.maxCostIndex, 4),
+			listIds: Array.isArray(params.listIds)
+				? [...new Set(params.listIds.filter((listId): listId is string => typeof listId === 'string' && listId.length > 0))]
+				: [],
 			showDrafts: isAdmin && (params.showDrafts === true || (params.showDrafts as unknown) === 'true'),
 			userId: auth?.userId,
 		});

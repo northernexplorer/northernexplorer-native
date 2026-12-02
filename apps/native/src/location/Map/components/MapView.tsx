@@ -30,6 +30,7 @@ export function MapView({
 	canAccessRemoteDifficulty,
 	canUseDistanceScale,
 	measuring,
+	savedPointOfInterestIds,
 	updateMapCenterAndBounds,
 }: MapViewProps) {
 	const router = useRouter();
@@ -172,6 +173,7 @@ export function MapView({
 								image={site.image}
 								difficulty={site.difficulty}
 								canAccessRemoteDifficulty={canAccessRemoteDifficulty}
+								isSaved={savedPointOfInterestIds.has(site.id)}
 							/>
 						);
 					})}

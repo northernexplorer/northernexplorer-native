@@ -17,6 +17,7 @@ interface Props {
 	image: ImageHeaderType;
 	difficulty?: SiteDifficultyEnum;
 	canAccessRemoteDifficulty?: boolean;
+	isSaved?: boolean;
 }
 
 export function MapMarkerNative({
@@ -29,6 +30,7 @@ export function MapMarkerNative({
 	image,
 	difficulty,
 	canAccessRemoteDifficulty = false,
+	isSaved = false,
 }: Props) {
 	const isDraft = site.status === 'Draft';
 	const markerSize = size || 48;
@@ -51,40 +53,47 @@ export function MapMarkerNative({
 				}
 			}}
 		>
-			<View
-				style={[
-					styles.iconCircle,
-					{
-						width: markerSize,
-						height: markerSize,
-						borderRadius: markerSize / 2,
-						borderColor: isDraft ? '#e65100' : isLocked ? '#e67e22' : '#FFFFFF',
-						borderStyle: isDraft ? 'dashed' : 'solid',
-						backgroundColor: isLocked ? '#fff5ec' : '#FFFFFF',
-						opacity: isDraft ? 0.85 : 1,
-					},
-				]}
-			>
-				{isLocked ? (
-					<MaterialCommunityIcons name="lock" size={markerSize * 0.45} color="#e67e22" />
-				) : (
-					<Image
-						source={{
-							uri: getImageUrl({
-								path: image.url,
-								size: 'thumbnail',
-								cdn: config.CONTENT_DELIVERY_NETWORK,
-								processed: image.processed,
-							}),
-						}}
-						style={styles.image}
-						resizeMode="cover"
-					/>
-				)}
+			<View style={[styles.markerContainer, {width: markerSize, height: markerSize}]}>
+				<View
+					style={[
+						styles.iconCircle,
+						{
+							width: markerSize,
+							height: markerSize,
+							borderRadius: markerSize / 2,
+							borderColor: isSaved ? '#0088cc' : isDraft ? '#e65100' : isLocked ? '#e67e22' : '#FFFFFF',
+							borderStyle: isDraft ? 'dashed' : 'solid',
+							backgroundColor: isLocked ? '#fff5ec' : '#FFFFFF',
+							opacity: isDraft ? 0.85 : 1,
+						},
+					]}
+				>
+					{isLocked ? (
+						<MaterialCommunityIcons name="lock" size={markerSize * 0.45} color="#e67e22" />
+					) : (
+						<Image
+							source={{
+								uri: getImageUrl({
+									path: image.url,
+									size: 'thumbnail',
+									cdn: config.CONTENT_DELIVERY_NETWORK,
+									processed: image.processed,
+								}),
+							}}
+							style={styles.image}
+							resizeMode="cover"
+						/>
+					)}
 
-				{isDraft && (
-					<View style={styles.draftBadge}>
-						<Text style={styles.draftText}>DRAFT</Text>
+					{isDraft && (
+						<View style={styles.draftBadge}>
+							<Text style={styles.draftText}>DRAFT</Text>
+						</View>
+					)}
+				</View>
+				{isSaved && (
+					<View style={styles.savedBookmark}>
+						<MaterialCommunityIcons name="bookmark" size={11} color="#0088cc" />
 					</View>
 				)}
 			</View>
@@ -93,6 +102,23 @@ export function MapMarkerNative({
 }
 
 const styles = StyleSheet.create({
+	markerContainer: {
+		position: 'relative',
+	},
+	savedBookmark: {
+		position: 'absolute',
+		top: -5,
+		right: -5,
+		width: 18,
+		height: 18,
+		borderRadius: 9,
+		backgroundColor: '#ffffff',
+		borderWidth: 1,
+		borderColor: '#0088cc',
+		alignItems: 'center',
+		justifyContent: 'center',
+		zIndex: 2,
+	},
 	iconCircle: {
 		borderWidth: 2,
 		justifyContent: 'center',

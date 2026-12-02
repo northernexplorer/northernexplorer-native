@@ -48,6 +48,18 @@ const ORDERED_ENTRANCE_COSTS = [
 	EntranceCostEnum.TIER_50_PLUS,
 ];
 
+function buildListFilter(listIds: string[] | undefined, userId?: string) {
+	const selectedListIds = [...new Set(listIds ?? [])];
+	if (selectedListIds.length === 0) return {sql: '', params: [] as string[]};
+	if (!userId) return {sql: '1=0', params: [] as string[]};
+
+	const placeholders = selectedListIds.map(() => '?').join(', ');
+	return {
+		sql: `EXISTS (SELECT 1 FROM point_of_interest_list_item list_filter JOIN point_of_interest_list list_filter_list ON list_filter_list.id = list_filter.list_id WHERE list_filter.point_of_interest_id = h.id AND list_filter.list_id IN (${placeholders}) AND list_filter_list.user_id = ?)`,
+		params: [...selectedListIds, userId],
+	};
+}
+
 export interface GetClosestPoisOptions {
 	lat: number;
 	lon: number;
@@ -62,6 +74,7 @@ export interface GetClosestPoisOptions {
 	maxDifficultyIndex?: number | null;
 	minCostIndex?: number | null;
 	maxCostIndex?: number | null;
+	listIds?: string[];
 }
 
 export interface SearchPoisOptions {
@@ -76,6 +89,7 @@ export interface SearchPoisOptions {
 	maxDifficultyIndex?: number | null;
 	minCostIndex?: number | null;
 	maxCostIndex?: number | null;
+	listIds?: string[];
 	showDrafts?: boolean;
 }
 
@@ -169,6 +183,7 @@ export class PointOfInterestRepository extends BaseRepository<PointOfInterest> {
 		maxDifficultyIndex,
 		minCostIndex,
 		maxCostIndex,
+		listIds,
 	}: GetClosestPoisOptions): Promise<PointOfInterestType[]> {
 		const params: unknown[] = [];
 
@@ -210,6 +225,8 @@ export class PointOfInterestRepository extends BaseRepository<PointOfInterest> {
 			typeFilterSql = `AND h.type && ARRAY[${typePlaceholders}]::text[]`;
 			params.push(...selectedPoiTypes);
 		}
+		const {sql: listFilterSql, params: listFilterParams} = buildListFilter(listIds, userId);
+		if (listFilterSql) params.push(...listFilterParams);
 
 		const {sql: difficultyFilterSql, params: difficultyParams} = buildSiteDifficultyFilter(maxDifficultyIndex, minDifficultyIndex);
 		params.push(...difficultyParams);
@@ -308,6 +325,7 @@ export class PointOfInterestRepository extends BaseRepository<PointOfInterest> {
 					 WHERE 1=1
 						 ${statusFilterSql}
 						 ${typeFilterSql}
+						 ${listFilterSql ? `AND ${listFilterSql}` : ''}
 						 ${visitedFilterSql}
 						 ${difficultyFilterSql}
 						 ${costFilterSql}
@@ -394,6 +412,7 @@ export class PointOfInterestRepository extends BaseRepository<PointOfInterest> {
 		maxDifficultyIndex,
 		minCostIndex,
 		maxCostIndex,
+		listIds,
 		showDrafts = false,
 	}: SearchPoisOptions): Promise<PointOfInterestType[]> {
 		const normalizedQuery = query.trim();
@@ -409,6 +428,12 @@ export class PointOfInterestRepository extends BaseRepository<PointOfInterest> {
 			const typePlaceholders = selectedPoiTypes.map(() => '?').join(', ');
 			filters.push(`h.type && ARRAY[${typePlaceholders}]::text[]`);
 			params.push(...selectedPoiTypes);
+		}
+
+		const listFilter = buildListFilter(listIds, userId);
+		if (listFilter.sql) {
+			filters.push(listFilter.sql);
+			params.push(...listFilter.params);
 		}
 
 		if (userId && visitedFilter !== VisitedFilterEnum.All) {

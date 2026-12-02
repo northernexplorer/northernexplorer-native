@@ -22,6 +22,7 @@ type SearchFilters = {
 	maxDifficultyIndex: number;
 	minCostIndex: number;
 	maxCostIndex: number;
+	listIds: string[];
 	showDrafts: boolean;
 };
 
@@ -36,6 +37,7 @@ export function Search() {
 	const authentication = useAuthentication();
 	const maxAllowedDifficultyIndex = getMaxSiteDifficultyIndex(!!permissions?.navigation.useRemoteDifficulty);
 	const isAdmin = !!authentication?.roles?.includes(RolesEnum.Admin);
+	const listIds = authentication?.userId && mapState.listFilterUserId === authentication.userId ? mapState.selectedListIds : [];
 	const filters: SearchFilters = {
 		selectedPoiTypes: mapState.selectedPoiTypes,
 		visitedFilter: mapState.visitedFilter,
@@ -44,6 +46,7 @@ export function Search() {
 		maxDifficultyIndex: mapState.maxDifficultyIndex ?? maxAllowedDifficultyIndex,
 		minCostIndex: mapState.minCostIndex,
 		maxCostIndex: mapState.maxCostIndex,
+		listIds,
 		showDrafts: isAdmin && mapState.showDrafts,
 	};
 	const filtersKey = JSON.stringify(filters);
