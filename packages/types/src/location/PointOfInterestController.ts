@@ -177,6 +177,7 @@ export const PointOfInterestController = {
 			maxDifficultyIndex?: number | null;
 			minCostIndex?: number | null;
 			maxCostIndex?: number | null;
+			listIds?: string[];
 			showDrafts?: boolean;
 		},
 		response: null as unknown as PointOfInterestType[],
@@ -263,6 +264,7 @@ export const PointOfInterestController = {
 			maxDifficultyIndex?: number | null;
 			minCostIndex?: number | null;
 			maxCostIndex?: number | null;
+			listIds?: string[];
 			showDrafts?: boolean;
 		},
 		response: null as unknown as PointOfInterestType[],

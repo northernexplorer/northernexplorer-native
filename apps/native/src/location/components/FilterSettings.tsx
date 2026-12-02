@@ -3,11 +3,12 @@ import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {PointOfInterestTypeEnum, VisitedFilterEnum, EntranceCostEnum, SiteDifficultyEnum} from '@northernexplorer/types';
-import {SliderField} from '@northernexplorer/tools-web';
+import {DropdownField, SliderField} from '@northernexplorer/tools-web';
 import {PointOfInterestTypeDropdown} from '~/layout/Layout/components/PointOfInterestTypeDropdown';
 import {
 	setPoiTypes,
 	setVisitedFilter,
+	setSelectedListFilter,
 	setMinRating,
 	setMinDifficultyLevel,
 	setMaxDifficultyLevel,
@@ -15,6 +16,7 @@ import {
 	setMaxCostLevel,
 } from '~/location/state/map/mapSlice';
 import {useMap} from '~/location/state/map/useMap';
+import {useApiFetch} from '~/core/useApiFetch';
 import {usePermissions} from '~/user/state/subscription';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {DIFFICULTY_CONFIG, COST_OPTIONS} from '~/location/PointOfInterestDetails/components/reviewOptions';
@@ -38,9 +40,12 @@ const COST_KEYS = COST_OPTIONS.map(c => c.value as EntranceCostEnum);
 export function FilterSettings({map = false}: {map?: boolean}) {
 	const dispatch = useDispatch();
 	const authentication = useAuthentication();
+	const authenticatedUserId = authentication?.userId;
 	const permissions = usePermissions();
 	const {
 		selectedPoiTypes = [],
+		selectedListIds: storedSelectedListIds = [],
+		listFilterUserId,
 		visitedFilter = VisitedFilterEnum.All,
 		minRating = null,
 		minDifficultyIndex = 0,
@@ -48,11 +53,24 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 		minCostIndex = 0,
 		maxCostIndex = COST_KEYS.length - 1,
 	} = useMap();
+	const {data: lists, loading: listsLoading} = useApiFetch(
+		'location',
+		'PointOfInterestController',
+		'getPointOfInterestLists',
+		authenticatedUserId ? {} : null,
+	);
+	const listOptions = (lists ?? []).map(list => ({label: list.name, value: list.id}));
+	const selectedListIds = authenticatedUserId && listFilterUserId === authenticatedUserId ? storedSelectedListIds : [];
+	const availableSelectedListIds = selectedListIds.filter(listId => listOptions.some(option => option.value === listId));
 	const maxAllowedDifficultyIndex = getMaxSiteDifficultyIndex(!!permissions?.navigation.useRemoteDifficulty);
 	const effectiveMaxDifficultyIndex = maxDifficultyIndex ?? maxAllowedDifficultyIndex;
 
 	const handlePoiTypeChange = (_fieldName: string, newTypes: PointOfInterestTypeEnum[]) => {
 		dispatch(setPoiTypes(newTypes));
+	};
+
+	const handleListIdsChange = (_fieldName: string, listIds: string[]) => {
+		if (authenticatedUserId) dispatch(setSelectedListFilter({userId: authenticatedUserId, listIds}));
 	};
 
 	return (
@@ -85,6 +103,31 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 							);
 						})}
 					</View>
+				</View>
+			)}
+			{!!authenticatedUserId && (
+				<View style={styles.section}>
+					<DropdownField<'listIds', string>
+						fieldName="listIds"
+						label="Lists"
+						options={listOptions}
+						value={availableSelectedListIds}
+						updateField={handleListIdsChange}
+						isMultiSelect
+						isSearchable
+						loading={listsLoading && !lists}
+						darkMode
+					/>
+					{selectedListIds.length > 0 && (
+						<TouchableOpacity
+							accessibilityRole="button"
+							accessibilityLabel="Clear selected list filters"
+							style={styles.clearListFilter}
+							onPress={() => handleListIdsChange('listIds', [])}
+						>
+							<Text style={styles.clearListFilterText}>Clear list filter</Text>
+						</TouchableOpacity>
+					)}
 				</View>
 			)}
 			<View style={styles.section}>
@@ -181,6 +224,8 @@ const styles = StyleSheet.create({
 	},
 	label: {fontSize: 15, fontWeight: '600', color: '#333'},
 	labelDark: {color: '#EEE'},
+	clearListFilter: {alignSelf: 'flex-start', paddingTop: 6},
+	clearListFilterText: {color: '#8ecfea', fontSize: 12, fontWeight: '600'},
 	segmentButton: {flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, borderRadius: 8},
 	segmentButtonActive: {backgroundColor: '#0088cc'},
 	segmentText: {color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: '600'},

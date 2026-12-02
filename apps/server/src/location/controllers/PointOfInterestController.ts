@@ -235,6 +235,7 @@ export class PointOfInterestController extends BaseController {
 			maxDifficultyIndex,
 			minCostIndex,
 			maxCostIndex,
+			listIds,
 			showDrafts,
 		} = params;
 
@@ -283,6 +284,9 @@ export class PointOfInterestController extends BaseController {
 			maxDifficultyIndex: parsedMaxDifficultyIndex,
 			minCostIndex: parsedMinCostIndex,
 			maxCostIndex: parsedMaxCostIndex,
+			listIds: Array.isArray(listIds)
+				? [...new Set(listIds.filter((listId): listId is string => typeof listId === 'string' && listId.length > 0))]
+				: [],
 		});
 	}
 
@@ -478,6 +482,9 @@ export class PointOfInterestController extends BaseController {
 			maxDifficultyIndex,
 			minCostIndex: normalizeOptionalInteger(params.minCostIndex, 4),
 			maxCostIndex: normalizeOptionalInteger(params.maxCostIndex, 4),
+			listIds: Array.isArray(params.listIds)
+				? [...new Set(params.listIds.filter((listId): listId is string => typeof listId === 'string' && listId.length > 0))]
+				: [],
 			showDrafts: isAdmin && (params.showDrafts === true || (params.showDrafts as unknown) === 'true'),
 			userId: auth?.userId,
 		});

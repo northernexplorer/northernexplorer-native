@@ -54,6 +54,8 @@ export function Map() {
 		maxDifficultyIndex,
 		minCostIndex,
 		maxCostIndex,
+		selectedListIds: storedSelectedListIds,
+		listFilterUserId,
 		showDrafts,
 		measuring,
 	} = useMap();
@@ -61,6 +63,7 @@ export function Map() {
 	const params = useLocalSearchParams<{lat?: string; lon?: string; zoom?: string; selectedId?: string}>();
 	const permissions = usePermissions();
 	const authentication = useAuthentication();
+	const listIds = authentication?.userId && listFilterUserId === authentication.userId ? storedSelectedListIds : [];
 
 	// Permissions
 	const canAccessRemoteDifficulty = permissions?.navigation.useRemoteDifficulty ?? false;
@@ -158,6 +161,7 @@ export function Map() {
 		maxDifficultyIndex,
 		minCostIndex,
 		maxCostIndex,
+		listIds,
 		showDrafts: !!authentication?.roles?.includes(RolesEnum.Admin) && showDrafts,
 	});
 	const {data: savedIds} = useApiFetch('location', 'PointOfInterestController', 'getSavedPointOfInterestIds', {}, {skip: !authentication?.userId});
