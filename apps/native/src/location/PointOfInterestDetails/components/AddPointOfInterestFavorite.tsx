@@ -5,6 +5,7 @@ import {formStore} from '~/core/formStore';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {styles as pointOfInterestStyles} from '../styles';
 
 type PoiProps = {
 	pointOfInterestId: string;
@@ -12,6 +13,13 @@ type PoiProps = {
 
 export function AddNewPointOfInterestFavorite({pointOfInterestId}: PoiProps) {
 	const authentication = useAuthentication();
+	const {data: lists, refetch: refetchLists} = useApiFetch(
+		'location',
+		'PointOfInterestController',
+		'getPointOfInterestLists',
+		authentication?.userId ? {pointOfInterestId} : null,
+	);
+	const isInAnyList = Boolean(lists?.some(list => list.containsPointOfInterest));
 
 	if (!authentication?.userId) {
 		return null;
@@ -23,22 +31,32 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: PoiProps) {
 				<Pressable
 					onPress={() => {
 						const pickerForm: ComponentType = () => (
-							<PointOfInterestListPickerForm pointOfInterestId={pointOfInterestId} formComponent={pickerForm} />
+							<PointOfInterestListPickerForm
+								pointOfInterestId={pointOfInterestId}
+								formComponent={pickerForm}
+								onMembershipSaved={() => {
+									void refetchLists();
+								}}
+							/>
 						);
 						formStore.showForm(pickerForm);
 					}}
-					style={({pressed}) => [styles.listButton, pressed && styles.favoriteButtonPressed]}
+					style={({pressed}) => [pointOfInterestStyles.listActionButton, pressed && styles.favoriteButtonPressed]}
 					accessibilityRole="button"
-					accessibilityLabel="Save to a list"
+					accessibilityLabel={isInAnyList ? 'Saved to a list' : 'Save to a list'}
 				>
-					<Ionicons name="bookmark-outline" size={18} color="#64748b" />
+					<Ionicons name={isInAnyList ? 'bookmark' : 'bookmark-outline'} size={18} color={isInAnyList ? '#38bdf8' : '#64748b'} />
 				</Pressable>
 			</View>
 		</>
 	);
 }
 
-function PointOfInterestListPickerForm({pointOfInterestId, formComponent}: PoiProps & {formComponent: ComponentType}) {
+function PointOfInterestListPickerForm({
+	pointOfInterestId,
+	formComponent,
+	onMembershipSaved,
+}: PoiProps & {formComponent: ComponentType; onMembershipSaved: () => void}) {
 	const authentication = useAuthentication();
 	const {height} = useWindowDimensions();
 	const {mutate: unfavoriteMutation} = useApiMutation('location', 'PointOfInterestController', 'unmarkPointOfInterestFavorite');
@@ -87,12 +105,18 @@ function PointOfInterestListPickerForm({pointOfInterestId, formComponent}: PoiPr
 					? await favoriteMutation({id: pointOfInterestId, listId: list.id})
 					: await unfavoriteMutation({id: pointOfInterestId, listId: list.id});
 
-				if (!formStore.isActive(formComponent) || !result?.success) {
+				if (!result?.success) {
 					allChangesSaved = false;
 					break;
 				}
 
 				hasSuccessfulChanges = true;
+				onMembershipSaved();
+				if (!formStore.isActive(formComponent)) {
+					allChangesSaved = false;
+					break;
+				}
+
 				setSavedMembership(current => ({...current, [list.id]: shouldBeInList}));
 			}
 
@@ -193,16 +217,6 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,
-	},
-	listButton: {
-		width: 34,
-		height: 34,
-		alignItems: 'center',
-		justifyContent: 'center',
-		backgroundColor: '#f8fafc',
-		borderRadius: 17,
-		borderWidth: 1,
-		borderColor: '#e2e8f0',
 	},
 	favoriteButtonPressed: {
 		opacity: 0.75,

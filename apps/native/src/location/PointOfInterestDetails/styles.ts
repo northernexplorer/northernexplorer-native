@@ -118,6 +118,16 @@ export const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: '#bae6fd',
 	},
+	listActionButton: {
+		width: 34,
+		height: 34,
+		alignItems: 'center',
+		justifyContent: 'center',
+		backgroundColor: '#f0f9ff',
+		borderRadius: 8,
+		borderWidth: 1,
+		borderColor: '#bae6fd',
+	},
 	editButtonText: {
 		color: '#0088cc',
 		fontWeight: '600',
