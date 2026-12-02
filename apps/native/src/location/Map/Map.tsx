@@ -39,6 +39,7 @@ export interface MapViewProps {
 	canAccessRemoteDifficulty: boolean;
 	canUseDistanceScale: boolean;
 	measuring: boolean;
+	savedPointOfInterestIds: Set<string>;
 	updateMapCenterAndBounds: (bounds: BBox, zoom: number, center: {lat: number; lon: number}) => void;
 }
 
@@ -159,6 +160,8 @@ export function Map() {
 		maxCostIndex,
 		showDrafts: !!authentication?.roles?.includes(RolesEnum.Admin) && showDrafts,
 	});
+	const {data: savedIds} = useApiFetch('location', 'PointOfInterestController', 'getSavedPointOfInterestIds', {}, {skip: !authentication?.userId});
+	const savedPointOfInterestIds = useMemo(() => new Set(savedIds ?? []), [savedIds]);
 
 	const points = useMemo<PointOfInterestFeature[]>(() => {
 		if (!data) return [];
@@ -202,6 +205,7 @@ export function Map() {
 			canAccessRemoteDifficulty={canAccessRemoteDifficulty}
 			canUseDistanceScale={canUseDistanceScale}
 			measuring={isMeasuring}
+			savedPointOfInterestIds={savedPointOfInterestIds}
 			updateMapCenterAndBounds={updateMapCenterAndBounds}
 		/>
 	);

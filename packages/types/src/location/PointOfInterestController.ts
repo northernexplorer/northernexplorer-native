@@ -193,6 +193,10 @@ export const PointOfInterestController = {
 		params: {} as {pointOfInterestId?: string},
 		response: null as unknown as PointOfInterestListType[],
 	},
+	getSavedPointOfInterestIds: {
+		params: {} as Record<string, never>,
+		response: null as unknown as string[],
+	},
 	createPointOfInterestList: {
 		params: {} as {name: string; icon?: PointOfInterestListIcon},
 		response: null as unknown as PointOfInterestListType,

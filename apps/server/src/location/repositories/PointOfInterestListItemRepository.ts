@@ -21,4 +21,9 @@ export class PointOfInterestListItemRepository extends BaseRepository<PointOfInt
 	async findByUserAndPointOfInterest(userId: string, pointOfInterestId: string) {
 		return this.find({user: userId, pointOfInterest: pointOfInterestId}, {populate: ['list']});
 	}
+
+	async findPointOfInterestIdsByUserId(userId: string) {
+		const items = await this.find({user: userId});
+		return items.map(item => item.pointOfInterest.id);
+	}
 }

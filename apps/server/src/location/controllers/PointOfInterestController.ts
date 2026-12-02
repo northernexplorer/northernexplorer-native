@@ -335,6 +335,15 @@ export class PointOfInterestController extends BaseController {
 		return lists.map(list => this.listResponse(list, params.pointOfInterestId ? listsContainingPointOfInterest.has(list.id) : undefined));
 	}
 
+	async getSavedPointOfInterestIds(
+		_params: Params<Route<'getSavedPointOfInterestIds'>>,
+		auth?: AuthContext,
+	): Promise<Response<Route<'getSavedPointOfInterestIds'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const pointOfInterestIds = await this.repos.pointOfInterestListItem.findPointOfInterestIdsByUserId(userId);
+		return Array.from(new Set(pointOfInterestIds));
+	}
+
 	async createPointOfInterestList(
 		params: Params<Route<'createPointOfInterestList'>>,
 		auth?: AuthContext,
