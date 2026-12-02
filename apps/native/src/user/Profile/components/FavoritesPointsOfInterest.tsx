@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
+import {ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString, IconPicker, ImageView, Spinner} from '@northernexplorer/tools-web';
@@ -97,20 +97,25 @@ export function FavoritePointsOfInterest() {
 	const confirmDeleteList = () => {
 		if (!selectedList || selectedList.isDefault) return;
 
-		Alert.alert('Delete list?', `“${selectedList.name}” and its saved destinations will be deleted.`, [
-			{text: 'Cancel', style: 'cancel'},
-			{
-				text: 'Delete',
-				style: 'destructive',
-				onPress: async () => {
-					const response = await deleteListMutation({id: selectedList.id});
-					if (!response?.success) return;
-					setIsCreateListVisible(false);
-					setSelectedListId(undefined);
-					await refetchLists();
+		alertStore.showAlert({
+			title: 'Delete list?',
+			message: `Your list “${selectedList.name}” will be permanently deleted.`,
+			type: 'warning',
+			buttons: [
+				{text: 'Cancel', style: 'cancel'},
+				{
+					text: 'Delete',
+					style: 'destructive',
+					onPress: async () => {
+						const response = await deleteListMutation({id: selectedList.id});
+						if (!response?.success) return;
+						setIsCreateListVisible(false);
+						setSelectedListId(undefined);
+						await refetchLists();
+					},
 				},
-			},
-		]);
+			],
+		});
 	};
 
 	const listSelector = (
