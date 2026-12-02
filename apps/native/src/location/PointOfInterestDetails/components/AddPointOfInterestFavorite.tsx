@@ -1,6 +1,6 @@
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {useState} from 'react';
+import {type ComponentType, useState} from 'react';
 import {formStore} from '~/core/formStore';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -21,7 +21,12 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: PoiProps) {
 		<>
 			<View style={styles.actions}>
 				<Pressable
-					onPress={() => formStore.showForm(() => <PointOfInterestListPickerForm pointOfInterestId={pointOfInterestId} />)}
+					onPress={() => {
+						const pickerForm: ComponentType = () => (
+							<PointOfInterestListPickerForm pointOfInterestId={pointOfInterestId} formComponent={pickerForm} />
+						);
+						formStore.showForm(pickerForm);
+					}}
 					style={({pressed}) => [styles.listButton, pressed && styles.favoriteButtonPressed]}
 					accessibilityRole="button"
 					accessibilityLabel="Save to a list"
@@ -33,31 +38,81 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: PoiProps) {
 	);
 }
 
-function PointOfInterestListPickerForm({pointOfInterestId}: PoiProps) {
+function PointOfInterestListPickerForm({pointOfInterestId, formComponent}: PoiProps & {formComponent: ComponentType}) {
 	const authentication = useAuthentication();
 	const {height} = useWindowDimensions();
 	const {mutate: unfavoriteMutation} = useApiMutation('location', 'PointOfInterestController', 'unmarkPointOfInterestFavorite');
 	const {mutate: favoriteMutation} = useApiMutation('location', 'PointOfInterestController', 'createPointOfInterestFavorite');
 	const [savingListId, setSavingListId] = useState<string | null>(null);
+	const [isSaving, setIsSaving] = useState(false);
+	const [draftMembership, setDraftMembership] = useState<Record<string, boolean>>({});
+	const [savedMembership, setSavedMembership] = useState<Record<string, boolean>>({});
 	const {
 		data: lists,
 		loading: listsLoading,
 		refetch: refetchLists,
 	} = useApiFetch('location', 'PointOfInterestController', 'getPointOfInterestLists', authentication?.userId ? {pointOfInterestId} : null);
 
-	const toggleListMembership = async (listId: string, isInList: boolean) => {
-		setSavingListId(listId);
+	const getSavedMembership = (listId: string, containsPointOfInterest: boolean) => savedMembership[listId] ?? Boolean(containsPointOfInterest);
+	const getDraftMembership = (listId: string, containsPointOfInterest: boolean) =>
+		draftMembership[listId] ?? getSavedMembership(listId, containsPointOfInterest);
+
+	const saveMembershipChanges = async () => {
+		if (!lists || isSaving || !formStore.isActive(formComponent)) return;
+
+		const changedLists = lists.filter(
+			list =>
+				getDraftMembership(list.id, Boolean(list.containsPointOfInterest)) !==
+				getSavedMembership(list.id, Boolean(list.containsPointOfInterest)),
+		);
+		if (changedLists.length === 0) {
+			formStore.clearForm();
+			return;
+		}
+
+		setIsSaving(true);
+		let hasSuccessfulChanges = false;
+		let allChangesSaved = true;
+
 		try {
-			if (isInList) {
-				await unfavoriteMutation({id: pointOfInterestId, listId});
-			} else {
-				await favoriteMutation({id: pointOfInterestId, listId});
+			for (const list of changedLists) {
+				if (!formStore.isActive(formComponent)) {
+					allChangesSaved = false;
+					break;
+				}
+
+				setSavingListId(list.id);
+				const shouldBeInList = getDraftMembership(list.id, Boolean(list.containsPointOfInterest));
+				const result = shouldBeInList
+					? await favoriteMutation({id: pointOfInterestId, listId: list.id})
+					: await unfavoriteMutation({id: pointOfInterestId, listId: list.id});
+
+				if (!formStore.isActive(formComponent) || !result?.success) {
+					allChangesSaved = false;
+					break;
+				}
+
+				hasSuccessfulChanges = true;
+				setSavedMembership(current => ({...current, [list.id]: shouldBeInList}));
 			}
-			await refetchLists();
+
+			if (hasSuccessfulChanges && formStore.isActive(formComponent)) await refetchLists();
+			if (allChangesSaved && formStore.isActive(formComponent)) formStore.clearForm();
 		} finally {
-			setSavingListId(null);
+			if (formStore.isActive(formComponent)) {
+				setSavingListId(null);
+				setIsSaving(false);
+			}
 		}
 	};
+
+	const hasChanges = Boolean(
+		lists?.some(
+			list =>
+				getDraftMembership(list.id, Boolean(list.containsPointOfInterest)) !==
+				getSavedMembership(list.id, Boolean(list.containsPointOfInterest)),
+		),
+	);
 
 	return (
 		<View>
@@ -67,7 +122,7 @@ function PointOfInterestListPickerForm({pointOfInterestId}: PoiProps) {
 					<Ionicons name="close" size={22} color="rgba(255, 255, 255, 0.7)" />
 				</Pressable>
 			</View>
-			{listsLoading ? (
+			{listsLoading && !lists ? (
 				<View style={styles.loadingContainer}>
 					<ActivityIndicator size="small" color="#38bdf8" />
 				</View>
@@ -76,25 +131,41 @@ function PointOfInterestListPickerForm({pointOfInterestId}: PoiProps) {
 					{(lists ?? []).map(list => (
 						<Pressable
 							key={list.id}
-							onPress={() => toggleListMembership(list.id, Boolean(list.containsPointOfInterest))}
-							disabled={savingListId !== null}
+							onPress={() =>
+								setDraftMembership(current => ({
+									...current,
+									[list.id]: !getDraftMembership(list.id, Boolean(list.containsPointOfInterest)),
+								}))
+							}
+							disabled={isSaving}
 							style={({pressed}) => [styles.listRow, pressed && styles.listRowPressed]}
 							accessibilityRole="checkbox"
 							accessibilityLabel={list.name}
-							accessibilityState={{checked: Boolean(list.containsPointOfInterest)}}
+							accessibilityState={{
+								checked: getDraftMembership(list.id, Boolean(list.containsPointOfInterest)),
+								disabled: isSaving,
+							}}
 						>
-							{savingListId === list.id ? (
-								<ActivityIndicator size="small" color="#38bdf8" />
-							) : (
-								<>
-									<Ionicons name={list.icon} size={20} color="rgba(255, 255, 255, 0.7)" />
+							<Ionicons name={list.icon} size={20} color="rgba(255, 255, 255, 0.7)" />
+							<View style={styles.membershipIndicator}>
+								{savingListId === list.id ? (
+									<ActivityIndicator size="small" color="#38bdf8" />
+								) : (
 									<Ionicons
-										name={list.containsPointOfInterest ? 'checkmark-circle' : 'ellipse-outline'}
+										name={
+											getDraftMembership(list.id, Boolean(list.containsPointOfInterest))
+												? 'checkmark-circle'
+												: 'ellipse-outline'
+										}
 										size={20}
-										color={list.containsPointOfInterest ? '#38bdf8' : 'rgba(255, 255, 255, 0.45)'}
+										color={
+											getDraftMembership(list.id, Boolean(list.containsPointOfInterest))
+												? '#38bdf8'
+												: 'rgba(255, 255, 255, 0.45)'
+										}
 									/>
-								</>
-							)}
+								)}
+							</View>
 							<Text style={styles.listName} numberOfLines={1} ellipsizeMode="tail">
 								{list.name}
 							</Text>
@@ -103,6 +174,16 @@ function PointOfInterestListPickerForm({pointOfInterestId}: PoiProps) {
 					))}
 				</ScrollView>
 			)}
+			<Pressable
+				onPress={saveMembershipChanges}
+				disabled={isSaving || !hasChanges}
+				style={({pressed}) => [styles.saveButton, pressed && styles.listRowPressed, (isSaving || !hasChanges) && styles.disabledButton]}
+				accessibilityRole="button"
+				accessibilityLabel="Save list changes"
+				accessibilityState={{disabled: isSaving || !hasChanges}}
+			>
+				{isSaving ? <ActivityIndicator size="small" color="#ffffff" /> : <Text style={styles.saveButtonText}>Save</Text>}
+			</Pressable>
 		</View>
 	);
 }
@@ -144,6 +225,12 @@ const styles = StyleSheet.create({
 		paddingVertical: 12,
 		alignItems: 'center',
 	},
+	membershipIndicator: {
+		width: 20,
+		height: 20,
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
 	listRow: {
 		minHeight: 52,
 		flexDirection: 'row',
@@ -166,5 +253,22 @@ const styles = StyleSheet.create({
 		fontSize: 11,
 		fontWeight: '600',
 		color: '#FF9F0A',
+	},
+	saveButton: {
+		backgroundColor: 'rgba(255, 255, 255, 0.12)',
+		borderWidth: 1,
+		borderColor: 'rgba(255, 255, 255, 0.15)',
+		paddingVertical: 14,
+		borderRadius: 12,
+		alignItems: 'center',
+		marginTop: 16,
+	},
+	disabledButton: {
+		opacity: 0.5,
+	},
+	saveButtonText: {
+		color: '#ffffff',
+		fontSize: 16,
+		fontWeight: '600',
 	},
 });

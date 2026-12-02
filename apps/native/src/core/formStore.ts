@@ -16,6 +16,7 @@ export const formStore = {
 		state = {component: null};
 		listeners.forEach(listener => listener(state));
 	},
+	isActive: (component: ComponentType) => state.component === component,
 	subscribe: (listener: (state: FormState) => void) => {
 		listeners.push(listener);
 		return () => {
