@@ -75,7 +75,7 @@ export class UserController extends BaseController {
 		this.persist(user);
 		const userService = new UserService({user, passwordHash, passwordCreatedAt: user.createdAt});
 		this.persist(userService);
-		const pointOfInterestList = new PointOfInterestList({name: 'Favorites', isDefault: true, user})
+		const pointOfInterestList = new PointOfInterestList({name: 'Favorites', isDefault: true, user});
 		this.persist(pointOfInterestList);
 		await this.flush();
 
