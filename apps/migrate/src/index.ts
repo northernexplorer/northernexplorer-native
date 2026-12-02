@@ -1,5 +1,6 @@
 import {Pool} from 'pg';
 import dotenv from 'dotenv';
+import {Migration} from '@northernexplorer/domain';
 import {migrationsRegistry} from './migrations';
 
 dotenv.config();
@@ -55,7 +56,8 @@ async function runIncrementalMigrations() {
 				}
 
 				// Log this key so it skips next time (using standard $1 token placeholder for pg)
-				await client.query('INSERT INTO migration (migration_key, executed_at) VALUES ($1, CURRENT_TIMESTAMP)', [key]);
+				const migration = new Migration({migrationKey: key});
+				await client.query('INSERT INTO migration (migration_key, executed_at) VALUES ($1, CURRENT_TIMESTAMP)', [migration.migrationKey]);
 				await client.query('COMMIT');
 				console.log(`Completed and recorded migration: [${key}]`);
 			} catch (txError) {

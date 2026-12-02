@@ -4,12 +4,13 @@
 	"private": true,
 	"main": "dist/index.js",
 	"scripts": {
-		"build": "tsc",
+		"build": "yarn workspace @northernexplorer/domain build && tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"start": "tsx src/index.ts",
+		"start": "yarn workspace @northernexplorer/domain build && tsx src/index.ts",
 		"test:deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
+		"@northernexplorer/domain": "*",
 		"dotenv": "^16.4.5",
 		"pg": "^8.22.0"
 	},

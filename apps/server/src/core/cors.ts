@@ -1,4 +1,4 @@
-import {config} from '../config';
+import {config} from '@northernexplorer/domain';
 
 export function getCorsOptions(corsOrigins: string = config.CORS) {
 	return {

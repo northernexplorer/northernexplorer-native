@@ -2,7 +2,13 @@
 	"files": [],
 	"references": [
 		{
+			"path": "./packages/domain"
+		},
+		{
 			"path": "./apps/migrate"
+		},
+		{
+			"path": "./apps/image-processor"
 		},
 		{
 			"path": "./apps/server"

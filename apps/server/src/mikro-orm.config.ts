@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import {defineConfig} from '@mikro-orm/postgresql';
 import dotenv from 'dotenv';
-import {entities} from './core/entities';
+import {entities} from '@northernexplorer/domain';
 
 dotenv.config();
 

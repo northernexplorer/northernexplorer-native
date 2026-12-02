@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"dev": "tsx watch src/index.ts",
+		"dev": "yarn workspace @northernexplorer/domain build && tsx watch src/index.ts",
 		"schema": "yarn run mikro-orm schema:update -d",
 		"start": "node dist/index.js",
 		"test:deps": "depcheck --specials=typescript --ignores=\"@mikro-orm/cli\""
@@ -14,8 +14,8 @@
 	"dependencies": {
 		"@contentauth/c2pa-node": "^0.10.1",
 		"@mikro-orm/core": "^7.1.15",
-		"@mikro-orm/decorators": "^7.1.15",
 		"@mikro-orm/postgresql": "^7.1.15",
+		"@northernexplorer/domain": "*",
 		"@northernexplorer/tools-server": "*",
 		"@northernexplorer/types": "*",
 		"@types/sharp": "^0.32.0",

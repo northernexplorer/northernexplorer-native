@@ -20,3 +20,7 @@ export {UserServiceRepository} from './repositories/UserServiceRepository';
 
 export {CleanUsersHeartbeat} from './heartbeats/CleanUsersHeartbeat';
 export {CleanSessionsHeartbeat} from './heartbeats/CleanSessionsHeartbeat';
+
+export {CaptchaService} from './services/CaptchaService';
+export {PermissionService} from './services/PermisionService';
+export {TokenService} from './services/TokenService';

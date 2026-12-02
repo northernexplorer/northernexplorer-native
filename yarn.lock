@@ -2986,6 +2986,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@northernexplorer/domain@npm:*, @northernexplorer/domain@workspace:packages/domain":
+  version: 0.0.0-use.local
+  resolution: "@northernexplorer/domain@workspace:packages/domain"
+  dependencies:
+    "@mikro-orm/core": "npm:^7.1.15"
+    "@mikro-orm/decorators": "npm:^7.1.15"
+    "@mikro-orm/postgresql": "npm:^7.1.15"
+    "@northernexplorer/tools-server": "npm:*"
+    "@northernexplorer/types": "npm:*"
+    "@types/bcrypt": "npm:^6.0.0"
+    "@types/jsonwebtoken": "npm:~9.0.10"
+    bcrypt: "npm:^6.0.0"
+    dotenv: "npm:^17.4.2"
+    jsonwebtoken: "npm:^9.0.3"
+    resend: "npm:^6.17.2"
+    uuid: "npm:^14.0.3"
+  languageName: unknown
+  linkType: soft
+
 "@northernexplorer/tools-server@npm:*, @northernexplorer/tools-server@workspace:packages/tools-server":
   version: 0.0.0-use.local
   resolution: "@northernexplorer/tools-server@workspace:packages/tools-server"
@@ -9605,8 +9624,8 @@ __metadata:
     "@contentauth/c2pa-node": "npm:^0.10.1"
     "@mikro-orm/cli": "npm:^7.1.15"
     "@mikro-orm/core": "npm:^7.1.15"
-    "@mikro-orm/decorators": "npm:^7.1.15"
     "@mikro-orm/postgresql": "npm:^7.1.15"
+    "@northernexplorer/domain": "npm:*"
     "@northernexplorer/tools-server": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@types/sharp": "npm:^0.32.0"
@@ -9621,6 +9640,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "northernexplorer-migrate@workspace:apps/migrate"
   dependencies:
+    "@northernexplorer/domain": "npm:*"
     "@types/pg": "npm:^8.20.0"
     dotenv: "npm:^16.4.5"
     pg: "npm:^8.22.0"
@@ -9704,21 +9724,17 @@ __metadata:
   dependencies:
     "@mikro-orm/cli": "npm:^7.1.15"
     "@mikro-orm/core": "npm:^7.1.15"
-    "@mikro-orm/decorators": "npm:^7.1.15"
     "@mikro-orm/postgresql": "npm:^7.1.15"
+    "@northernexplorer/domain": "npm:*"
     "@northernexplorer/tools-server": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@types/cors": "npm:^2.8.17"
     "@types/express": "npm:^4.17.21"
-    bcrypt: "npm:^6.0.0"
     cors: "npm:^2.8.5"
-    dotenv: "npm:^17.4.2"
     express: "npm:^4.22.3"
     express-rate-limit: "npm:^8.6.2"
-    jsonwebtoken: "npm:^9.0.3"
     pg-boss: "npm:^12.26.3"
     reflect-metadata: "npm:^0.2.2"
-    resend: "npm:^6.17.2"
     uuid: "npm:^14.0.3"
   languageName: unknown
   linkType: soft

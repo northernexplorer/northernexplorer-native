@@ -1,9 +1,7 @@
 import 'reflect-metadata';
 import {defineConfig} from '@mikro-orm/postgresql';
 import dotenv from 'dotenv';
-import {Image} from './Image';
-import {Avatar} from './Avatar';
-import {Report} from './Report';
+import {entities} from '@northernexplorer/domain';
 
 dotenv.config();
 
@@ -13,6 +11,6 @@ export default defineConfig({
 	dbName: process.env.DB_NAME || 'northernexplorer',
 	user: process.env.DB_USER || 'postgres',
 	password: process.env.DB_PASS || 'password',
-	entities: [Image, Avatar, Report],
+	entities,
 	debug: process.env.NODE_ENV !== 'production',
 });

@@ -2,13 +2,12 @@ import {Readable} from 'stream';
 import {MikroORM, RequestContext} from '@mikro-orm/core';
 import {PostgreSqlDriver} from '@mikro-orm/postgresql';
 import {SpacesManagementService} from '@northernexplorer/tools-server';
+import {Avatar, Image} from '@northernexplorer/domain';
 import {streamToBuffer} from './lib/streamToBuffer';
 import {detectImageFileType} from './lib/detectImageFileType';
 import {createAvatarJpgVariants} from './lib/createAvatarJpgVariants';
 import {getVariantKeys} from './lib/getVariantKeys';
 import {formatMb} from './lib/formatMb';
-import {Image} from './Image';
-import {Avatar} from './Avatar';
 import {processImage} from './processImage';
 
 const BATCH_SIZE = 50;
