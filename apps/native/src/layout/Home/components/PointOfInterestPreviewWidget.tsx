@@ -21,6 +21,8 @@ type PreviewProps = {
 	region?: string | null;
 	latitude: number | string;
 	longitude: number | string;
+	distanceOrigin?: {lat: number; lon: number};
+	theme?: 'light' | 'dark';
 	rating?: number | string;
 	difficulty?: keyof typeof DIFFICULTY_CONFIG;
 	reviews?: {id: string; rating: number}[];
@@ -62,14 +64,27 @@ export function PointOfInterestPreviewWidget({id, country, onPress, ...previewPr
 	);
 }
 
-export function PointOfInterestPreview({name, description, image, region, latitude, longitude, rating, difficulty, reviews}: PreviewProps) {
-	const coords = useLocation();
+export function PointOfInterestPreview({
+	name,
+	description,
+	image,
+	region,
+	latitude,
+	longitude,
+	distanceOrigin,
+	theme = 'dark',
+	rating,
+	difficulty,
+	reviews,
+}: PreviewProps) {
+	const location = useLocation();
+	const coords = distanceOrigin ?? location;
 	const permissions = usePermissions();
 	const canAccessRemoteDifficulty = permissions?.navigation.useRemoteDifficulty ?? false;
 	const isRestricted = !hasSiteDifficultyAccess(difficulty, canAccessRemoteDifficulty);
 
 	const distance = useMemo(() => {
-		if (!coords?.lat) return null;
+		if (!coords) return null;
 
 		const userLat = Number(coords.lat);
 		const userLon = Number(coords.lon);
@@ -98,7 +113,7 @@ export function PointOfInterestPreview({name, description, image, region, latitu
 	const difficultyInfo = difficulty ? DIFFICULTY_CONFIG[difficulty] : null;
 
 	return (
-		<View style={[globalStyles.tile, widgetStyles.card]}>
+		<View style={[globalStyles.tile, widgetStyles.card, theme === 'light' && widgetStyles.lightCard]}>
 			<Image
 				source={{
 					uri: getImageUrl({
@@ -114,12 +129,12 @@ export function PointOfInterestPreview({name, description, image, region, latitu
 			/>
 			{isRestricted ? (
 				<View style={[widgetStyles.content, widgetStyles.restrictedContent]}>
-					<SubscriptionRequiredNotice />
+					<SubscriptionRequiredNotice theme={theme} />
 				</View>
 			) : (
 				<View style={widgetStyles.content}>
 					<View>
-						<Text style={widgetStyles.title} numberOfLines={1}>
+						<Text style={[widgetStyles.title, theme === 'light' && widgetStyles.lightTitle]} numberOfLines={1}>
 							{name}
 						</Text>
 
@@ -128,8 +143,12 @@ export function PointOfInterestPreview({name, description, image, region, latitu
 							{averageRating > 0 ? (
 								<View style={widgetStyles.ratingRow}>
 									<Ionicons name="star" size={12} color="#f59e0b" />
-									<Text style={widgetStyles.ratingText}>{averageRating.toFixed(1)}</Text>
-									<Text style={widgetStyles.countText}>({reviewCount})</Text>
+									<Text style={[widgetStyles.ratingText, theme === 'light' && widgetStyles.lightTitle]}>
+										{averageRating.toFixed(1)}
+									</Text>
+									<Text style={[widgetStyles.countText, theme === 'light' && widgetStyles.lightSecondaryText]}>
+										({reviewCount})
+									</Text>
 								</View>
 							) : (
 								<Text style={widgetStyles.noReviewsText}>No reviews</Text>
@@ -146,21 +165,23 @@ export function PointOfInterestPreview({name, description, image, region, latitu
 							)}
 						</View>
 
-						<Text style={widgetStyles.description} numberOfLines={2}>
+						<Text style={[widgetStyles.description, theme === 'light' && widgetStyles.lightSecondaryText]} numberOfLines={2}>
 							{description}
 						</Text>
 					</View>
 
 					<View style={widgetStyles.footer}>
 						{region ? (
-							<Text style={widgetStyles.regionText} numberOfLines={1}>
+							<Text style={[widgetStyles.regionText, theme === 'light' && widgetStyles.lightRegionText]} numberOfLines={1}>
 								{region}
 							</Text>
 						) : (
 							<View />
 						)}
 
-						{distance ? <Text style={widgetStyles.distanceText}>{distance}</Text> : null}
+						{distance ? (
+							<Text style={[widgetStyles.distanceText, theme === 'light' && widgetStyles.lightSecondaryText]}>{distance}</Text>
+						) : null}
 					</View>
 				</View>
 			)}
@@ -177,6 +198,10 @@ const widgetStyles = StyleSheet.create({
 		width: 200,
 		height: 240,
 	},
+	lightCard: {
+		backgroundColor: '#ffffff',
+		borderColor: '#e2e8f0',
+	},
 	image: {
 		width: '100%',
 		height: 120,
@@ -190,6 +215,12 @@ const widgetStyles = StyleSheet.create({
 		color: '#ffffff',
 		fontSize: 15,
 		fontWeight: '700',
+	},
+	lightTitle: {
+		color: '#0f172a',
+	},
+	lightSecondaryText: {
+		color: '#64748b',
 	},
 	metaRow: {
 		flexDirection: 'row',
@@ -248,6 +279,9 @@ const widgetStyles = StyleSheet.create({
 		fontWeight: '700',
 		textTransform: 'uppercase',
 		letterSpacing: 0.5,
+	},
+	lightRegionText: {
+		color: '#0088cc',
 	},
 	distanceText: {
 		color: '#cbd5e1',
