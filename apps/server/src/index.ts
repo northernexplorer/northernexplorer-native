@@ -1,10 +1,9 @@
-import './domain-config-bootstrap';
 import 'reflect-metadata';
 import express from 'express';
 import cors from 'cors';
 import {MikroORM, RequestContext} from '@mikro-orm/core';
-import ormConfig from './mikro-orm.config';
 import {config} from './config';
+import ormConfig from './mikro-orm.config';
 import {getCorsOptions} from './core/cors';
 import {globalLimiter} from './core/rateLimiters';
 import {setupBackgroundJobs} from './core/jobs';

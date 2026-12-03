@@ -1,17 +1,18 @@
 import {PgBoss} from 'pg-boss';
 import {MikroORM} from '@mikro-orm/core';
 import {EntityManager} from '@mikro-orm/postgresql';
+import {config} from '../config';
 import {heartbeats} from './heartbeats';
 
 export async function setupBackgroundJobs(orm: MikroORM) {
 	console.log('Initializing background job queue...');
 
 	const boss = new PgBoss({
-		host: process.env.DB_HOST || 'localhost',
-		port: parseInt(process.env.DB_PORT || '5432', 10),
-		database: process.env.DB_NAME || 'northernexplorer',
-		user: process.env.DB_USER || 'postgres',
-		password: process.env.DB_PASS || 'password',
+		host: config.DB_HOST,
+		port: config.DB_PORT,
+		database: config.DB_NAME,
+		user: config.DB_USER,
+		password: config.DB_PASS,
 	});
 	await boss.start();
 

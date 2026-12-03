@@ -8,6 +8,11 @@ export const defaultCorsOrigins = 'http://localhost:7001,https://northernexplore
 export function createServerConfig(env: NodeJS.ProcessEnv = process.env) {
 	return {
 		PORT: env.PORT ? parseInt(env.PORT, 10) : 5001,
+		DB_HOST: env.DB_HOST || 'localhost',
+		DB_PORT: parseInt(env.DB_PORT || '5432', 10),
+		DB_NAME: env.DB_NAME || 'northernexplorer',
+		DB_USER: env.DB_USER || 'postgres',
+		DB_PASS: env.DB_PASS || 'password',
 		WEATHER_API_KEY: env.WEATHER_API_KEY,
 		ACCESS_SECRET: env.ACCESS_SECRET || 'TEMP_ACCESS_SECRET',
 		REFRESH_SECRET: env.REFRESH_SECRET || 'TEMP_REFRESH_SECRET',

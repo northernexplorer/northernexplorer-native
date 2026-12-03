@@ -1,4 +1,4 @@
-import './domain-config-bootstrap';
+import './config';
 import 'reflect-metadata';
 import {MikroORM} from '@mikro-orm/core';
 import {PostgreSqlDriver} from '@mikro-orm/postgresql';
