@@ -4,6 +4,7 @@ import {Ionicons} from '@expo/vector-icons';
 import React from 'react';
 import {styles} from '~/layout/Layout/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 import {UserAvatar} from '~/layout/Layout/components/UserAvatar';
 
 export function MenuItemUser() {
@@ -11,10 +12,10 @@ export function MenuItemUser() {
 	const isActiveProfile = currentPath.includes('/user');
 	const isActiveLogout = currentPath.includes('/logout');
 	const authentication = useAuthentication();
-
-	const isLoggedIn = !!(authentication?.username && authentication.accessToken);
-	const profileHref = isLoggedIn ? `/user/${authentication.username}` : '/user/login';
-	const logoutHref = isLoggedIn ? `/user/${authentication.username}/logout` : '/user/logout';
+	const isLoggedIn = useIsLoggedIn();
+	const username = authentication?.username ?? '';
+	const profileHref = isLoggedIn ? `/user/${username}` : '/user/login';
+	const logoutHref = isLoggedIn ? `/user/${username}/logout` : '/user/logout';
 
 	return (
 		<View
@@ -34,7 +35,7 @@ export function MenuItemUser() {
 			{isLoggedIn && (
 				<Link href={profileHref} asChild>
 					<Pressable style={StyleSheet.flatten([styles.menuItemAvatar, isActiveProfile && !isActiveLogout && styles.activeItemAvatar])}>
-						<UserAvatar key={authentication.username} size={30} username={authentication.username} />
+						<UserAvatar key={username} size={30} username={username} />
 					</Pressable>
 				</Link>
 			)}
