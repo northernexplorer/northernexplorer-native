@@ -57,7 +57,7 @@ async function runIncrementalMigrations() {
 
 				// Log this key so it skips next time (using standard $1 token placeholder for pg)
 				const migration = new Migration({migrationKey: key});
-				await client.query('INSERT INTO migration (migration_key, executed_at) VALUES ($1, CURRENT_TIMESTAMP)', [migration.migrationKey]);
+				migration.executedAt = new Date();
 				await client.query('COMMIT');
 				console.log(`Completed and recorded migration: [${key}]`);
 			} catch (txError) {
