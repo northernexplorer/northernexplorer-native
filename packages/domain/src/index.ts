@@ -1,0 +1,12 @@
+export {configureDomainConfig, getDomainConfig} from './config';
+export type {DomainConfig} from './config';
+export * from './core/BaseController';
+export * from './core/BaseRepository';
+export * from './core/controllers';
+export * from './core/entities';
+export * from './core/repositories';
+export * from './core/types';
+export * from './environment';
+export * from './location';
+export * from './system';
+export * from './user';

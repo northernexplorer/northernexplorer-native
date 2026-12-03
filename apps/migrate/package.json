@@ -4,16 +4,16 @@
 	"private": true,
 	"main": "dist/index.js",
 	"scripts": {
-		"build": "tsc",
+		"build": "yarn workspace @northernexplorer/domain build && tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"start": "tsx src/index.ts",
+		"start": "yarn workspace @northernexplorer/domain build && tsx src/index.ts",
 		"test:deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
+		"@mikro-orm/core": "^7.1.15",
+		"@mikro-orm/postgresql": "^7.1.15",
+		"@northernexplorer/domain": "*",
 		"dotenv": "^16.4.5",
-		"pg": "^8.22.0"
-	},
-	"devDependencies": {
-		"@types/pg": "^8.20.0"
+		"reflect-metadata": "^0.2.2"
 	}
 }

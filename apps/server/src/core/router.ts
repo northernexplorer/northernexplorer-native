@@ -1,9 +1,8 @@
 import {Express} from 'express';
 import {ROUTES} from '@northernexplorer/types';
-import {controllers, ControllerConstructor} from './controllers';
+import {BaseController, ControllerConstructor, controllers} from '@northernexplorer/domain';
 import {handle} from './handle';
 import {strictAuthLimiter, STRICT_ROUTES} from './rateLimiters';
-import {BaseController} from './BaseController';
 
 export function registerRoutes(app: Express) {
 	Object.entries(ROUTES).forEach(([, controllersObj]) => {

@@ -1,6 +1,6 @@
 export const m20260718g: string[] = [
 	`
-BEGIN;
+
 
 -- 1. PERFORM REBUILDS (Using your generated plan)
 CREATE TABLE "city_cache_new" AS SELECT id, lat, lon, city_data, updated_at FROM "city_cache";
@@ -62,6 +62,5 @@ ALTER TABLE "subscription" ADD CONSTRAINT "subscription_subscription_level_id_fo
 ALTER TABLE "user" ADD CONSTRAINT "user_subscription_id_foreign" FOREIGN KEY ("subscription_id") REFERENCES "subscription" ("id");
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_foreign" FOREIGN KEY ("user_id") REFERENCES "user" ("id");
 
-COMMIT;
 	`,
 ];

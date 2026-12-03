@@ -1,3 +1,3 @@
-import {CleanUsersHeartbeat} from '../user';
+import {CleanUsersHeartbeat} from '@northernexplorer/domain';
 
 export const heartbeats = [CleanUsersHeartbeat];

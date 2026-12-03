@@ -1,23 +1,19 @@
-import {Pool} from 'pg';
-import dotenv from 'dotenv';
+import './domain-config-bootstrap';
+import 'reflect-metadata';
+import {MikroORM} from '@mikro-orm/core';
+import {PostgreSqlDriver} from '@mikro-orm/postgresql';
+import {Migration} from '@northernexplorer/domain';
+import ormConfig from './mikro-orm.config';
 import {migrationsRegistry} from './migrations';
-
-dotenv.config();
-
-const pool = new Pool({
-	database: process.env.DB_NAME || 'northernexplorer',
-	user: process.env.DB_USER || 'postgres',
-	password: process.env.DB_PASS || 'password',
-	host: process.env.DB_HOST || '127.0.0.1',
-	port: parseInt(process.env.DB_PORT || '5432', 10),
-});
 
 async function runIncrementalMigrations() {
 	console.log('Initializing Native SQL Migration Service...');
-	const client = await pool.connect();
+	let orm: MikroORM<PostgreSqlDriver> | undefined;
 
 	try {
-		await client.query(`
+		orm = await MikroORM.init(ormConfig);
+		const em = orm.em.fork();
+		await em.getConnection().execute(`
         CREATE TABLE IF NOT EXISTS "migration" (
                                                            "migration_key" VARCHAR(255) PRIMARY KEY,
             "executed_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -25,8 +21,8 @@ async function runIncrementalMigrations() {
     `);
 
 		// Query already executed migrations
-		const {rows} = await client.query('SELECT migration_key FROM migration');
-		const executedKeys = new Set(rows.map(row => row.migration_key));
+		const executedMigrations = await em.find(Migration, {});
+		const executedKeys = new Set(executedMigrations.map(migration => migration.migrationKey));
 
 		const pendingKeys = Object.keys(migrationsRegistry).filter(key => !executedKeys.has(key));
 
@@ -42,39 +38,40 @@ async function runIncrementalMigrations() {
 			console.log(`\nProcessing batch: [${key}]`);
 			const sqlLines = migrationsRegistry[key];
 
-			// Start transaction
-			await client.query('BEGIN');
-
-			try {
+			await em.transactional(async transactionalEm => {
 				// Run every line in the array
 				for (let i = 0; i < sqlLines.length; i++) {
 					const sqlLine = sqlLines[i].trim();
 					if (!sqlLine) continue;
 
-					await client.query(sqlLine);
+					await transactionalEm.getConnection().execute(sqlLine);
 				}
 
-				// Log this key so it skips next time (using standard $1 token placeholder for pg)
-				await client.query('INSERT INTO migration (migration_key, executed_at) VALUES ($1, CURRENT_TIMESTAMP)', [key]);
-				await client.query('COMMIT');
-				console.log(`Completed and recorded migration: [${key}]`);
-			} catch (txError) {
-				await client.query('ROLLBACK');
-				throw txError;
-			}
+				transactionalEm.persist(new Migration({migrationKey: key}));
+				await transactionalEm.flush();
+			});
+			console.log(`Completed and recorded migration: [${key}]`);
 		}
 
 		console.log('\nAll structural updates applied cleanly!');
 	} catch (error) {
 		console.error('\n Migration batch aborted due to execution error. Changes rolled back.');
 		console.error(error);
-		process.exit(1);
+		process.exitCode = 1;
 	} finally {
-		client.release();
-		await pool.end();
-		console.log('Connection pool released cleanly.');
-		process.exit(0);
+		if (orm) {
+			try {
+				await orm.close(true);
+				console.log('MikroORM connection closed cleanly.');
+			} catch (error) {
+				console.error('Failed to close MikroORM connection cleanly.', error);
+				process.exitCode = 1;
+			}
+		}
 	}
 }
 
-runIncrementalMigrations();
+runIncrementalMigrations().catch(error => {
+	console.error('Failed to initialize Native SQL Migration Service.', error);
+	process.exitCode = 1;
+});

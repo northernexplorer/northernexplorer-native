@@ -10,8 +10,6 @@ dist
 eslint.config.mjs
 LICENSE
 README.md
-tsconfig.base.json
-tsconfig.json
 
 *.log
 .env*

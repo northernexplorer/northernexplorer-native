@@ -4,29 +4,24 @@
 	"private": true,
 	"main": "src/index.ts",
 	"scripts": {
-		"build": "tsc",
+		"build": "yarn workspace @northernexplorer/domain build && tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"dev": "tsx watch src/index.ts",
+		"dev": "yarn workspace @northernexplorer/domain build && tsx watch src/index.ts",
 		"schema": "yarn run mikro-orm schema:update -d",
 		"start": "node dist/index.js",
 		"test:deps": "depcheck --specials=typescript --ignores=\"@mikro-orm/cli\""
 	},
 	"dependencies": {
 		"@mikro-orm/core": "^7.1.15",
-		"@mikro-orm/decorators": "^7.1.15",
 		"@mikro-orm/postgresql": "^7.1.15",
-		"@northernexplorer/tools-server": "*",
+		"@northernexplorer/domain": "*",
 		"@northernexplorer/types": "*",
-		"bcrypt": "^6.0.0",
 		"cors": "^2.8.5",
 		"dotenv": "^17.4.2",
 		"express": "^4.22.3",
 		"express-rate-limit": "^8.6.2",
-		"jsonwebtoken": "^9.0.3",
 		"pg-boss": "^12.26.3",
-		"reflect-metadata": "^0.2.2",
-		"resend": "^6.17.2",
-		"uuid": "^14.0.3"
+		"reflect-metadata": "^0.2.2"
 	},
 	"devDependencies": {
 		"@mikro-orm/cli": "^7.1.15",

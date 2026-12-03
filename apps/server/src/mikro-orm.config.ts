@@ -1,9 +1,7 @@
+import './domain-config-bootstrap';
 import 'reflect-metadata';
 import {defineConfig} from '@mikro-orm/postgresql';
-import dotenv from 'dotenv';
-import {entities} from './core/entities';
-
-dotenv.config();
+import {entities} from '@northernexplorer/domain';
 
 export default defineConfig({
 	host: process.env.DB_HOST || 'localhost',

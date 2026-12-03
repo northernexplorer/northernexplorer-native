@@ -1,10 +1,8 @@
 import {Request, Response} from 'express';
 import {RequestContext} from '@mikro-orm/core';
 import {EntityManager} from '@mikro-orm/postgresql';
-import {TokenService} from '../user/services/TokenService';
-import {repositories, Repositories} from './repositories';
+import {AuthContext, Repositories, TokenService, repositories} from '@northernexplorer/domain';
 import {getClientIp} from './getClientIp';
-import {AuthContext} from './types';
 
 type ControllerConstructor<T> = new (repos: Repositories) => T;
 const tokenService = new TokenService();

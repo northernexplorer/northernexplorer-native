@@ -1,5 +1,5 @@
 export const m20260718c: string[] = [
-	`BEGIN;
+	`
 
   -- 1. ADD NEW UUID COLUMNS
   ALTER TABLE "subscription_level" ADD COLUMN "new_id" UUID DEFAULT gen_random_uuid();
@@ -62,5 +62,5 @@ export const m20260718c: string[] = [
   ALTER TABLE "user" ADD CONSTRAINT "user_subscription_id_foreign" FOREIGN KEY ("subscription_id") REFERENCES "subscription" ("id");
   ALTER TABLE "session" ADD CONSTRAINT "session_user_id_foreign" FOREIGN KEY ("user_id") REFERENCES "user" ("id");
 
-  COMMIT;`,
+	`,
 ];

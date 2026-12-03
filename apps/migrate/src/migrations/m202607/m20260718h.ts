@@ -1,6 +1,6 @@
 export const m20260718h: string[] = [
 	`
-BEGIN;
+
 alter table "city_cache" alter column "lat" set not null;
 alter table "city_cache" alter column "lon" set not null;
 alter table "city_cache" alter column "city_data" set not null;
@@ -78,6 +78,5 @@ alter table "weather_cache" alter column "lon" set not null;
 alter table "weather_cache" alter column "weather_data" set not null;
 alter table "weather_cache" alter column "updated_at" set not null;
 
-COMMIT;
 	`,
 ];

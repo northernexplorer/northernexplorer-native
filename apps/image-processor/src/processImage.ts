@@ -2,6 +2,7 @@ import {Readable} from 'stream';
 import type {EntityManager} from '@mikro-orm/core';
 import {PostgreSqlDriver} from '@mikro-orm/postgresql';
 import {SpacesManagementService} from '@northernexplorer/tools-server';
+import {Image, Report, User} from '@northernexplorer/domain';
 import {ReportReasonEnum, ReportTypeEnum} from '@northernexplorer/types';
 import {streamToBuffer} from './lib/streamToBuffer';
 import {detectImageFileType} from './lib/detectImageFileType';
@@ -9,14 +10,12 @@ import {detectAIGeneratedImage} from './lib/detectAIGeneratedImage';
 import {createJpgVariants} from './lib/createJpgVariants';
 import {getVariantKeys} from './lib/getVariantKeys';
 import {formatMb} from './lib/formatMb';
-import {Image} from './Image';
-import {Report} from './Report';
 
 const SYSTEM_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 export async function processImage(
 	image: Image,
-	em: Pick<EntityManager<PostgreSqlDriver>, 'persist'>,
+	em: Pick<EntityManager<PostgreSqlDriver>, 'persist' | 'getReference'>,
 	spacesService: SpacesManagementService,
 ): Promise<void> {
 	try {
@@ -75,23 +74,25 @@ export async function processImage(
 		}
 
 		if (originalWidth !== undefined && originalHeight !== undefined && (originalWidth < 250 || originalHeight < 250)) {
+			const systemUser = em.getReference(User, SYSTEM_USER_ID);
 			em.persist(
 				new Report({
 					type: ReportTypeEnum.Image,
 					reason: ReportReasonEnum.LowQuality,
 					description: `Automatically reported because the original image is ${originalWidth}×${originalHeight} pixels (under 250 pixels in at least one dimension).`,
-					userId: SYSTEM_USER_ID,
+					user: systemUser,
 					image,
 				}),
 			);
 		}
 		if (isAIGenerated) {
+			const systemUser = em.getReference(User, SYSTEM_USER_ID);
 			em.persist(
 				new Report({
 					type: ReportTypeEnum.Image,
 					reason: ReportReasonEnum.AIGeneratedImage,
 					description: 'C2PA provenance declares this image was AI-generated; signer trust may not be verified.',
-					userId: SYSTEM_USER_ID,
+					user: systemUser,
 					image,
 				}),
 			);
