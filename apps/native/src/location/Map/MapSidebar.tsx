@@ -5,11 +5,10 @@ import {Link} from 'expo-router';
 import {MapSettings} from '~/location/components/MapSettings';
 import {FilterSettings} from '~/location/components/FilterSettings';
 import {AdminSettings} from '~/location/components/AdminSettings';
-import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 export function MapSidebar() {
-	const authentication = useAuthentication();
-	const isLoggedIn = !!authentication?.username;
+	const isLoggedIn = useIsLoggedIn();
 
 	return (
 		<ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
