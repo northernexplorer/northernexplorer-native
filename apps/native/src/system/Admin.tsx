@@ -16,6 +16,12 @@ export function Admin() {
 		'getAllAdminPaginated',
 		authentication?.roles?.includes(RolesEnum.Admin) ? {limit: 1, offset: 0} : null,
 	);
+	const {data: categories} = useApiFetch(
+		'system',
+		'ArticleController',
+		'getAdminCategories',
+		authentication?.roles?.includes(RolesEnum.Admin) ? {} : null,
+	);
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
@@ -110,6 +116,7 @@ export function Admin() {
 				<StatComponent
 					name="Manage Article Categories"
 					icon="folder-outline"
+					amount={categories?.filter(category => category.categoryPath.length > 1).length ?? '—'}
 					iconBackgroundColor="#e8eaf6"
 					iconColor="#3949ab"
 					onPress={() => router.push('/admin/article-categories')}

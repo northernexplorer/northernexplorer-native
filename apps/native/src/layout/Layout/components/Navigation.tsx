@@ -32,6 +32,7 @@ export function Navigation() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 	const isMobile = width < 768;
+	const isLoggedIn = !!(authentication?.username && authentication.accessToken);
 
 	const renderLinks = (isMobileDrawer = false) => (
 		<View style={isMobileDrawer ? styles.drawerLinks : styles.desktopLinks}>
@@ -64,7 +65,7 @@ export function Navigation() {
 						</Pressable>
 						<MenuBranding setIsMenuOpen={setIsMenuOpen} isDrawer={false} />
 						<View style={styles.mobileNavActions}>
-							<MenuItemNotification />
+							{isLoggedIn && <MenuItemNotification />}
 							<MenuItemUser />
 						</View>
 					</>
@@ -75,7 +76,7 @@ export function Navigation() {
 						<View style={styles.desktopNavGroup}>
 							{renderLinks(false)}
 							<View style={styles.desktopLinks}>
-								<MenuItemNotification />
+								{isLoggedIn && <MenuItemNotification />}
 								<MenuItemUser />
 							</View>
 						</View>
