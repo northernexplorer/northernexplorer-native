@@ -1,3 +1,4 @@
+import {configureDomainConfig} from '@northernexplorer/domain/config';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -31,3 +32,5 @@ export function createImageProcessorConfig(env: NodeJS.ProcessEnv = process.env)
 }
 
 export const config = createImageProcessorConfig();
+
+configureDomainConfig(config);

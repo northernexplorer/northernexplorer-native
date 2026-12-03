@@ -1,3 +1,4 @@
+import {configureDomainConfig} from '@northernexplorer/domain/config';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -28,3 +29,5 @@ export function createServerConfig(env: NodeJS.ProcessEnv = process.env) {
 }
 
 export const config = createServerConfig();
+
+configureDomainConfig(config);
