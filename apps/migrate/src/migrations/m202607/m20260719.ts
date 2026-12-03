@@ -1,6 +1,6 @@
 export const m20260719: string[] = [
 	`
-BEGIN;
+
 
 alter table "region" drop constraint "region_country_id_foreign";
 
@@ -56,6 +56,5 @@ alter table "weather_cache" alter column "id" type uuid using (
   END
 );
 
-COMMIT;
 	`,
 ];

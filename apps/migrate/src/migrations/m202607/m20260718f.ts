@@ -1,6 +1,6 @@
 export const m20260718f: string[] = [
 	`
-BEGIN;
+
 
 -- 1. DROP ALL FOREIGN KEYS
 ALTER TABLE "historic_site" DROP CONSTRAINT IF EXISTS "historic_site_region_id_foreign";
@@ -40,6 +40,5 @@ ALTER TABLE "session" ADD CONSTRAINT "session_user_id_foreign" FOREIGN KEY ("use
 
 DROP TABLE region_map;
 
-COMMIT;
 	`,
 ];

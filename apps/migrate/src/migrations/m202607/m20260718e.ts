@@ -1,6 +1,6 @@
 export const m20260718e: string[] = [
 	`
-BEGIN;
+
 
 -- 1. DROP ALL FOREIGN KEYS TO UNLOCK TABLES
 ALTER TABLE "region" DROP CONSTRAINT IF EXISTS "region_country_id_foreign";
@@ -34,6 +34,5 @@ ALTER TABLE "user" ADD CONSTRAINT "user_subscription_id_foreign" FOREIGN KEY ("s
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_foreign" FOREIGN KEY ("user_id") REFERENCES "user" ("id");
 
 DROP TABLE country_id_mapping;
-COMMIT;
 	`,
 ];

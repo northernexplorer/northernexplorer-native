@@ -1,5 +1,5 @@
 export const m20260718d: string[] = [
-	`BEGIN;
+	`
 
 -- 1. DROP ALL FOREIGN KEYS TO ALLOW TYPE CHANGES
 ALTER TABLE "subscription" DROP CONSTRAINT IF EXISTS "subscription_subscription_level_id_foreign";
@@ -46,5 +46,5 @@ ALTER TABLE "user" ADD CONSTRAINT "user_subscription_id_foreign" FOREIGN KEY ("s
 ALTER TABLE "user" ADD CONSTRAINT "user_subscription_id_unique" UNIQUE ("subscription_id");
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_foreign" FOREIGN KEY ("user_id") REFERENCES "user" ("id");
 
-  COMMIT;`,
+	`,
 ];

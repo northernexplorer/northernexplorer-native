@@ -14,10 +14,6 @@
 		"@mikro-orm/postgresql": "^7.1.15",
 		"@northernexplorer/domain": "*",
 		"dotenv": "^16.4.5",
-		"pg": "^8.22.0",
 		"reflect-metadata": "^0.2.2"
-	},
-	"devDependencies": {
-		"@types/pg": "^8.20.0"
 	}
 }
