@@ -1,11 +1,10 @@
-import './domain-config-bootstrap';
 import 'reflect-metadata';
 import {MikroORM} from '@mikro-orm/core';
 import {PostgreSqlDriver} from '@mikro-orm/postgresql';
 import {SpacesManagementService} from '@northernexplorer/tools-server';
+import {config} from './config';
 import ormConfig from './mikro-orm.config';
 import {processBatch} from './processBatch';
-import {config} from './config';
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 

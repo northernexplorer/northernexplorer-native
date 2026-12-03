@@ -1,4 +1,3 @@
-import './domain-config-bootstrap';
 import 'reflect-metadata';
 import {defineConfig} from '@mikro-orm/postgresql';
 import {entities} from '@northernexplorer/domain';
@@ -11,5 +10,5 @@ export default defineConfig({
 	user: config.DB_USER,
 	password: config.DB_PASS,
 	entities,
-	debug: config.DEBUG,
+	debug: process.env.NODE_ENV !== 'production',
 });

@@ -4,9 +4,9 @@
 	"private": true,
 	"main": "src/index.ts",
 	"scripts": {
-		"build": "yarn workspace @northernexplorer/domain build && tsc",
+		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"dev": "yarn workspace @northernexplorer/domain build && tsx watch src/index.ts",
+		"dev": "tsx watch src/index.ts",
 		"schema": "yarn run mikro-orm schema:update -d",
 		"start": "node dist/index.js",
 		"test:deps": "depcheck --specials=typescript --ignores=\"@mikro-orm/cli\""
