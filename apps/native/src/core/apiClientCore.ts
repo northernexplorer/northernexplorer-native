@@ -1,4 +1,15 @@
-import type {GetParams, GetResponse, NonEmptyCategory, ROUTES, UserAuthenticationType} from '@northernexplorer/types';
+import {
+	API_TRANSPORT_HEADER,
+	API_TRANSPORT_QUERY_PARAM,
+	API_TRANSPORT_VERSION,
+	decodeApiTransport,
+	encodeApiTransport,
+	type GetParams,
+	type GetResponse,
+	type NonEmptyCategory,
+	type ROUTES,
+	type UserAuthenticationType,
+} from '@northernexplorer/types';
 
 export type ApiClientOptions = {
 	anonymous?: boolean;
@@ -33,8 +44,8 @@ export function createApiClient(dependencies: ApiClientDependencies) {
 				const refreshUrl = new URL(`${dependencies.baseUrl}/api/UserController/refresh`);
 				const refreshResponse = await fetch(refreshUrl.toString(), {
 					method: 'POST',
-					headers: {'Content-Type': 'application/json'},
-					body: JSON.stringify({refreshToken}),
+					headers: {'Content-Type': 'application/json', [API_TRANSPORT_HEADER]: API_TRANSPORT_VERSION},
+					body: JSON.stringify(encodeApiTransport({refreshToken})),
 				});
 
 				if (refreshResponse.status === 401) return {status: 'expired'};
@@ -49,7 +60,12 @@ export function createApiClient(dependencies: ApiClientDependencies) {
 					return {status: 'failed', error: new Error(message || `Token refresh failed [${refreshResponse.status}]`)};
 				}
 
-				const authentication = (await refreshResponse.json()) as UserAuthenticationType;
+				const responseData: unknown = await refreshResponse.json();
+				const decodedResponse =
+					refreshResponse.headers.get(API_TRANSPORT_HEADER) === API_TRANSPORT_VERSION
+						? decodeApiTransport(responseData)
+						: {ok: false as const};
+				const authentication = (decodedResponse.ok ? decodedResponse.data : responseData) as UserAuthenticationType;
 				if (!authentication.accessToken || !authentication.refreshToken) {
 					return {status: 'failed', error: new Error('Token refresh returned an invalid response.')};
 				}
@@ -80,13 +96,13 @@ export function createApiClient(dependencies: ApiClientDependencies) {
 		const authenticationAtRequest = options?.anonymous ? null : dependencies.getAuthentication();
 		const tokenToUse = authenticationAtRequest?.accessToken;
 
-		const headers: Record<string, string> = {'Content-Type': 'application/json'};
+		const headers: Record<string, string> = {'Content-Type': 'application/json', [API_TRANSPORT_HEADER]: API_TRANSPORT_VERSION};
 		if (tokenToUse) headers.Authorization = `Bearer ${tokenToUse}`;
 
 		const requestOptions: RequestInit = {method: fetchMethod, headers};
 		if (fetchMethod === 'POST') {
 			requestOptions.cache = 'no-store';
-			requestOptions.body = JSON.stringify(params ?? {});
+			requestOptions.body = JSON.stringify(encodeApiTransport(params ?? {}));
 		} else if (params && typeof params === 'object') {
 			Object.entries(params).forEach(([key, value]) => {
 				if (value !== undefined && value !== null) {
@@ -97,6 +113,9 @@ export function createApiClient(dependencies: ApiClientDependencies) {
 					}
 				}
 			});
+		}
+		if (fetchMethod === 'GET') {
+			url.searchParams.set(API_TRANSPORT_QUERY_PARAM, JSON.stringify(encodeApiTransport(params ?? {})));
 		}
 
 		let response = await fetch(url.toString(), requestOptions);
@@ -138,7 +157,12 @@ export function createApiClient(dependencies: ApiClientDependencies) {
 			throw new Error(serverMessage || `API fetch failed [${String(method)}]: ${response.status}`);
 		}
 
-		return response.json() as Promise<GetResponse<C, K, M>>;
+		const responseData: unknown = await response.json();
+		if (response.headers.get(API_TRANSPORT_HEADER) === API_TRANSPORT_VERSION) {
+			const decodedResponse = decodeApiTransport(responseData);
+			if (decodedResponse.ok) return decodedResponse.data as GetResponse<C, K, M>;
+		}
+		return responseData as GetResponse<C, K, M>;
 	};
 
 	return request;
