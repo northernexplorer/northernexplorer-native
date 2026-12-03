@@ -9638,10 +9638,13 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "northernexplorer-migrate@workspace:apps/migrate"
   dependencies:
+    "@mikro-orm/core": "npm:^7.1.15"
+    "@mikro-orm/postgresql": "npm:^7.1.15"
     "@northernexplorer/domain": "npm:*"
     "@types/pg": "npm:^8.20.0"
     dotenv: "npm:^16.4.5"
     pg: "npm:^8.22.0"
+    reflect-metadata: "npm:^0.2.2"
   languageName: unknown
   linkType: soft
 
