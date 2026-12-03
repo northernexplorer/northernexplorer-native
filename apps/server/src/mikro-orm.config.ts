@@ -1,6 +1,6 @@
+import './domain-config-bootstrap';
 import 'reflect-metadata';
 import {defineConfig} from '@mikro-orm/postgresql';
-import './config';
 import {entities} from '@northernexplorer/domain';
 
 export default defineConfig({
