@@ -36,7 +36,7 @@ const requiredDomainConfigFields: readonly (keyof DomainConfig)[] = [
 
 const optionalDomainConfigFields: readonly (keyof DomainConfig)[] = ['WEATHER_API_KEY', 'EMAIL_API_KEY'];
 
-export function configureDomainConfig(config: DomainConfig): void {
+export function configureDomainConfig(config?: DomainConfig): void {
 	const candidate = config && typeof config === 'object' ? config : ({} as DomainConfig);
 	const invalidFields: string[] = [];
 

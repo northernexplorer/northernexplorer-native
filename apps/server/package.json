@@ -15,15 +15,13 @@
 		"@mikro-orm/core": "^7.1.15",
 		"@mikro-orm/postgresql": "^7.1.15",
 		"@northernexplorer/domain": "*",
-		"@northernexplorer/tools-server": "*",
 		"@northernexplorer/types": "*",
 		"cors": "^2.8.5",
 		"dotenv": "^17.4.2",
 		"express": "^4.22.3",
 		"express-rate-limit": "^8.6.2",
 		"pg-boss": "^12.26.3",
-		"reflect-metadata": "^0.2.2",
-		"uuid": "^14.0.3"
+		"reflect-metadata": "^0.2.2"
 	},
 	"devDependencies": {
 		"@mikro-orm/cli": "^7.1.15",

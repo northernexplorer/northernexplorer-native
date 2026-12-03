@@ -9714,7 +9714,6 @@ __metadata:
     "@mikro-orm/core": "npm:^7.1.15"
     "@mikro-orm/postgresql": "npm:^7.1.15"
     "@northernexplorer/domain": "npm:*"
-    "@northernexplorer/tools-server": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@types/cors": "npm:^2.8.17"
     "@types/express": "npm:^4.17.21"
@@ -9724,7 +9723,6 @@ __metadata:
     express-rate-limit: "npm:^8.6.2"
     pg-boss: "npm:^12.26.3"
     reflect-metadata: "npm:^0.2.2"
-    uuid: "npm:^14.0.3"
   languageName: unknown
   linkType: soft
 
