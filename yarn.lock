@@ -9631,7 +9631,6 @@ __metadata:
     dotenv: "npm:^17.4.2"
     reflect-metadata: "npm:^0.2.2"
     sharp: "npm:^0.35.6"
-    uuid: "npm:^14.0.3"
   languageName: unknown
   linkType: soft
 
