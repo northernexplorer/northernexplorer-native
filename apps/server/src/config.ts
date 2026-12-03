@@ -3,9 +3,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-export const defaultCorsOrigins = 'http://localhost:7001,https://northernexplorer.org,https://www.northernexplorer.org';
-
-export function createServerConfig(env: NodeJS.ProcessEnv = process.env) {
+export function createConfig(env: NodeJS.ProcessEnv = process.env) {
 	return {
 		PORT: env.PORT ? parseInt(env.PORT, 10) : 5001,
 		DB_HOST: env.DB_HOST || 'localhost',
@@ -20,7 +18,7 @@ export function createServerConfig(env: NodeJS.ProcessEnv = process.env) {
 		EMAIL_FROM: env.EMAIL_FROM || 'noreply@northernexplorer.org',
 		ACTIVATION_SECRET: env.ACTIVATION_SECRET || 'TEMP_ACTIVATION_SECRET',
 		WEB_URL: env.WEB_URL || 'http://localhost:7001',
-		CORS: env.CORS || defaultCorsOrigins,
+		CORS: env.CORS || 'http://localhost:7001,https://northernexplorer.org,https://www.northernexplorer.org',
 		REVENUE_CAT_ACCESS_CODE: env.REVENUE_CAT_ACCESS_CODE || 'TEMP_REVENUE_CAT_ACCESS_CODE',
 		REQUIRED_ANDROID_VERSION: env.REQUIRED_ANDROID_VERSION || '1',
 		REQUIRED_IOS_VERSION: env.REQUIRED_IOS_VERSION || '1',
@@ -33,6 +31,6 @@ export function createServerConfig(env: NodeJS.ProcessEnv = process.env) {
 	};
 }
 
-export const config = createServerConfig();
+export const config = createConfig();
 
 configureDomainConfig(config);
