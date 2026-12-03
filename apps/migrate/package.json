@@ -4,9 +4,9 @@
 	"private": true,
 	"main": "dist/index.js",
 	"scripts": {
-		"build": "yarn workspace @northernexplorer/domain build && tsc",
+		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"start": "yarn workspace @northernexplorer/domain build && tsx src/index.ts",
+		"start": "tsx src/index.ts",
 		"test:deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
