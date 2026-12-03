@@ -5,7 +5,7 @@ dotenv.config();
 
 export function createConfig(env: NodeJS.ProcessEnv = process.env) {
 	return {
-		PORT: env.PORT ? parseInt(env.PORT, 10) : 5001,
+		PORT: env.PORT ? parseInt(env.PORT, 10) : 5003,
 		DB_HOST: env.DB_HOST || 'localhost',
 		DB_PORT: parseInt(env.DB_PORT || '5432', 10),
 		DB_NAME: env.DB_NAME || 'northernexplorer',
