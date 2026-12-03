@@ -10,5 +10,5 @@ export default defineConfig({
 	user: config.DB_USER,
 	password: config.DB_PASS,
 	entities,
-	debug: config.DEBUG,
+	debug: process.env.NODE_ENV !== 'production',
 });
