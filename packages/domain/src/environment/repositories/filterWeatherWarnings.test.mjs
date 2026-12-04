@@ -60,8 +60,5 @@ test('keeps the newest related-area warning and preserves warnings for unrelated
 	const newerNarrowWarning = warning({areas: ' north ', effective: '2026-02-02T12:00:00.000Z'});
 	const unrelatedWarning = warning({areas: 'East', effective: '2026-02-03T12:00:00.000Z'});
 
-	assert.deepEqual(filterWeatherWarnings([olderBroadWarning, newerNarrowWarning, unrelatedWarning], now), [
-		newerNarrowWarning,
-		unrelatedWarning,
-	]);
+	assert.deepEqual(filterWeatherWarnings([olderBroadWarning, newerNarrowWarning, unrelatedWarning], now), [newerNarrowWarning, unrelatedWarning]);
 });
