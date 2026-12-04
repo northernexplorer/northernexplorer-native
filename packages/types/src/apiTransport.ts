@@ -64,6 +64,7 @@ export function decodeApiTransport(value: unknown): ApiTransportDecodeResult {
 		const finalSegment = path.at(-1);
 		if (
 			finalSegment === undefined ||
+			unsafePathSegments.has(finalSegment) ||
 			parent === null ||
 			typeof parent !== 'object' ||
 			!Object.prototype.hasOwnProperty.call(parent, finalSegment)
@@ -71,9 +72,12 @@ export function decodeApiTransport(value: unknown): ApiTransportDecodeResult {
 			continue;
 		}
 
-		const dateValue = (parent as Record<string, unknown>)[finalSegment];
-		if (typeof dateValue === 'string' && isCanonicalDate(dateValue)) {
-			(parent as Record<string, unknown>)[finalSegment] = new Date(dateValue);
+		const property = Object.getOwnPropertyDescriptor(parent, finalSegment);
+		if (!property || !Object.prototype.hasOwnProperty.call(property, 'value')) continue;
+
+		const dateValue = property.value;
+		if (typeof dateValue === 'string' && isCanonicalDate(dateValue) && (property.configurable || property.writable)) {
+			Object.defineProperty(parent, finalSegment, {...property, value: new Date(dateValue)});
 		}
 	}
 

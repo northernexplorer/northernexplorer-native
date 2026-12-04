@@ -71,7 +71,7 @@ export function handle<T extends object>(ControllerClass: ControllerConstructor<
 			}
 		}
 		const secretHeader =
-			authHeader?.match(/^secret\s+(.+)$/i)?.[1]?.trim() ||
+			authHeader?.match(/^secret\s+(\S.*)$/i)?.[1]?.trim() ||
 			(req.headers['secret'] as string) ||
 			(bodyParams as Record<string, unknown> | null)?.secret;
 
