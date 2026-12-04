@@ -25,7 +25,7 @@ export interface ImageType {
 	processed: boolean;
 	pointOfInterest?: PointOfInterestSummary;
 	user: UserSummary;
-	createdAt: string | Date;
+	createdAt: Date;
 	status: ImageStatusEnum;
 }
 
@@ -50,7 +50,7 @@ export interface PendingImageType {
 	size: number;
 	altText?: string;
 	processed: boolean;
-	createdAt: string | Date;
+	createdAt: Date;
 	status: ImageStatusEnum;
 	pointOfInterest: {
 		id: string;
