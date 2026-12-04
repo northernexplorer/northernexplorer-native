@@ -4,6 +4,18 @@ on:
     pull_request:
 
 jobs:
+    unit-tests:
+        name: Unit Tests
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  cache: yarn
+            - run: yarn install
+            - run: yarn test:domain
+
     dependencies:
         name: Dependencies
         runs-on: ubuntu-latest

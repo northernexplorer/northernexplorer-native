@@ -6,5 +6,5 @@
 
 ## Testing Rules
 
-- We only want tests for files in `apps/server`.
+- We only want tests for files in `packages/domain`.
 - Tests should always be placed beside the file they test.

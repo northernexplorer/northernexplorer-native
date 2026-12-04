@@ -16,7 +16,8 @@
 	},
 	"scripts": {
 		"build": "tsc",
-		"clean": "rm -rf dist node_modules/.cache tsconfig.tsbuildinfo"
+		"clean": "rm -rf dist node_modules/.cache tsconfig.tsbuildinfo",
+		"test": "tsx --test \"src/**/*.test.mjs\""
 	},
 	"dependencies": {
 		"@mikro-orm/core": "^7.1.15",
