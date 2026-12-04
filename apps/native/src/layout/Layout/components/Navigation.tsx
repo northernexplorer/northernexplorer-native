@@ -9,6 +9,7 @@ import {MenuItemDefault} from '~/layout/Layout/components/MenuItemDefault';
 import {MenuItemNotification} from '~/layout/Layout/components/MenuItemNotification';
 import {MenuItemUser} from '~/layout/Layout/components/MenuItemUser';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 type Icon = ComponentProps<typeof MenuItemDefault>['icon'];
 
@@ -28,11 +29,11 @@ const MENU_ITEMS: MenuItem[] = [
 
 export function Navigation() {
 	const authentication = useAuthentication();
+	const isLoggedIn = useIsLoggedIn();
 	const {width} = useWindowDimensions();
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 	const isMobile = width < 768;
-	const isLoggedIn = !!(authentication?.username && authentication.accessToken);
 
 	const renderLinks = (isMobileDrawer = false) => (
 		<View style={isMobileDrawer ? styles.drawerLinks : styles.desktopLinks}>
