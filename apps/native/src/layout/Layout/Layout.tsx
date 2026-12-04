@@ -13,6 +13,7 @@ import {useIsOffline} from '~/core/ConnectivityProvider';
 import {Offline} from '~/layout/Layout/components/Offline';
 import {Update} from '~/layout/Layout/components/Update';
 import {NotificationProvider} from '~/system/NotificationContext';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 interface Props {
 	Content: ComponentType;
@@ -46,6 +47,8 @@ export function Layout({Content, title, subtitle, sidebar, fullPage, home, showO
 			() => undefined,
 		);
 	}, []);
+
+	useBrowserTitle(title);
 
 	const handleRefresh = useCallback(async () => {
 		setRefreshing(true);
