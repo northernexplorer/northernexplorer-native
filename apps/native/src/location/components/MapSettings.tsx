@@ -8,6 +8,7 @@ import {setBaseLayer, setMeasuring} from '~/location/state/map/mapSlice';
 import {useMap} from '~/location/state/map/useMap';
 import {usePermissions} from '~/user/state/subscription';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 const LAYER_TILES = [
 	{key: 'standard', label: 'Standard', layer: baseLayers.standard, icon: 'map-outline'},
@@ -18,11 +19,11 @@ const LAYER_TILES = [
 export function MapSettings() {
 	const dispatch = useDispatch();
 	const authentication = useAuthentication();
+	const isLoggedIn = useIsLoggedIn();
 	const permissions = usePermissions();
 	const {baseLayer, measuring} = useMap();
-	const isLoggedIn = !!authentication?.username;
 	const canChangeMapStyle = !!permissions?.navigation.changeMapStyle;
-	const bannerHref = isLoggedIn ? `/user/${authentication.username}/change-subscription` : '/user/login';
+	const bannerHref = isLoggedIn && authentication?.username ? `/user/${authentication.username}/change-subscription` : '/user/login';
 	const bannerSubtitle = isLoggedIn ? 'Click to find out more' : 'Start by signing in';
 
 	return (

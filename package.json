@@ -39,6 +39,7 @@
 		"start:web": "yarn workspace northernexplorer-native web",
 		"test:api-client": "tsx --test apps/native/test/apiClientCore.test.mjs",
 		"test:deps": "depcheck --specials=typescript --ignores=\"sort-package-json,eslint-plugin-prettier,prettier,depcheck,@types/node,tsx,eslint-plugin-jsonc,@types/bcrypt,@types/jsonwebtoken,expo-doctor,@types/supercluster\n\" && yarn workspaces foreach -A run test:deps",
+		"test:domain": "yarn workspace @northernexplorer/domain test",
 		"test:expo": "yarn workspace northernexplorer-native exec expo-doctor",
 		"test:format": "prettier . --check",
 		"test:lint": "eslint .",
