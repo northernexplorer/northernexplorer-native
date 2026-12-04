@@ -61,11 +61,14 @@ export function createApiClient(dependencies: ApiClientDependencies) {
 				}
 
 				const responseData: unknown = await refreshResponse.json();
-				const decodedResponse =
-					refreshResponse.headers.get(API_TRANSPORT_HEADER) === API_TRANSPORT_VERSION
-						? decodeApiTransport(responseData)
-						: {ok: false as const};
-				const authentication = (decodedResponse.ok ? decodedResponse.data : responseData) as UserAuthenticationType;
+				if (refreshResponse.headers.get(API_TRANSPORT_HEADER) !== API_TRANSPORT_VERSION) {
+					return {status: 'failed', error: new Error('Token refresh returned an unsupported API transport response.')};
+				}
+				const decodedResponse = decodeApiTransport(responseData);
+				if (!decodedResponse.ok) {
+					return {status: 'failed', error: new Error('Token refresh returned an invalid API transport response.')};
+				}
+				const authentication = decodedResponse.data as UserAuthenticationType;
 				if (!authentication.accessToken || !authentication.refreshToken) {
 					return {status: 'failed', error: new Error('Token refresh returned an invalid response.')};
 				}
@@ -158,11 +161,14 @@ export function createApiClient(dependencies: ApiClientDependencies) {
 		}
 
 		const responseData: unknown = await response.json();
-		if (response.headers.get(API_TRANSPORT_HEADER) === API_TRANSPORT_VERSION) {
-			const decodedResponse = decodeApiTransport(responseData);
-			if (decodedResponse.ok) return decodedResponse.data as GetResponse<C, K, M>;
+		if (response.headers.get(API_TRANSPORT_HEADER) !== API_TRANSPORT_VERSION) {
+			throw new Error('API response did not use the requested typed transport.');
 		}
-		return responseData as GetResponse<C, K, M>;
+		const decodedResponse = decodeApiTransport(responseData);
+		if (!decodedResponse.ok) {
+			throw new Error('API response contained an invalid typed transport payload.');
+		}
+		return decodedResponse.data as GetResponse<C, K, M>;
 	};
 
 	return request;
