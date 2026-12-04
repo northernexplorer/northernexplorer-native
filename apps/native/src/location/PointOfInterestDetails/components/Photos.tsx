@@ -39,11 +39,11 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 	const isAdmin = authentication?.roles?.includes(RolesEnum.Admin);
 
 	const topImages = useMemo(() => {
-		return [...images].sort((a, b) => b.likes - a.likes || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 10);
+		return [...images].sort((a, b) => b.likes - a.likes || b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 10);
 	}, [images]);
 
 	const timelineImages = useMemo(() => {
-		return [...images].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+		return [...images].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 	}, [images]);
 
 	const timelineGroups = useMemo(() => {
@@ -60,7 +60,7 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 				groups[groups.length - 1].images.push(image);
 			} else {
 				groups.push({
-					date: typeof image.createdAt === 'string' ? image.createdAt : new Date(image.createdAt).toISOString(),
+					date: image.createdAt.toISOString(),
 					formattedDate,
 					images: [image],
 				});

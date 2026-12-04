@@ -3,8 +3,8 @@ export interface NotificationType {
 	title: string;
 	message: string;
 	link: string | null;
-	createdAt: string | Date;
-	readAt: string | Date | null;
+	createdAt: Date;
+	readAt: Date | null;
 }
 
 export const NotificationController = {

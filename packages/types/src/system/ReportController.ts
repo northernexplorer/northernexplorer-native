@@ -33,8 +33,8 @@ export interface ReportType {
 	user: UserSummary;
 	review?: ReviewType;
 	image?: ImageType;
-	createdAt: string | Date;
-	updatedAt: string | Date;
+	createdAt: Date;
+	updatedAt: Date;
 }
 
 export const ReportController = {

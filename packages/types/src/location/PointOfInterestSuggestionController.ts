@@ -39,8 +39,8 @@ export type PointOfInterestSuggestionType = {
 	establishedYear?: number;
 	type: PointOfInterestTypeEnum[];
 	status: SuggestionStatusEnum;
-	createdAt: string | Date;
-	updatedAt: string | Date;
+	createdAt: Date;
+	updatedAt: Date;
 };
 
 export type PointOfInterestSuggestionCreateType = {
