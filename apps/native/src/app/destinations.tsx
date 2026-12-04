@@ -8,5 +8,5 @@ export default function DestinationsPage() {
 	const title = params.sort === 'newest' ? 'Newest Locations' : 'Nearby Destinations';
 	const subtitle = params.sort === 'newest' ? 'Explore recently added places' : 'Explore destinations close to you';
 
-	return <Layout Content={DestinationList} title={title} subtitle={subtitle} sidebar={[DestinationSidebar]} />;
+	return <Layout Content={DestinationList} title={title} displayTitle subtitle={subtitle} sidebar={[DestinationSidebar]} />;
 }
