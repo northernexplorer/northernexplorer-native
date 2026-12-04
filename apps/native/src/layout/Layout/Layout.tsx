@@ -18,7 +18,8 @@ import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 interface Props {
 	Content: ComponentType;
 	sidebar?: ComponentType[];
-	title?: string;
+	title: string;
+	displayTitle: boolean;
 	subtitle?: string;
 	fullPage?: boolean;
 	home?: boolean;
@@ -28,7 +29,19 @@ interface Props {
 	onRefresh?: () => Promise<void> | void;
 }
 
-export function Layout({Content, title, subtitle, sidebar, fullPage, home, showOffline, disableScroll, disableDragToRefresh, onRefresh}: Props) {
+export function Layout({
+	Content,
+	title,
+	subtitle,
+	sidebar,
+	fullPage,
+	home,
+	showOffline,
+	disableScroll,
+	displayTitle,
+	disableDragToRefresh,
+	onRefresh,
+}: Props) {
 	const currentPath = usePathname();
 	const {width} = useWindowDimensions();
 	const insets = useSafeAreaInsets();
@@ -136,7 +149,7 @@ export function Layout({Content, title, subtitle, sidebar, fullPage, home, showO
 										>
 											{!fullPage && (
 												<View style={{paddingBottom: 10}}>
-													{title && <Text style={styles.title}>{title}</Text>}
+													{title && displayTitle && <Text style={styles.title}>{title}</Text>}
 													{subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
 												</View>
 											)}
