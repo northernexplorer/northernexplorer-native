@@ -1,13 +1,14 @@
 import React, {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {DropdownField, FormActions, FormField, FormattedTextAreaField, Spinner} from '@northernexplorer/tools-web';
+import {DropdownField, FormActions, FormattedTextAreaField, FormField, Spinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {Markdown} from '~/layout/Layout';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 export function AdminArticleEdit() {
 	const router = useRouter();
@@ -27,6 +28,7 @@ export function AdminArticleEdit() {
 		error: fetchError,
 		refetch,
 	} = useApiFetch('system', 'ArticleController', 'getAdminById', isAdmin && id ? {id} : null);
+	useBrowserTitle(article?.id === id ? `Edit ${article.title}` : undefined);
 	const {
 		data: categories,
 		loading: fetchingCategories,

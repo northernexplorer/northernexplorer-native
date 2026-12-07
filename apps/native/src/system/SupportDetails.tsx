@@ -3,12 +3,14 @@ import {Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {formatDate, Spinner} from '@northernexplorer/tools-web';
 import {Markdown} from '~/layout/Layout';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {useApiFetch} from '~/core/useApiFetch';
 import {styles} from '~/location/PointOfInterestDetails/styles';
 
 export function SupportDetails() {
 	const {url} = useLocalSearchParams<{url: string}>();
 	const {data, loading} = useApiFetch('system', 'ArticleController', 'getByUrl', {url});
+	useBrowserTitle(data?.url === url ? data.title : undefined);
 
 	if (loading || !data) return <Spinner />;
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {useLocalSearchParams, router} from 'expo-router';
+import {router, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {formatName, Spinner} from '@northernexplorer/tools-web';
 import {SuggestionStatusEnum} from '@northernexplorer/types';
@@ -8,11 +8,13 @@ import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {Markdown} from '~/layout/Layout';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 export function SuggestedUpdateDetails() {
 	const {id} = useLocalSearchParams<{id: string}>();
 
 	const {data: suggestion, loading: isLoadingData} = useApiFetch('location', 'PointOfInterestSuggestionController', 'getById', {id});
+	useBrowserTitle(suggestion?.id === id ? `Suggested update: ${suggestion.pointOfInterest.name}` : undefined);
 
 	const {mutate: approve, loading: isApproving} = useApiMutation('location', 'PointOfInterestSuggestionController', 'approve');
 
