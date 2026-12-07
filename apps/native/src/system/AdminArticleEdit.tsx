@@ -28,7 +28,7 @@ export function AdminArticleEdit() {
 		error: fetchError,
 		refetch,
 	} = useApiFetch('system', 'ArticleController', 'getAdminById', isAdmin && id ? {id} : null);
-	useBrowserTitle(article?.id === id ? `Edit ${article.title}` : undefined);
+	useBrowserTitle(article?.id === id ? `Edit ${article.title}` : undefined, 'Edit Article');
 	const {
 		data: categories,
 		loading: fetchingCategories,

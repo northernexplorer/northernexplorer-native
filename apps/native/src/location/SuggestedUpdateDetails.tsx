@@ -14,7 +14,7 @@ export function SuggestedUpdateDetails() {
 	const {id} = useLocalSearchParams<{id: string}>();
 
 	const {data: suggestion, loading: isLoadingData} = useApiFetch('location', 'PointOfInterestSuggestionController', 'getById', {id});
-	useBrowserTitle(suggestion?.id === id ? `Suggested update: ${suggestion.pointOfInterest.name}` : undefined);
+	useBrowserTitle(suggestion?.id === id ? `Suggested update: ${suggestion.pointOfInterest.name}` : undefined, 'Suggested Update');
 
 	const {mutate: approve, loading: isApproving} = useApiMutation('location', 'PointOfInterestSuggestionController', 'approve');
 

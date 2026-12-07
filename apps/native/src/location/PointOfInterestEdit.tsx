@@ -71,7 +71,7 @@ export function PointOfInterestEdit() {
 	const authentication = useAuthentication();
 	const isAdmin = !!authentication?.roles?.includes(RolesEnum.Admin);
 	const {data, loading} = useApiFetch('location', 'PointOfInterestController', 'getById', {id});
-	useBrowserTitle(data?.id === id ? `Edit ${data.name}` : undefined);
+	useBrowserTitle(data?.id === id ? `Edit ${data.name}` : undefined, 'Edit Point of Interest');
 	const {mutate: editMutate, loading: editLoading} = useApiMutation('location', 'PointOfInterestController', 'edit');
 	const {mutate: suggestMutate, loading: suggestLoading} = useApiMutation('location', 'PointOfInterestSuggestionController', 'create');
 

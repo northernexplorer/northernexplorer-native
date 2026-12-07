@@ -14,7 +14,7 @@ export function PendingReview() {
 	const {id} = useLocalSearchParams<{id: string}>();
 
 	const {data: review, loading: isLoadingData} = useApiFetch('location', 'ReviewController', 'getById', {id});
-	useBrowserTitle(review?.id === id ? `Review: ${review.pointOfInterest.name}` : undefined);
+	useBrowserTitle(review?.id === id ? `Review: ${review.pointOfInterest.name}` : undefined, 'Review');
 
 	const {mutate: approve, loading: isApproving} = useApiMutation('location', 'ReviewController', 'approve');
 

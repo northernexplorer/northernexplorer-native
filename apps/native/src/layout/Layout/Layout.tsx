@@ -20,6 +20,7 @@ interface Props {
 	sidebar?: ComponentType[];
 	title: string;
 	displayTitle: boolean;
+	contentOwnsBrowserTitle?: boolean;
 	subtitle?: string;
 	fullPage?: boolean;
 	home?: boolean;
@@ -39,6 +40,7 @@ export function Layout({
 	showOffline,
 	disableScroll,
 	displayTitle,
+	contentOwnsBrowserTitle,
 	disableDragToRefresh,
 	onRefresh,
 }: Props) {
@@ -99,7 +101,7 @@ export function Layout({
 	}
 
 	return (
-		<BrowserTitleProvider title={title}>
+		<BrowserTitleProvider title={contentOwnsBrowserTitle && online ? undefined : title}>
 			{createElement(
 				NotificationProvider,
 				null,

@@ -29,6 +29,7 @@ export function ReportDetails() {
 	const {data: report, loading, refetch} = useApiFetch('system', 'ReportController', 'getById', {id});
 	useBrowserTitle(
 		report?.id === id ? `Report: ${report.review?.pointOfInterest.name ?? report.image?.pointOfInterest?.name ?? report.type}` : undefined,
+		'Report',
 	);
 
 	const {mutate: resolveReport, loading: isResolving} = useApiMutation('system', 'ReportController', 'resolve');

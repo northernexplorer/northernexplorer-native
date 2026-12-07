@@ -28,7 +28,7 @@ export function CountryEdit() {
 		{id: selectedCountryId},
 		{skip: !selectedCountryId},
 	);
-	useBrowserTitle(countryData?.id === selectedCountryId && selectedCountryId ? `Edit ${countryData.name}` : undefined);
+	useBrowserTitle(countryData?.id === selectedCountryId && selectedCountryId ? `Edit ${countryData.name}` : undefined, 'Edit Country');
 
 	const {mutate: editCountry, loading: mutationLoading} = useApiMutation('location', 'CountryController', 'edit');
 

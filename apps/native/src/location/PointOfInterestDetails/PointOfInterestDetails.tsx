@@ -19,7 +19,7 @@ import {NearbyDestinations} from '~/location/PointOfInterestDetails/components/N
 import {useLocation} from '~/location/state/location/useLocation';
 import {hasSiteDifficultyAccess} from '~/location/lib/siteDifficulty';
 import {SubscriptionRequiredNotice} from '~/location/components/SubscriptionRequiredNotice';
-import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
+import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 const REJECTION_REASON_LABELS: Record<RejectionReasonEnum, string> = {
 	[RejectionReasonEnum.TRESPASSING_REQUIRED]: 'Trespassing Required',
@@ -30,14 +30,14 @@ const REJECTION_REASON_LABELS: Record<RejectionReasonEnum, string> = {
 };
 
 export function PointOfInterestDetails() {
-	const {id, reviewId, replyId} = useLocalSearchParams<{id: string; reviewId?: string; replyId?: string}>();
+	const {id, name, reviewId, replyId} = useLocalSearchParams<{id: string; name?: string; reviewId?: string; replyId?: string}>();
 	const auth = useAuthentication();
 	const coords = useLocation();
 	const permissions = usePermissions();
 	const [selectedImageId, setSelectedImageId] = useState<string | null>(null);
 
 	const {data, loading, refetch} = useApiFetch('location', 'PointOfInterestController', 'getById', {id});
-	useBrowserTitle(data?.id === id ? data.name : undefined);
+	useBrowserTitle(data?.id === id ? data.name : undefined, getBrowserTitleFromSlug(name, 'Point of Interest'));
 	const canAccessRemoteDifficulty = !!permissions?.navigation.useRemoteDifficulty;
 
 	const distance = useMemo(() => {

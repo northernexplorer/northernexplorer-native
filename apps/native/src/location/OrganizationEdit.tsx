@@ -37,7 +37,7 @@ export function OrganizationEdit() {
 		{id: selectedOrgId},
 		{skip: !selectedOrgId},
 	);
-	useBrowserTitle(orgData?.id === selectedOrgId && selectedOrgId ? `Edit ${orgData.name}` : undefined);
+	useBrowserTitle(orgData?.id === selectedOrgId && selectedOrgId ? `Edit ${orgData.name}` : undefined, 'Edit Organization');
 
 	const {mutate: editOrg, loading: mutationLoading} = useApiMutation('location', 'OrganizationController', 'edit');
 

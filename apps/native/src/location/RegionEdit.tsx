@@ -31,7 +31,7 @@ export function RegionEdit() {
 		{id: selectedRegionId},
 		{skip: !selectedRegionId},
 	);
-	useBrowserTitle(regionData?.id === selectedRegionId && selectedRegionId ? `Edit ${regionData.name}` : undefined);
+	useBrowserTitle(regionData?.id === selectedRegionId && selectedRegionId ? `Edit ${regionData.name}` : undefined, 'Edit Region');
 
 	const {mutate: editRegion, loading: mutationLoading} = useApiMutation('location', 'RegionController', 'edit');
 
