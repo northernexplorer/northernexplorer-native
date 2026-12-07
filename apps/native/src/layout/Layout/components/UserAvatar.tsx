@@ -1,9 +1,13 @@
-import {StyleSheet, Text, View, TouchableOpacity, Image} from 'react-native';
+import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {getImageUrl} from '@northernexplorer/tools-web';
+import {AvatarDetails} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {config} from '~/config';
+import {cacheAvatarDetails, normalizeUsername} from '~/user/state/avatar/avatarSlice';
+import {useAppDispatch, useAppSelector} from '~/core/storeHooks';
+import {store} from '~/core/store';
 
 const AVATAR_COLORS = [
 	'#F03C3C',
@@ -82,10 +86,20 @@ interface Props {
 
 export function UserAvatar(props: Props) {
 	const {size = 36, username, onPress, disabled = false} = props;
+	const dispatch = useAppDispatch();
+	const cacheKey = normalizeUsername(username);
+	const cachedAvatar = useAppSelector(state => state.avatar.byUsername[cacheKey]);
+	const onRequestStart = React.useCallback(() => store.getState().avatar.byUsername[cacheKey]?.revision ?? 0, [cacheKey]);
+	const onSuccess = React.useCallback(
+		(details: AvatarDetails, expectedRevision: number) => dispatch(cacheAvatarDetails({username, details, expectedRevision})),
+		[dispatch, username],
+	);
 
-	const {data} = useApiFetch('user', 'UserController', 'getAvatarDetails', {username});
+	const {data: responseData, loading} = useApiFetch('user', 'UserController', 'getAvatarDetails', {username}, {onRequestStart, onSuccess});
 
 	if (!username) return null;
+
+	const data = cachedAvatar?.details ?? responseData;
 
 	const subscriptionLevel = data?.subscriptionLevelName;
 	const tierColor = subscriptionLevel && subscriptionLevel !== 'Core' ? SUBSCRIPTION_TIER_COLORS[subscriptionLevel] : undefined;
@@ -95,12 +109,13 @@ export function UserAvatar(props: Props) {
 	const backgroundColor = generateBackgroundColor(data?.username || username);
 	const initial = (data?.firstName ? data.firstName.charAt(0) : username.charAt(0)).toUpperCase();
 
-	const avatarUrl = data?.avatar?.url
+	const avatar = cachedAvatar ? (cachedAvatar.avatar ?? undefined) : data?.avatar;
+	const avatarUrl = avatar?.url
 		? getImageUrl({
-				path: data.avatar.url,
+				path: avatar.url,
 				cdn: config.CONTENT_DELIVERY_NETWORK || '',
 				size: 'thumbnail',
-				processed: data.avatar.processed,
+				processed: avatar.processed,
 			})
 		: undefined;
 
@@ -113,7 +128,7 @@ export function UserAvatar(props: Props) {
 				style={[
 					styles.avatarCircle,
 					{
-						backgroundColor: avatarUrl ? '#e2e8f0' : backgroundColor,
+						backgroundColor: avatarUrl || loading ? '#e2e8f0' : backgroundColor,
 						width: size,
 						height: size,
 						borderRadius: size / 2,
@@ -131,7 +146,7 @@ export function UserAvatar(props: Props) {
 							borderRadius: size / 2,
 						}}
 					/>
-				) : (
+				) : loading ? null : (
 					<Text style={[styles.avatarText, {fontSize: Math.round(size * 0.4)}]}>{initial}</Text>
 				)}
 			</View>
