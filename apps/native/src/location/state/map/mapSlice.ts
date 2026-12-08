@@ -39,6 +39,7 @@ export interface MapState {
 	listFilterUserId: string | null;
 	showDrafts: boolean;
 	measuring: boolean;
+	clusteringEnabled: boolean;
 }
 
 const initialState: MapState = {
@@ -54,6 +55,7 @@ const initialState: MapState = {
 	listFilterUserId: null,
 	showDrafts: true,
 	measuring: false,
+	clusteringEnabled: true,
 };
 
 export const mapSlice = createSlice({
@@ -100,6 +102,9 @@ export const mapSlice = createSlice({
 		setMeasuring: (state, action: PayloadAction<boolean>) => {
 			state.measuring = action.payload;
 		},
+		setClusteringEnabled: (state, action: PayloadAction<boolean>) => {
+			state.clusteringEnabled = action.payload;
+		},
 	},
 });
 
@@ -117,6 +122,7 @@ export const {
 	setCostLevel,
 	setShowDrafts,
 	setMeasuring,
+	setClusteringEnabled,
 } = mapSlice.actions;
 
 export default mapSlice.reducer;

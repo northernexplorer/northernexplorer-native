@@ -9,6 +9,7 @@ export type PermissionResponse = {
 		changeMapStyle: boolean;
 		useRemoteDifficulty: boolean;
 		useDistanceScale: boolean;
+		disableMapClustering: boolean;
 	};
 };
 
