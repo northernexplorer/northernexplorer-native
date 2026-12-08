@@ -301,24 +301,6 @@ export function FavoritePointsOfInterest() {
 													<Text style={styles.ratingText}>{averageRating.toFixed(1)}</Text>
 												</View>
 											)}
-
-											{/* Unfavorite Button */}
-											<Pressable
-												onPress={e => {
-													e.stopPropagation();
-													handleRemoveFavorite(poi.id, poi.name);
-												}}
-												style={({pressed}) => [styles.favoriteActionButton, pressed && styles.favoriteActionButtonPressed]}
-												hitSlop={8}
-												accessibilityRole="button"
-												accessibilityLabel={`Remove ${poi.name} from ${selectedList?.name ?? 'this list'}`}
-											>
-												{isCurrentlyRemoving ? (
-													<ActivityIndicator size="small" color="#ef4444" />
-												) : (
-													<Ionicons name="star" size={18} color="#f59e0b" />
-												)}
-											</Pressable>
 										</View>
 
 										{/* Card Content */}
@@ -360,6 +342,20 @@ export function FavoritePointsOfInterest() {
 										</View>
 									</Pressable>
 								</Link>
+								{/* Unfavorite Button */}
+								<Pressable
+									onPress={() => handleRemoveFavorite(poi.id, poi.name)}
+									style={({pressed}) => [styles.favoriteActionButton, pressed && styles.favoriteActionButtonPressed]}
+									hitSlop={8}
+									accessibilityRole="button"
+									accessibilityLabel={`Remove ${poi.name} from ${selectedList?.name ?? 'this list'}`}
+								>
+									{isCurrentlyRemoving ? (
+										<ActivityIndicator size="small" color="#ef4444" />
+									) : (
+										<Ionicons name="star" size={18} color="#f59e0b" />
+									)}
+								</Pressable>
 							</View>
 						);
 					})}
@@ -564,6 +560,7 @@ const styles = StyleSheet.create({
 		justifyContent: 'flex-start',
 	},
 	cardWrapper: {
+		position: 'relative',
 		width: '100%',
 	},
 	cardWrapperTwoColumns: {

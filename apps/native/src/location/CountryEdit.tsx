@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator} from 'react-native';
-import {Redirect, useRouter, useLocalSearchParams} from 'expo-router';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {FormField, Spinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
@@ -9,6 +9,7 @@ import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {CountryDropdown} from '~/layout/Layout/components/CountryDropdown';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 export function CountryEdit() {
 	const router = useRouter();
@@ -27,6 +28,7 @@ export function CountryEdit() {
 		{id: selectedCountryId},
 		{skip: !selectedCountryId},
 	);
+	useBrowserTitle(countryData?.id === selectedCountryId && selectedCountryId ? `Edit ${countryData.name}` : undefined, 'Edit Country');
 
 	const {mutate: editCountry, loading: mutationLoading} = useApiMutation('location', 'CountryController', 'edit');
 

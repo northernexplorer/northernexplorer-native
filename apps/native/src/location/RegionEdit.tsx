@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator} from 'react-native';
-import {Redirect, useRouter, useLocalSearchParams} from 'expo-router';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {FormField, Spinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
@@ -10,6 +10,7 @@ import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {CountryDropdown} from '~/layout/Layout/components/CountryDropdown';
 import {RegionDropdown} from '~/layout/Layout/components/RegionDropdown';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 export function RegionEdit() {
 	const router = useRouter();
@@ -30,6 +31,7 @@ export function RegionEdit() {
 		{id: selectedRegionId},
 		{skip: !selectedRegionId},
 	);
+	useBrowserTitle(regionData?.id === selectedRegionId && selectedRegionId ? `Edit ${regionData.name}` : undefined, 'Edit Region');
 
 	const {mutate: editRegion, loading: mutationLoading} = useApiMutation('location', 'RegionController', 'edit');
 

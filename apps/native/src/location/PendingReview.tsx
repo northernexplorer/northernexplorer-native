@@ -1,10 +1,11 @@
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
-import {useLocalSearchParams, router} from 'expo-router';
+import {router, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {formatName, Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {styles as globalStyles} from '~/location/PointOfInterestDetails/styles';
 import {ReviewMetadataBadges} from '~/location/PointOfInterestDetails/components/ReviewMetadataBadges';
 import {RenderStars} from '~/location/PointOfInterestDetails/components/RenderStars';
@@ -13,6 +14,7 @@ export function PendingReview() {
 	const {id} = useLocalSearchParams<{id: string}>();
 
 	const {data: review, loading: isLoadingData} = useApiFetch('location', 'ReviewController', 'getById', {id});
+	useBrowserTitle(review?.id === id ? `Review: ${review.pointOfInterest.name}` : undefined, 'Review');
 
 	const {mutate: approve, loading: isApproving} = useApiMutation('location', 'ReviewController', 'approve');
 
