@@ -7,14 +7,13 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 import {UserAvatar} from '~/layout/Layout/components/UserAvatar';
 
-export function MenuItemUser() {
+export function MenuItemUser({profileHref}: {profileHref: string}) {
 	const currentPath = usePathname();
 	const isActiveProfile = currentPath.includes('/user');
 	const isActiveLogout = currentPath.includes('/logout');
 	const authentication = useAuthentication();
 	const isLoggedIn = useIsLoggedIn();
 	const username = authentication?.username ?? '';
-	const profileHref = isLoggedIn ? `/user/${username}` : '/user/login';
 	const logoutHref = isLoggedIn ? `/user/${username}/logout` : '/user/logout';
 
 	return (

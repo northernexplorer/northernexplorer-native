@@ -1,4 +1,4 @@
-import React, {ComponentProps, useState} from 'react';
+import React, {ComponentProps, useMemo, useState} from 'react';
 import {Modal, Pressable, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import {MenuItemNotification} from '~/layout/Layout/components/MenuItemNotificat
 import {MenuItemUser} from '~/layout/Layout/components/MenuItemUser';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
+import {useWebRoutePrefetch} from '~/layout/Layout/components/useWebRoutePrefetch';
 
 type Icon = ComponentProps<typeof MenuItemDefault>['icon'];
 
@@ -32,26 +33,28 @@ export function Navigation() {
 	const isLoggedIn = useIsLoggedIn();
 	const {width} = useWindowDimensions();
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const visibleMenuItems = useMemo(
+		() => MENU_ITEMS.filter(item => !item.role || authentication?.roles?.includes(item.role)),
+		[authentication?.roles],
+	);
+	const profileHref = isLoggedIn ? `/user/${authentication?.username ?? ''}` : '/user/login';
+	const prefetchRoutes = useMemo(() => [...visibleMenuItems.map(item => item.route), profileHref], [profileHref, visibleMenuItems]);
+	useWebRoutePrefetch(prefetchRoutes);
 
 	const isMobile = width < 768;
 
 	const renderLinks = (isMobileDrawer = false) => (
 		<View style={isMobileDrawer ? styles.drawerLinks : styles.desktopLinks}>
-			{MENU_ITEMS.map(item => {
-				if (!item.role || authentication?.roles?.includes(item.role)) {
-					return (
-						<MenuItemDefault
-							key={item.route}
-							route={item.route}
-							icon={item.icon}
-							isMobileDrawer={isMobileDrawer}
-							label={item.label}
-							setIsMenuOpen={setIsMenuOpen}
-						/>
-					);
-				}
-				return null;
-			})}
+			{visibleMenuItems.map(item => (
+				<MenuItemDefault
+					key={item.route}
+					route={item.route}
+					icon={item.icon}
+					isMobileDrawer={isMobileDrawer}
+					label={item.label}
+					setIsMenuOpen={setIsMenuOpen}
+				/>
+			))}
 		</View>
 	);
 
@@ -67,7 +70,7 @@ export function Navigation() {
 						<MenuBranding setIsMenuOpen={setIsMenuOpen} isDrawer={false} />
 						<View style={styles.mobileNavActions}>
 							{isLoggedIn && <MenuItemNotification />}
-							<MenuItemUser />
+							<MenuItemUser profileHref={profileHref} />
 						</View>
 					</>
 				) : (
@@ -78,7 +81,7 @@ export function Navigation() {
 							{renderLinks(false)}
 							<View style={styles.desktopLinks}>
 								{isLoggedIn && <MenuItemNotification />}
-								<MenuItemUser />
+								<MenuItemUser profileHref={profileHref} />
 							</View>
 						</View>
 					</>
