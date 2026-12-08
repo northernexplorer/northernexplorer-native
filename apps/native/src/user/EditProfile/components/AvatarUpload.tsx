@@ -5,6 +5,8 @@ import {AvatarHeaderType, FileUpload, UploadImageFileInput} from '@northernexplo
 import {getImageUrl, ImageUpload} from '@northernexplorer/tools-web';
 import {useApiMutation} from '~/core/useApiMutation';
 import {config} from '~/config';
+import {updateCachedAvatar} from '~/user/state/avatar/avatarSlice';
+import {useAppDispatch} from '~/core/storeHooks';
 
 interface Props {
 	username: string;
@@ -29,6 +31,7 @@ const uriToBase64 = async (uri: string): Promise<string> => {
 };
 
 export function AvatarUpload({username, initialAvatar, onAvatarChange}: Props) {
+	const dispatch = useAppDispatch();
 	const [avatar, setAvatar] = useState<AvatarHeaderType | undefined>(initialAvatar);
 	const [isUploading, setIsUploading] = useState(false);
 	const [isRemoving, setIsRemoving] = useState(false);
@@ -57,6 +60,7 @@ export function AvatarUpload({username, initialAvatar, onAvatarChange}: Props) {
 			const response = await uploadMutation({file: preparedFile});
 			if (response?.success) {
 				setAvatar(response.avatar);
+				dispatch(updateCachedAvatar({username, avatar: response.avatar}));
 				onAvatarChange?.(response.avatar);
 			} else {
 				Alert.alert('Upload Failed', 'Failed to upload avatar. Please try again.');
@@ -76,6 +80,7 @@ export function AvatarUpload({username, initialAvatar, onAvatarChange}: Props) {
 			const response = await removeMutation({});
 			if (response?.success) {
 				setAvatar(undefined);
+				dispatch(updateCachedAvatar({username}));
 				onAvatarChange?.(undefined);
 			} else {
 				Alert.alert('Removal Failed', 'Failed to remove avatar. Please try again.');

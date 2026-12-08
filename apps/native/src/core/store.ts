@@ -1,5 +1,5 @@
-import {configureStore, combineReducers, UnknownAction} from '@reduxjs/toolkit';
-import {persistStore, persistReducer, FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER} from 'redux-persist';
+import {combineReducers, configureStore, UnknownAction} from '@reduxjs/toolkit';
+import {FLUSH, PAUSE, PERSIST, persistReducer, persistStore, PURGE, REGISTER, REHYDRATE} from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import locationReducer from '~/location/state/location/locationSlice';
 import mapReducer from '~/location/state/map/mapSlice';
@@ -9,6 +9,7 @@ import homeReducer from '~/layout/Home/homeSlice';
 import cityReducer from '~/location/state/city/citySlice';
 import authenticationReducer, {clearAuthentication} from '~/user/state/authentication/authenticationSlice';
 import subscriptionReducer from '~/user/state/subscription/subscriptionSlice';
+import avatarReducer from '~/user/state/avatar/avatarSlice';
 
 const appReducer = combineReducers({
 	location: locationReducer,
@@ -18,6 +19,7 @@ const appReducer = combineReducers({
 	city: cityReducer,
 	authentication: authenticationReducer,
 	subscription: subscriptionReducer,
+	avatar: avatarReducer,
 	map: mapReducer,
 });
 
@@ -32,7 +34,7 @@ const rootReducer = (state: ReturnType<typeof appReducer> | undefined, action: U
 const persistConfig = {
 	key: 'root',
 	storage: AsyncStorage,
-	whitelist: ['location', 'city', 'weather', 'lunar', 'home', 'authentication', 'subscription'],
+	whitelist: ['location', 'city', 'weather', 'lunar', 'home', 'authentication', 'subscription', 'avatar'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

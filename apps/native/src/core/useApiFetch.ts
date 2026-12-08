@@ -9,16 +9,18 @@ import {useIsOffline} from '~/core/ConnectivityProvider';
 
 const apiCache = new Map<string, unknown>();
 
-export interface UseApiFetchOptions {
+export interface UseApiFetchOptions<TData = unknown, TContext = unknown> {
 	skip?: boolean;
+	onRequestStart?: () => TContext;
+	onSuccess?: (data: TData, requestContext: TContext) => void;
 }
 
-export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K]>(
+export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K], TContext = unknown>(
 	category: C,
 	controller: K,
 	method: M,
 	params: GetParams<C, K, M> | null,
-	options?: UseApiFetchOptions,
+	options?: UseApiFetchOptions<GetResponse<C, K, M>, TContext>,
 ) {
 	const skip = Boolean(options?.skip);
 	const {isOffline} = useIsOffline();
@@ -39,6 +41,12 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 
 	const skipRef = useRef(skip);
 	skipRef.current = skip;
+
+	const onRequestStartRef = useRef(options?.onRequestStart);
+	onRequestStartRef.current = options?.onRequestStart;
+
+	const onSuccessRef = useRef(options?.onSuccess);
+	onSuccessRef.current = options?.onSuccess;
 
 	// Type-safe helper to retrieve cached data without returning 'unknown'
 	const getCachedData = useCallback((key: string | null): GetResponse<C, K, M> | null => {
@@ -105,6 +113,7 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 		setError(null);
 
 		try {
+			const requestContext = onRequestStartRef.current?.();
 			const result = await apiClient(category, controller, method, currentParams, 'GET');
 			if (!isCurrentRequest()) return;
 
@@ -112,6 +121,7 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 				apiCache.set(currentCacheKey, result);
 			}
 			setData(result as GetResponse<C, K, M>);
+			onSuccessRef.current?.(result as GetResponse<C, K, M>, requestContext as TContext);
 		} catch (err) {
 			if (!isCurrentRequest()) return;
 
