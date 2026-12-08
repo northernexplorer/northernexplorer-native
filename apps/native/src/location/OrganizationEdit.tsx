@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator} from 'react-native';
-import {Redirect, useRouter, useLocalSearchParams} from 'expo-router';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {DropdownField, FormField, Spinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
@@ -11,6 +11,7 @@ import {alertStore} from '~/core/alertStore';
 import {CountryDropdown} from '~/layout/Layout/components/CountryDropdown';
 import {RegionDropdown} from '~/layout/Layout/components/RegionDropdown';
 import {OrganizationDropdown} from '~/layout/Layout/components/OrganizationDropdown';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 export function OrganizationEdit() {
 	const router = useRouter();
@@ -36,6 +37,7 @@ export function OrganizationEdit() {
 		{id: selectedOrgId},
 		{skip: !selectedOrgId},
 	);
+	useBrowserTitle(orgData?.id === selectedOrgId && selectedOrgId ? `Edit ${orgData.name}` : undefined, 'Edit Organization');
 
 	const {mutate: editOrg, loading: mutationLoading} = useApiMutation('location', 'OrganizationController', 'edit');
 

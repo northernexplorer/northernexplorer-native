@@ -1,5 +1,5 @@
 import React from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, View, ScrollView} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {formatName, getImageUrl, ImageView, Spinner} from '@northernexplorer/tools-web';
@@ -8,6 +8,7 @@ import {config} from '~/config';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {RenderStars} from '~/location/PointOfInterestDetails/components/RenderStars';
 import {ReviewMetadataBadges} from '~/location/PointOfInterestDetails/components/ReviewMetadataBadges';
 
@@ -26,6 +27,10 @@ export function ReportDetails() {
 	const router = useRouter();
 
 	const {data: report, loading, refetch} = useApiFetch('system', 'ReportController', 'getById', {id});
+	useBrowserTitle(
+		report?.id === id ? `Report: ${report.review?.pointOfInterest.name ?? report.image?.pointOfInterest?.name ?? report.type}` : undefined,
+		'Report',
+	);
 
 	const {mutate: resolveReport, loading: isResolving} = useApiMutation('system', 'ReportController', 'resolve');
 	const {mutate: dismissReport, loading: isDismissing} = useApiMutation('system', 'ReportController', 'dismiss');

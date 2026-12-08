@@ -1,16 +1,16 @@
-import React, {useState, useEffect} from 'react';
-import {ScrollView, View, Text, StyleSheet} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, router, useLocalSearchParams} from 'expo-router';
 import {
-	getUrlSafeString,
-	Spinner,
-	FormField,
+	CoordinateField,
+	DropdownField,
 	FormActions,
 	FormattedTextAreaField,
-	DropdownField,
-	ImageView,
+	FormField,
 	getImageUrl,
-	CoordinateField,
+	getUrlSafeString,
+	ImageView,
+	Spinner,
 } from '@northernexplorer/tools-web';
 import {
 	PointOfInterestEditType,
@@ -23,6 +23,7 @@ import {
 import {useApiFetch} from '~/core/useApiFetch';
 import {config} from '~/config';
 import {styles, styles as detailStyles} from '~/location/PointOfInterestDetails/styles';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {Markdown} from '~/layout/Layout';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -70,6 +71,7 @@ export function PointOfInterestEdit() {
 	const authentication = useAuthentication();
 	const isAdmin = !!authentication?.roles?.includes(RolesEnum.Admin);
 	const {data, loading} = useApiFetch('location', 'PointOfInterestController', 'getById', {id});
+	useBrowserTitle(data?.id === id ? `Edit ${data.name}` : undefined, 'Edit Point of Interest');
 	const {mutate: editMutate, loading: editLoading} = useApiMutation('location', 'PointOfInterestController', 'edit');
 	const {mutate: suggestMutate, loading: suggestLoading} = useApiMutation('location', 'PointOfInterestSuggestionController', 'create');
 

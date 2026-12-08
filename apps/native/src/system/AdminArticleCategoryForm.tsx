@@ -8,6 +8,7 @@ import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityProvider';
 import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 type FormFields = 'name' | 'parentId';
 
@@ -35,6 +36,7 @@ function AdminArticleCategoryForm({editing}: {editing: boolean}) {
 	const {mutate: createCategory, loading: creating, error: createError} = useApiMutation('system', 'ArticleController', 'createAdminCategory');
 	const {mutate: editCategory, loading: updating, error: editError} = useApiMutation('system', 'ArticleController', 'editAdminCategory');
 	const category = editing ? categories?.find(item => item.id === id) : undefined;
+	useBrowserTitle(category ? `Edit ${category.name}` : undefined, editing ? 'Edit Category' : 'Add Category');
 	const editable = Boolean(category && category.categoryPath.length > 1);
 	const mutationLoading = creating || updating;
 	const categoryOptions = (categories ?? [])
