@@ -35,6 +35,22 @@ export class SubscriptionController extends BaseController {
 		return {subscription, subscriptionLevel};
 	}
 
+	async setSubscriptionLevel(params: Params<Route<'setSubscriptionLevel'>>, auth?: AuthContext): Promise<Response<Route<'setSubscriptionLevel'>>> {
+		this.permissionService.canAccessAdmin(auth);
+
+		const user = await this.repos.user.getByUsername(params.username);
+		const subscription = await this.repos.subscription.getById(user.subscription.id);
+		if (subscription.renewalDate != null) throw new Error('Cannot change a subscription level when the subscription has an expiry date.');
+
+		const subscriptionLevel = await this.repos.subscriptionLevel.getById(params.subscriptionLevelId);
+		if (!subscriptionLevel.enabled) throw new Error('Cannot assign a disabled subscription level.');
+
+		subscription.subscriptionLevel = subscriptionLevel;
+		await this.flush();
+
+		return {success: true};
+	}
+
 	async revenueCatUpgrade(params: Params<Route<'revenueCatUpgrade'>>) {
 		if (params.secret !== getDomainConfig().REVENUE_CAT_ACCESS_CODE) throw new Error('Unauthorized');
 		if (!params.event) throw new Error('Invalid webhook payload');

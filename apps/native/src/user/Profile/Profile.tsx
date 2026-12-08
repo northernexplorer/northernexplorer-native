@@ -13,7 +13,6 @@ import {Security} from '~/user/Profile/components/Security';
 import {Other} from '~/user/Profile/components/Other';
 import {useApiFetch} from '~/core/useApiFetch';
 import {UserAvatar} from '~/layout/Layout/components/UserAvatar';
-import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 type RouteParams = {
 	username: string;
@@ -25,10 +24,6 @@ export function Profile() {
 	const router = useRouter();
 	const {username, tab = 'timeline'} = useLocalSearchParams<RouteParams>();
 	const {data, loading} = useApiFetch('user', 'UserController', 'getAvatarDetails', {username});
-	useBrowserTitle(
-		data?.username === username ? `${data.firstName || username}'s Profile` : undefined,
-		`${getBrowserTitleFromSlug(username, 'User')}'s Profile`,
-	);
 	const isOwner = authentication?.username === username;
 	const isAdmin = authentication?.roles?.includes(RolesEnum.Admin) ?? false;
 	const canViewSubscription = isOwner || isAdmin;

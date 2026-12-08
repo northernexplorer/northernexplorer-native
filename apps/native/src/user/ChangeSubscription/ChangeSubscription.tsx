@@ -3,9 +3,11 @@ import {Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View} from '
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
 import Purchases from 'react-native-purchases';
 import {formatMoney, Spinner} from '@northernexplorer/tools-web';
+import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
+import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {config} from '~/config';
 import {getRevenueCatApiKey} from '~/user/ChangeSubscription/getRevenueCatApiKey';
@@ -18,18 +20,30 @@ export function ChangeSubscription() {
 	const authentication = useAuthentication();
 	const {username} = useLocalSearchParams<RouteParams>();
 	const isOwner = authentication?.username === username;
+	const isAdmin = authentication?.roles?.includes(RolesEnum.Admin) ?? false;
 	const [selectedSubscriptionId, setSelectedSubscriptionId] = useState<string>('');
 	const [isPurchasing, setIsPurchasing] = useState<boolean>(false);
 
 	const isNativePlatform = Platform.OS === 'android' || Platform.OS === 'ios';
 
-	const {data, loading} = useApiFetch('user', 'SubscriptionLevelController', 'getSubscriptionLevels', {}, {skip: !isOwner});
 	const {data: subscriptionData, loading: subscriptionLoading} = useApiFetch(
 		'user',
 		'SubscriptionController',
 		'getByUsername',
 		{username},
-		{skip: !isOwner},
+		{skip: !isOwner && !isAdmin},
+	);
+	const {data, loading} = useApiFetch(
+		'user',
+		'SubscriptionLevelController',
+		'getSubscriptionLevels',
+		{},
+		{skip: !isOwner && (!isAdmin || subscriptionData?.subscription.renewalDate != null)},
+	);
+	const {mutate: setSubscriptionLevel, loading: isSettingSubscriptionLevel} = useApiMutation(
+		'user',
+		'SubscriptionController',
+		'setSubscriptionLevel',
 	);
 
 	useEffect(() => {
@@ -39,10 +53,15 @@ export function ChangeSubscription() {
 	}, [subscriptionData]);
 
 	if (!authentication) return <Redirect href="/user/login" />;
-	if (!isOwner) return <Redirect href={`/user/${username}`} />;
-	if (loading || !data || subscriptionLoading || !subscriptionData) return <Spinner />;
+	if (!isOwner && !isAdmin) return <Redirect href={`/user/${username}`} />;
+	if (subscriptionLoading || !subscriptionData) return <Spinner />;
+
+	const canChangeLevelAsAdmin = isAdmin && subscriptionData.subscription.renewalDate == null;
+	if (!isOwner && !canChangeLevelAsAdmin) return <Redirect href={`/user/${username}?tab=subscription`} />;
+	if (loading || !data) return <Spinner />;
 
 	const currentPlanId = subscriptionData.subscriptionLevel.id;
+	const isSelectedPlanAvailable = data.some(plan => plan.id === selectedSubscriptionId);
 
 	const configureRevenueCatIfNeeded = async () => {
 		const isConfigured = await Purchases.isConfigured();
@@ -61,7 +80,7 @@ export function ChangeSubscription() {
 	};
 
 	const handleSubmit = async () => {
-		if (!isNativePlatform) return;
+		if (!isOwner || canChangeLevelAsAdmin || !isNativePlatform) return;
 
 		const selectedPlan = data.find(plan => plan.id === selectedSubscriptionId);
 		if (!selectedPlan) return;
@@ -126,13 +145,31 @@ export function ChangeSubscription() {
 		}
 	};
 
+	const handleSetSubscriptionLevel = async () => {
+		if (!canChangeLevelAsAdmin || !isSelectedPlanAvailable || selectedSubscriptionId === currentPlanId) return;
+
+		const response = await setSubscriptionLevel({username, subscriptionLevelId: selectedSubscriptionId});
+		if (!response?.success) return;
+
+		router.replace(`/user/${username}?tab=subscription`);
+	};
+
 	const isCurrentPlanSelected = currentPlanId === selectedSubscriptionId;
+	const isSubmitDisabled = canChangeLevelAsAdmin
+		? isSettingSubscriptionLevel || !isSelectedPlanAvailable || isCurrentPlanSelected
+		: isPurchasing || isCurrentPlanSelected || !isNativePlatform;
 
 	return (
 		<ScrollView contentContainerStyle={cardStyles.container} keyboardShouldPersistTaps="handled">
-			{isNativePlatform && <Text style={cardStyles.subtitle}>Choose a subscription level that fits your journey.</Text>}
+			{(isNativePlatform || canChangeLevelAsAdmin) && (
+				<Text style={cardStyles.subtitle}>
+					{canChangeLevelAsAdmin
+						? `Change the subscription level for @${username}.`
+						: 'Choose a subscription level that fits your journey.'}
+				</Text>
+			)}
 
-			{!isNativePlatform && (
+			{!isNativePlatform && !canChangeLevelAsAdmin && (
 				<View style={cardStyles.unsupportedBanner}>
 					<Text style={cardStyles.unsupportedBannerText}>
 						Subscription management is only available within the Android or iOS mobile apps.
@@ -148,8 +185,12 @@ export function ChangeSubscription() {
 					return (
 						<Pressable
 							key={plan.id}
-							disabled={!isNativePlatform}
-							style={[cardStyles.card, isSelected && cardStyles.cardSelected, !isNativePlatform && cardStyles.cardDisabled]}
+							disabled={!canChangeLevelAsAdmin && !isNativePlatform}
+							style={[
+								cardStyles.card,
+								isSelected && cardStyles.cardSelected,
+								!canChangeLevelAsAdmin && !isNativePlatform && cardStyles.cardDisabled,
+							]}
 							onPress={() => setSelectedSubscriptionId(plan.id)}
 						>
 							<View style={cardStyles.cardHeader}>
@@ -183,22 +224,28 @@ export function ChangeSubscription() {
 			</View>
 
 			<Pressable
-				style={[styles.button, (isPurchasing || isCurrentPlanSelected || !isNativePlatform) && {opacity: 0.6}]}
-				onPress={handleSubmit}
-				disabled={isPurchasing || isCurrentPlanSelected || !isNativePlatform}
+				style={[styles.button, isSubmitDisabled && {opacity: 0.6}]}
+				onPress={canChangeLevelAsAdmin ? handleSetSubscriptionLevel : handleSubmit}
+				disabled={isSubmitDisabled}
 			>
 				<Text style={styles.buttonText}>
-					{!isNativePlatform
-						? 'Subscriptions Unavailable on Web'
-						: isPurchasing
-							? 'Processing...'
+					{canChangeLevelAsAdmin
+						? isSettingSubscriptionLevel
+							? 'Updating...'
 							: isCurrentPlanSelected
 								? 'Current Plan Selected'
-								: 'Confirm Subscription'}
+								: 'Update Subscription Level'
+						: !isNativePlatform
+							? 'Subscriptions Unavailable on Web'
+							: isPurchasing
+								? 'Processing...'
+								: isCurrentPlanSelected
+									? 'Current Plan Selected'
+									: 'Confirm Subscription'}
 				</Text>
 			</Pressable>
 
-			<Link href={`/user/${username}`} asChild>
+			<Link href={canChangeLevelAsAdmin ? `/user/${username}?tab=subscription` : `/user/${username}`} asChild>
 				<Pressable style={{...styles.secondaryButton, ...cardStyles.cancelButton}} disabled={isPurchasing}>
 					<Text style={styles.secondaryButtonText}>Cancel</Text>
 				</Pressable>
