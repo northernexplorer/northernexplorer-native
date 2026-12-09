@@ -1,8 +1,9 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {CityType} from '@northernexplorer/types';
+import {serialize, Serialized} from '~/core/serialize';
 
 type CityState = {
-	data: CityType | null;
+	data: Serialized<CityType> | null;
 	loading: boolean;
 	error: string | null;
 	lastUpdated: number | null;
@@ -19,10 +20,15 @@ const citySlice = createSlice({
 	name: 'city',
 	initialState,
 	reducers: {
-		setCity(state, action: PayloadAction<CityType>) {
-			state.data = action.payload;
-			state.lastUpdated = Date.now();
-			state.error = null;
+		setCity: {
+			reducer(state, action: PayloadAction<Serialized<CityType>>) {
+				state.data = action.payload;
+				state.lastUpdated = Date.now();
+				state.error = null;
+			},
+			prepare(data: CityType) {
+				return {payload: serialize(data)};
+			},
 		},
 		setCityLoading(state, action: PayloadAction<boolean>) {
 			state.loading = action.payload;
