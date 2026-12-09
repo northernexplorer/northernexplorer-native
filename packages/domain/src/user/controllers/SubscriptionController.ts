@@ -46,6 +46,7 @@ export class SubscriptionController extends BaseController {
 		if (!subscriptionLevel.enabled) throw new Error('Cannot assign a disabled subscription level.');
 
 		subscription.subscriptionLevel = subscriptionLevel;
+		if (subscriptionLevel.name === 'Core') subscription.renewalDate = null;
 		await this.flush();
 
 		return {success: true};
@@ -79,7 +80,7 @@ export class SubscriptionController extends BaseController {
 				userSubscription.subscriptionLevel = level;
 				userSubscription.startDate = now;
 
-				userSubscription.renewalDate = expirationDate;
+				userSubscription.renewalDate = level.name === 'Core' ? null : expirationDate;
 				break;
 			}
 
