@@ -12,10 +12,7 @@
 			"bundleIdentifier": "org.northernexplorer.app",
 			"associatedDomains": ["applinks:northernexplorer.org"],
 			"infoPlist": {
-				"NSPhotoLibraryUsageDescription": "Allow Northern Explorer to access your photos so you can select images to upload.",
-				"NSAppTransportSecurity": {
-					"NSAllowsLocalNetworking": true
-				}
+				"NSPhotoLibraryUsageDescription": "Allow Northern Explorer to access your photos so you can select images to upload."
 			}
 		},
 		"android": {
