@@ -13,6 +13,7 @@ import {Security} from '~/user/Profile/components/Security';
 import {Other} from '~/user/Profile/components/Other';
 import {useApiFetch} from '~/core/useApiFetch';
 import {UserAvatar} from '~/layout/Layout/components/UserAvatar';
+import {getSubscriptionColors} from '~/user/subscriptionColors';
 
 type RouteParams = {
 	username: string;
@@ -28,6 +29,7 @@ export function Profile() {
 	const isAdmin = authentication?.roles?.includes(RolesEnum.Admin) ?? false;
 	const canViewSubscription = isOwner || isAdmin;
 	const canViewDetails = isOwner || isAdmin;
+	const subscriptionColors = getSubscriptionColors(data?.subscriptionLevelName);
 	const activeTab =
 		!isOwner &&
 		(tab === 'security' || tab === 'other' || (tab === 'details' && !canViewDetails) || (tab === 'subscription' && !canViewSubscription))
@@ -52,8 +54,8 @@ export function Profile() {
 					<View style={headerStyles.nameRow}>
 						<Text style={headerStyles.displayName}>{data?.firstName || username}</Text>
 						{data?.subscriptionLevelName && (
-							<View style={headerStyles.badge}>
-								<Text style={headerStyles.badgeText}>{data.subscriptionLevelName}</Text>
+							<View style={[headerStyles.badge, subscriptionColors]}>
+								<Text style={[headerStyles.badgeText, {color: subscriptionColors.borderColor}]}>{data.subscriptionLevelName}</Text>
 							</View>
 						)}
 					</View>
@@ -155,13 +157,12 @@ const headerStyles = StyleSheet.create({
 		fontWeight: '500',
 	},
 	badge: {
-		backgroundColor: '#e0f2fe',
 		paddingHorizontal: 8,
 		paddingVertical: 3,
 		borderRadius: 12,
+		borderWidth: 1,
 	},
 	badgeText: {
-		color: '#0284c7',
 		fontSize: 12,
 		fontWeight: '600',
 	},

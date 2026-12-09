@@ -8,6 +8,7 @@ import {config} from '~/config';
 import {cacheAvatarDetails, normalizeUsername} from '~/user/state/avatar/avatarSlice';
 import {useAppDispatch, useAppSelector} from '~/core/storeHooks';
 import {store} from '~/core/store';
+import {SUBSCRIPTION_BADGE_BG_COLORS, SUBSCRIPTION_TIER_COLORS} from '~/user/subscriptionColors';
 
 const AVATAR_COLORS = [
 	'#F03C3C',
@@ -41,22 +42,6 @@ const AVATAR_COLORS = [
 	'#F03C76',
 	'#F03C59',
 ];
-
-const SUBSCRIPTION_TIER_COLORS: Record<string, string> = {
-	Core: '#B45309', // Warm Metallic Bronze
-	Pathfinder: '#64748B', // Steel Silver
-	Trailblazer: '#e1b800', // Rich Gold
-	Explorer: '#059669', // Vivid Emerald
-	Pioneer: '#DC2626', // Deep Ruby Red
-};
-
-const SUBSCRIPTION_BADGE_BG_COLORS: Record<string, string> = {
-	Core: '#FEF3C7', // Light Warm Cream / Copper Tint
-	Pathfinder: '#F1F5F9', // Bright Ice Silver White
-	Trailblazer: '#FEF9C3', // Soft Champagne Gold Glow
-	Explorer: '#D1FAE5', // Mint Ice
-	Pioneer: '#FEE2E2', // Light Rose Pearl
-};
 
 function getHashCode(str: string): number {
 	let hash = 0;

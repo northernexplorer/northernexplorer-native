@@ -1,11 +1,12 @@
 import React from 'react';
-import {View, Text, StyleSheet} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
-import {Spinner, Column, Table, Pagination} from '@northernexplorer/tools-web';
+import {Column, Pagination, Spinner, Table} from '@northernexplorer/tools-web';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
+import {getSubscriptionColors} from '~/user/subscriptionColors';
 
 const limit = 20;
 
@@ -69,11 +70,15 @@ export function AllUsers() {
 			key: 'subscription',
 			title: 'Subscription Status',
 			flex: 2,
-			render: user => (
-				<View style={styles.roleBadge}>
-					<Text style={styles.roleText}>{user.subscriptionStatus || user.subscription?.subscriptionLevel?.name || 'Core'}</Text>
-				</View>
-			),
+			render: user => {
+				const subscriptionLevelName = user.subscriptionStatus || user.subscription?.subscriptionLevel?.name || 'Core';
+				const subscriptionColors = getSubscriptionColors(subscriptionLevelName);
+				return (
+					<View style={[styles.roleBadge, subscriptionColors]}>
+						<Text style={[styles.roleText, {color: subscriptionColors.borderColor}]}>{subscriptionLevelName}</Text>
+					</View>
+				);
+			},
 		},
 		{
 			key: 'registered',
@@ -127,10 +132,10 @@ const styles = StyleSheet.create({
 	},
 	roleBadge: {
 		alignSelf: 'flex-start',
-		backgroundColor: '#eef2f6',
 		paddingHorizontal: 8,
 		paddingVertical: 3,
 		borderRadius: 6,
+		borderWidth: 1,
 	},
 	roleText: {
 		fontSize: 12,
