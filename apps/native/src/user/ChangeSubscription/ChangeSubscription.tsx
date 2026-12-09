@@ -55,7 +55,8 @@ export function ChangeSubscription() {
 	if (loading || !data) return <Spinner />;
 
 	const currentPlanId = subscriptionData.subscriptionLevel.id;
-	const isSelectedPlanAvailable = data.some(plan => plan.id === selectedSubscriptionId);
+	const visiblePlans = data.filter(plan => canChangeLevelAsAdmin || plan.enabled);
+	const isSelectedPlanAvailable = visiblePlans.some(plan => plan.id === selectedSubscriptionId);
 
 	const configureRevenueCatIfNeeded = async () => {
 		const isConfigured = await Purchases.isConfigured();
@@ -76,7 +77,7 @@ export function ChangeSubscription() {
 	const handleSubmit = async () => {
 		if (!isOwner || canChangeLevelAsAdmin || !isNativePlatform) return;
 
-		const selectedPlan = data.find(plan => plan.id === selectedSubscriptionId);
+		const selectedPlan = visiblePlans.find(plan => plan.id === selectedSubscriptionId);
 		if (!selectedPlan) return;
 
 		setIsPurchasing(true);
@@ -151,7 +152,7 @@ export function ChangeSubscription() {
 	const isCurrentPlanSelected = currentPlanId === selectedSubscriptionId;
 	const isSubmitDisabled = canChangeLevelAsAdmin
 		? isSettingSubscriptionLevel || !isSelectedPlanAvailable
-		: isPurchasing || isCurrentPlanSelected || !isNativePlatform;
+		: isPurchasing || !isSelectedPlanAvailable || isCurrentPlanSelected || !isNativePlatform;
 
 	return (
 		<ScrollView contentContainerStyle={cardStyles.container} keyboardShouldPersistTaps="handled">
@@ -172,18 +173,19 @@ export function ChangeSubscription() {
 			)}
 
 			<View style={cardStyles.cardList}>
-				{data.map(plan => {
+				{visiblePlans.map(plan => {
 					const isSelected = selectedSubscriptionId === plan.id;
 					const isCurrent = currentPlanId === plan.id;
 
 					return (
 						<Pressable
 							key={plan.id}
-							disabled={!canChangeLevelAsAdmin && !isNativePlatform}
+							disabled={!canChangeLevelAsAdmin && (!plan.enabled || !isNativePlatform)}
 							style={[
 								cardStyles.card,
-								isSelected && cardStyles.cardSelected,
-								!canChangeLevelAsAdmin && !isNativePlatform && cardStyles.cardDisabled,
+								!plan.enabled && cardStyles.cardUnavailable,
+								isSelected && (plan.enabled ? cardStyles.cardSelected : cardStyles.cardUnavailableSelected),
+								!canChangeLevelAsAdmin && (!plan.enabled || !isNativePlatform) && cardStyles.cardDisabled,
 							]}
 							onPress={() => setSelectedSubscriptionId(plan.id)}
 						>
@@ -195,13 +197,26 @@ export function ChangeSubscription() {
 											<Text style={cardStyles.currentBadgeText}>Current Plan</Text>
 										</View>
 									)}
+									{!plan.enabled && (
+										<View style={cardStyles.unavailableBadge}>
+											<Text style={cardStyles.unavailableBadgeText}>Not Public</Text>
+										</View>
+									)}
 								</View>
-								<View style={[cardStyles.radioCircle, isSelected && cardStyles.radioSelected]}>
-									{isSelected && <View style={cardStyles.radioInner} />}
+								<View
+									style={[
+										cardStyles.radioCircle,
+										!plan.enabled && cardStyles.radioUnavailable,
+										isSelected && (plan.enabled ? cardStyles.radioSelected : cardStyles.radioUnavailableSelected),
+									]}
+								>
+									{isSelected && <View style={[cardStyles.radioInner, !plan.enabled && cardStyles.radioUnavailableInner]} />}
 								</View>
 							</View>
 
-							<Text style={cardStyles.planCost}>{plan.cost === 0 ? 'Free' : `${formatMoney(plan.cost)} / month`}</Text>
+							<Text style={[cardStyles.planCost, !plan.enabled && cardStyles.planUnavailableCost]}>
+								{plan.cost === 0 ? 'Free' : `${formatMoney(plan.cost)} / month`}
+							</Text>
 
 							<Text style={cardStyles.planDescription}>{plan.description}</Text>
 							<View style={cardStyles.featureList}>
@@ -285,9 +300,17 @@ const cardStyles = StyleSheet.create({
 	cardDisabled: {
 		opacity: 0.6,
 	},
+	cardUnavailable: {
+		backgroundColor: '#fff7ed',
+		borderColor: '#f29900',
+	},
 	cardSelected: {
 		borderColor: '#0088cc',
 		backgroundColor: '#f0f8ff',
+	},
+	cardUnavailableSelected: {
+		borderColor: '#e67700',
+		backgroundColor: '#ffedd5',
 	},
 	cardHeader: {
 		flexDirection: 'row',
@@ -319,11 +342,27 @@ const cardStyles = StyleSheet.create({
 		fontWeight: '600',
 		color: '#137333',
 	},
+	unavailableBadge: {
+		backgroundColor: '#ffedd5',
+		paddingHorizontal: 8,
+		paddingVertical: 2,
+		borderRadius: 12,
+		borderWidth: 1,
+		borderColor: '#e67700',
+	},
+	unavailableBadgeText: {
+		fontSize: 11,
+		fontWeight: '600',
+		color: '#b45309',
+	},
 	planCost: {
 		fontSize: 16,
 		fontWeight: '600',
 		color: '#0088cc',
 		marginBottom: 6,
+	},
+	planUnavailableCost: {
+		color: '#b45309',
 	},
 	planDescription: {
 		fontSize: 14,
@@ -342,11 +381,20 @@ const cardStyles = StyleSheet.create({
 	radioSelected: {
 		borderColor: '#0088cc',
 	},
+	radioUnavailable: {
+		borderColor: '#f29900',
+	},
+	radioUnavailableSelected: {
+		borderColor: '#e67700',
+	},
 	radioInner: {
 		height: 12,
 		width: 12,
 		borderRadius: 6,
 		backgroundColor: '#0088cc',
+	},
+	radioUnavailableInner: {
+		backgroundColor: '#e67700',
 	},
 	cancelButton: {
 		marginTop: 12,

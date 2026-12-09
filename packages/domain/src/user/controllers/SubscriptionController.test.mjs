@@ -109,12 +109,18 @@ test('non-admin users cannot manually assign a subscription level', async () => 
 	assert.equal(getFlushes(), 0);
 });
 
-test('administrators cannot assign disabled subscription levels', async () => {
+test('administrators can assign disabled subscription levels', async () => {
 	const {controller, subscription, getFlushes} = setup();
-	await assert.rejects(
-		controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: disabled.id}, {userId: 'admin', roles: [RolesEnum.Admin]}),
-		/disabled subscription level/,
-	);
+	await controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: disabled.id}, {userId: 'admin', roles: [RolesEnum.Admin]});
+	assert.equal(subscription.subscriptionLevel, disabled);
+	assert.equal(subscription.renewalDate, null);
+	assert.equal(subscription.isManual, true);
+	assert.equal(getFlushes(), 1);
+});
+
+test('non-admin users cannot assign disabled subscription levels', async () => {
+	const {controller, subscription, getFlushes} = setup();
+	await assert.rejects(controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: disabled.id}, {userId: 'user', roles: []}));
 	assert.equal(subscription.subscriptionLevel, paid);
 	assert.equal(subscription.renewalDate, expiry);
 	assert.equal(subscription.isManual, false);

@@ -42,7 +42,6 @@ export class SubscriptionController extends BaseController {
 		const subscription = await this.repos.subscription.getById(user.subscription.id);
 
 		const subscriptionLevel = await this.repos.subscriptionLevel.getById(params.subscriptionLevelId);
-		if (!subscriptionLevel.enabled) throw new Error('Cannot assign a disabled subscription level.');
 
 		subscription.subscriptionLevel = subscriptionLevel;
 		subscription.renewalDate = null;
