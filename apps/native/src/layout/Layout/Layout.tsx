@@ -1,5 +1,5 @@
-import {ComponentRef, ComponentType, createElement, Fragment, Suspense, useCallback, useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View} from 'react-native';
+import {ComponentRef, ComponentType, createElement, Suspense, useCallback, useEffect, useRef, useState} from 'react';
+import {Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {usePathname} from 'expo-router';

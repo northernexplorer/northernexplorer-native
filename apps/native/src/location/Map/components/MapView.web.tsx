@@ -6,7 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {useRouter} from 'expo-router';
 import {getUrlSafeString} from '@northernexplorer/tools-web';
 import {BBox} from 'geojson';
-import {MapRef} from 'react-map-gl/mapbox-legacy';
+import {MapRef} from 'react-map-gl/maplibre';
 import Supercluster from 'supercluster';
 import {MapViewProps} from '../Map';
 import {calculateDistance, formatDistance} from '../distance';

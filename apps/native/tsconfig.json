@@ -1,6 +1,7 @@
 {
 	"extends": ["expo/tsconfig.base", "../../tsconfig.base.json"],
 	"compilerOptions": {
+		"module": "preserve",
 		"paths": {
 			"~/*": ["./src/*"]
 		},
