@@ -27,10 +27,11 @@ configureDomainConfig({
 
 const core = {id: 'core', name: 'Core', enabled: true, cost: 0};
 const paid = {id: 'paid', name: 'Pathfinder', enabled: true, cost: 1};
+const disabled = {id: 'disabled', name: 'Disabled', enabled: false, cost: 1};
 const expiry = new Date('2030-01-01T00:00:00.000Z');
 
 function setup(level = paid, renewalDate = expiry) {
-	const subscription = {id: 'subscription', subscriptionLevel: level, renewalDate};
+	const subscription = {id: 'subscription', subscriptionLevel: level, renewalDate, isManual: false};
 	let flushes = 0;
 	const repos = {
 		user: {
@@ -43,7 +44,7 @@ function setup(level = paid, renewalDate = expiry) {
 		},
 		subscription: {getById: async () => subscription},
 		subscriptionLevel: {
-			getById: async id => (id === core.id ? core : paid),
+			getById: async id => (id === core.id ? core : id === disabled.id ? disabled : paid),
 			getByGoogleProductId: async id => (id === core.id ? core : paid),
 			getFree: async () => core,
 		},
@@ -60,6 +61,7 @@ test('a RevenueCat product change to Core clears an existing expiry', async () =
 	await controller.revenueCatUpgrade(event('PRODUCT_CHANGE', core.id));
 	assert.equal(subscription.subscriptionLevel, core);
 	assert.equal(subscription.renewalDate, null);
+	assert.equal(subscription.isManual, false);
 	assert.equal(getFlushes(), 1);
 });
 
@@ -81,19 +83,63 @@ test('expiration returns the subscription to Core without an expiry', async () =
 });
 
 test('administrators can assign Core to a subscription without an expiry', async () => {
-	const {controller, subscription, getFlushes} = setup(paid, null);
+	const {controller, subscription, getFlushes} = setup();
 	await controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: core.id}, {userId: 'admin', roles: [RolesEnum.Admin]});
 	assert.equal(subscription.subscriptionLevel, core);
 	assert.equal(subscription.renewalDate, null);
+	assert.equal(subscription.isManual, true);
 	assert.equal(getFlushes(), 1);
 });
 
-test('administrators cannot override subscriptions with an expiry', async () => {
+test('administrators can assign the current level to clear its expiry', async () => {
+	const {controller, subscription, getFlushes} = setup();
+	await controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: paid.id}, {userId: 'admin', roles: [RolesEnum.Admin]});
+	assert.equal(subscription.subscriptionLevel, paid);
+	assert.equal(subscription.renewalDate, null);
+	assert.equal(subscription.isManual, true);
+	assert.equal(getFlushes(), 1);
+});
+
+test('non-admin users cannot manually assign a subscription level', async () => {
+	const {controller, subscription, getFlushes} = setup();
+	await assert.rejects(controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: core.id}, {userId: 'user', roles: []}));
+	assert.equal(subscription.subscriptionLevel, paid);
+	assert.equal(subscription.renewalDate, expiry);
+	assert.equal(subscription.isManual, false);
+	assert.equal(getFlushes(), 0);
+});
+
+test('administrators cannot assign disabled subscription levels', async () => {
 	const {controller, subscription, getFlushes} = setup();
 	await assert.rejects(
-		controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: core.id}, {userId: 'admin', roles: [RolesEnum.Admin]}),
-		/expiry date/,
+		controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: disabled.id}, {userId: 'admin', roles: [RolesEnum.Admin]}),
+		/disabled subscription level/,
 	);
 	assert.equal(subscription.subscriptionLevel, paid);
+	assert.equal(subscription.renewalDate, expiry);
+	assert.equal(subscription.isManual, false);
 	assert.equal(getFlushes(), 0);
+});
+
+test('RevenueCat lifecycle events do not change a manual assignment', async () => {
+	const {controller, subscription, getFlushes} = setup();
+	await controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: paid.id}, {userId: 'admin', roles: [RolesEnum.Admin]});
+
+	for (const type of ['RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION', 'EXPIRATION']) {
+		await controller.revenueCatUpgrade(event(type, core.id));
+		assert.equal(subscription.subscriptionLevel, paid);
+		assert.equal(subscription.renewalDate, null);
+		assert.equal(subscription.isManual, true);
+	}
+	assert.equal(getFlushes(), 1);
+});
+
+test('a new RevenueCat purchase replaces a manual assignment', async () => {
+	const {controller, subscription, getFlushes} = setup();
+	await controller.setSubscriptionLevel({username: 'user', subscriptionLevelId: core.id}, {userId: 'admin', roles: [RolesEnum.Admin]});
+	await controller.revenueCatUpgrade(event('INITIAL_PURCHASE'));
+	assert.equal(subscription.subscriptionLevel, paid);
+	assert.deepEqual(subscription.renewalDate, expiry);
+	assert.equal(subscription.isManual, false);
+	assert.equal(getFlushes(), 2);
 });

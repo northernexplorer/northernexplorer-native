@@ -33,13 +33,7 @@ export function ChangeSubscription() {
 		{username},
 		{skip: !isOwner && !isAdmin},
 	);
-	const {data, loading} = useApiFetch(
-		'user',
-		'SubscriptionLevelController',
-		'getSubscriptionLevels',
-		{},
-		{skip: !isOwner && (!isAdmin || subscriptionData?.subscription.renewalDate != null)},
-	);
+	const {data, loading} = useApiFetch('user', 'SubscriptionLevelController', 'getSubscriptionLevels', {}, {skip: !isOwner && !isAdmin});
 	const {mutate: setSubscriptionLevel, loading: isSettingSubscriptionLevel} = useApiMutation(
 		'user',
 		'SubscriptionController',
@@ -56,7 +50,7 @@ export function ChangeSubscription() {
 	if (!isOwner && !isAdmin) return <Redirect href={`/user/${username}`} />;
 	if (subscriptionLoading || !subscriptionData) return <Spinner />;
 
-	const canChangeLevelAsAdmin = isAdmin && subscriptionData.subscription.renewalDate == null;
+	const canChangeLevelAsAdmin = isAdmin;
 	if (!isOwner && !canChangeLevelAsAdmin) return <Redirect href={`/user/${username}?tab=subscription`} />;
 	if (loading || !data) return <Spinner />;
 
@@ -146,7 +140,7 @@ export function ChangeSubscription() {
 	};
 
 	const handleSetSubscriptionLevel = async () => {
-		if (!canChangeLevelAsAdmin || !isSelectedPlanAvailable || selectedSubscriptionId === currentPlanId) return;
+		if (!canChangeLevelAsAdmin || !isSelectedPlanAvailable) return;
 
 		const response = await setSubscriptionLevel({username, subscriptionLevelId: selectedSubscriptionId});
 		if (!response?.success) return;
@@ -156,7 +150,7 @@ export function ChangeSubscription() {
 
 	const isCurrentPlanSelected = currentPlanId === selectedSubscriptionId;
 	const isSubmitDisabled = canChangeLevelAsAdmin
-		? isSettingSubscriptionLevel || !isSelectedPlanAvailable || isCurrentPlanSelected
+		? isSettingSubscriptionLevel || !isSelectedPlanAvailable
 		: isPurchasing || isCurrentPlanSelected || !isNativePlatform;
 
 	return (
@@ -232,9 +226,7 @@ export function ChangeSubscription() {
 					{canChangeLevelAsAdmin
 						? isSettingSubscriptionLevel
 							? 'Updating...'
-							: isCurrentPlanSelected
-								? 'Current Plan Selected'
-								: 'Update Subscription Level'
+							: 'Update Subscription Level'
 						: !isNativePlatform
 							? 'Subscriptions Unavailable on Web'
 							: isPurchasing

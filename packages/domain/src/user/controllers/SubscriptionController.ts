@@ -40,13 +40,13 @@ export class SubscriptionController extends BaseController {
 
 		const user = await this.repos.user.getByUsername(params.username);
 		const subscription = await this.repos.subscription.getById(user.subscription.id);
-		if (subscription.renewalDate != null) throw new Error('Cannot change a subscription level when the subscription has an expiry date.');
 
 		const subscriptionLevel = await this.repos.subscriptionLevel.getById(params.subscriptionLevelId);
 		if (!subscriptionLevel.enabled) throw new Error('Cannot assign a disabled subscription level.');
 
 		subscription.subscriptionLevel = subscriptionLevel;
-		if (subscriptionLevel.name === 'Core') subscription.renewalDate = null;
+		subscription.renewalDate = null;
+		subscription.isManual = true;
 		await this.flush();
 
 		return {success: true};
@@ -62,6 +62,7 @@ export class SubscriptionController extends BaseController {
 
 		const user = await this.repos.user.getByUsername(username);
 		const userSubscription = await this.repos.subscription.getById(user.subscription.id);
+		if (userSubscription.isManual && type !== 'INITIAL_PURCHASE') return {success: true};
 
 		const now = new Date();
 
@@ -71,6 +72,7 @@ export class SubscriptionController extends BaseController {
 			case 'PRODUCT_CHANGE':
 			case 'UNCANCELLATION': {
 				if (!productId) break;
+				userSubscription.isManual = false;
 				const baseProductId = productId.split(':')[0];
 				const level = await this.repos.subscriptionLevel.getByGoogleProductId(baseProductId);
 				const expirationDate = expirationAtMs

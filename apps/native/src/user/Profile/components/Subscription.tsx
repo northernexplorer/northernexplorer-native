@@ -35,7 +35,7 @@ export function Subscription({username}: Props) {
 			/>
 			<ProfileField label="Cost" value={formatMoney(data.subscriptionLevel.cost)} />
 			<ProfileField label="Description" value={data.subscriptionLevel.description} />
-			{(isOwner || (isAdmin && data.subscription.renewalDate == null)) && (
+			{(isOwner || isAdmin) && (
 				<Link href={`/user/${username}/change-subscription`} asChild>
 					<Pressable style={styles.button}>
 						<Text style={styles.buttonText}>Change Subscription</Text>
