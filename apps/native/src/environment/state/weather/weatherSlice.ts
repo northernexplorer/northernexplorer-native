@@ -1,9 +1,10 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {WeatherType, WeatherWarningType} from '@northernexplorer/types';
+import {serialize, Serialized} from '~/core/serialize';
 
 export type WeatherState = {
-	data: WeatherType | null;
-	warnings?: WeatherWarningType[];
+	data: Serialized<WeatherType> | null;
+	warnings?: Serialized<WeatherWarningType>[];
 	loading: boolean;
 	error: string | null;
 	lastUpdated: number | null;
@@ -23,14 +24,24 @@ const weatherSlice = createSlice({
 	name: 'weather',
 	initialState,
 	reducers: {
-		setWeather(state, action: PayloadAction<WeatherType>) {
-			state.data = action.payload;
-			state.lastUpdated = Date.now();
-			state.error = null;
+		setWeather: {
+			reducer(state, action: PayloadAction<Serialized<WeatherType>>) {
+				state.data = action.payload;
+				state.lastUpdated = Date.now();
+				state.error = null;
+			},
+			prepare(data: WeatherType) {
+				return {payload: serialize(data)};
+			},
 		},
-		setWeatherWarnings(state, action: PayloadAction<WeatherWarningType[]>) {
-			state.warnings = action.payload;
-			state.warningsLastUpdated = Date.now();
+		setWeatherWarnings: {
+			reducer(state, action: PayloadAction<Serialized<WeatherWarningType>[]>) {
+				state.warnings = action.payload;
+				state.warningsLastUpdated = Date.now();
+			},
+			prepare(warnings: WeatherWarningType[]) {
+				return {payload: serialize(warnings)};
+			},
 		},
 		setWeatherLoading(state, action: PayloadAction<boolean>) {
 			state.loading = action.payload;

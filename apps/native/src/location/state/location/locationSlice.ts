@@ -1,4 +1,5 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import {serialize, Serialized} from '~/core/serialize';
 
 export type CoordinatePayload = {
 	lat: number;
@@ -6,7 +7,7 @@ export type CoordinatePayload = {
 };
 
 type LocationState = {
-	data: CoordinatePayload | null;
+	data: Serialized<CoordinatePayload> | null;
 	loading: boolean;
 	error: string | null;
 	lastUpdated: number | null;
@@ -23,10 +24,15 @@ const locationSlice = createSlice({
 	name: 'location',
 	initialState,
 	reducers: {
-		setLocation(state, action: PayloadAction<CoordinatePayload>) {
-			state.data = action.payload;
-			state.lastUpdated = Date.now();
-			state.error = null;
+		setLocation: {
+			reducer(state, action: PayloadAction<Serialized<CoordinatePayload>>) {
+				state.data = action.payload;
+				state.lastUpdated = Date.now();
+				state.error = null;
+			},
+			prepare(data: CoordinatePayload) {
+				return {payload: serialize(data)};
+			},
 		},
 		setLocationLoading(state, action: PayloadAction<boolean>) {
 			state.loading = action.payload;
