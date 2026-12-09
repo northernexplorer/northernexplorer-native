@@ -1,5 +1,7 @@
+import {lazy} from 'react';
 import {Layout} from '~/layout/Layout';
-import {ForgotPassword} from '~/user/ForgotPassword';
+
+const ForgotPassword = lazy(() => import('~/user/ForgotPassword').then(module => ({default: module.ForgotPassword})));
 
 export default function () {
 	return <Layout Content={ForgotPassword} title="Forgot Password" displayTitle />;

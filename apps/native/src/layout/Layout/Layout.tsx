@@ -164,7 +164,7 @@ export function Layout({
 
 													<View style={{flex: 1, width: '100%'}}>
 														<ScrollContext.Provider value={scrollToTarget}>
-															<Suspense fallback={<Fragment />}>
+															<Suspense fallback={null}>
 																<Content key={refreshKey} />
 															</Suspense>
 														</ScrollContext.Provider>

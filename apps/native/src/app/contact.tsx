@@ -1,5 +1,7 @@
+import {lazy} from 'react';
 import {Layout} from '~/layout/Layout';
-import {Contact} from '~/system/Contact';
+
+const Contact = lazy(() => import('~/system/Contact').then(module => ({default: module.Contact})));
 
 export default function () {
 	return <Layout Content={Contact} title="Contact Us" displayTitle />;
