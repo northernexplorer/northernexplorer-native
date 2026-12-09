@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {ComponentRef, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, GestureResponderEvent, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Feather, Ionicons} from '@expo/vector-icons';
@@ -520,7 +520,7 @@ export function PhotoPreviewModal({
 
 						<GestureDetector gesture={composedGesture}>
 							<Animated.View
-								ref={(node: View | null) => {
+								ref={(node: ComponentRef<typeof View> | null) => {
 									imageWrapperRef.current = node as unknown as HTMLElement | null;
 								}}
 								style={[styles.modalImageWrapper, animatedImageStyle]}

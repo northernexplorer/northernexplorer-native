@@ -1,5 +1,7 @@
+import {lazy} from 'react';
 import {Layout} from '~/layout/Layout';
-import {AdminArticleEdit} from '~/system/AdminArticleEdit';
+
+const AdminArticleEdit = lazy(() => import('~/system/AdminArticleEdit').then(module => ({default: module.AdminArticleEdit})));
 
 export default function () {
 	return <Layout Content={AdminArticleEdit} title="Edit Article" displayTitle contentOwnsBrowserTitle />;
