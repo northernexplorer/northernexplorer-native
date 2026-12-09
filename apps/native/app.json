@@ -54,6 +54,9 @@
 		},
 		"extra": {
 			"router": {
+				"asyncRoutes": {
+					"web": false
+				}
 			},
 			"eas": {
 				"projectId": "03aa8d6a-1e97-407b-b899-ca055989cd8a"

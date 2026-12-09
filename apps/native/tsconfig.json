@@ -3,7 +3,8 @@
 	"compilerOptions": {
 		"paths": {
 			"~/*": ["./src/*"]
-		}
+		},
+		"moduleResolution": "Bundler"
 	},
 	"include": ["src/**/*", "index.ts", "global.d.ts"]
 }
