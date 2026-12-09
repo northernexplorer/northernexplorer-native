@@ -1,8 +1,9 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {PermissionResponse} from '@northernexplorer/types';
+import {serialize, Serialized} from '~/core/serialize';
 
 type SubscriptionState = {
-	data: PermissionResponse | null;
+	data: Serialized<PermissionResponse> | null;
 	loading: boolean;
 	error: string | null;
 	lastUpdated: number | null;
@@ -19,10 +20,15 @@ const subscriptionSlice = createSlice({
 	name: 'subscription',
 	initialState,
 	reducers: {
-		setSubscription(state, action: PayloadAction<PermissionResponse | null>) {
-			state.data = action.payload;
-			state.lastUpdated = Date.now();
-			state.error = null;
+		setSubscription: {
+			reducer(state, action: PayloadAction<Serialized<PermissionResponse> | null>) {
+				state.data = action.payload;
+				state.lastUpdated = Date.now();
+				state.error = null;
+			},
+			prepare(data: PermissionResponse | null) {
+				return {payload: serialize(data)};
+			},
 		},
 		setSubscriptionLoading(state, action: PayloadAction<boolean>) {
 			state.loading = action.payload;

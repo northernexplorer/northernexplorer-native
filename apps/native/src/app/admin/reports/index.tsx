@@ -1,5 +1,7 @@
+import {lazy} from 'react';
 import {Layout} from '~/layout/Layout';
-import {AllReports} from '~/system/AllReports';
+
+const AllReports = lazy(() => import('~/system/AllReports').then(module => ({default: module.AllReports})));
 
 export default function () {
 	return <Layout Content={AllReports} title="Reports Management" displayTitle />;

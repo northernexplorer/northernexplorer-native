@@ -1,4 +1,4 @@
-import {ComponentRef, ComponentType, createElement, useCallback, useEffect, useRef, useState} from 'react';
+import {ComponentRef, ComponentType, createElement, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -164,7 +164,9 @@ export function Layout({
 
 													<View style={{flex: 1, width: '100%'}}>
 														<ScrollContext.Provider value={scrollToTarget}>
-															<Content key={refreshKey} />
+															<Suspense fallback={null}>
+																<Content key={refreshKey} />
+															</Suspense>
 														</ScrollContext.Provider>
 													</View>
 												</View>

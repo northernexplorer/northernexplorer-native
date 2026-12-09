@@ -1,8 +1,9 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {UserAuthenticationType} from '@northernexplorer/types';
+import {serialize, Serialized} from '~/core/serialize';
 
 type AuthenticationState = {
-	data: UserAuthenticationType | null;
+	data: Serialized<UserAuthenticationType> | null;
 	loading: boolean;
 	error: string | null;
 	lastUpdated: number | null;
@@ -19,10 +20,15 @@ const authenticationSlice = createSlice({
 	name: 'authentication',
 	initialState,
 	reducers: {
-		setAuthentication(state, action: PayloadAction<UserAuthenticationType>) {
-			state.data = action.payload;
-			state.lastUpdated = Date.now();
-			state.error = null;
+		setAuthentication: {
+			reducer(state, action: PayloadAction<Serialized<UserAuthenticationType>>) {
+				state.data = action.payload;
+				state.lastUpdated = Date.now();
+				state.error = null;
+			},
+			prepare(data: UserAuthenticationType) {
+				return {payload: serialize(data)};
+			},
 		},
 		setAuthenticationLoading(state, action: PayloadAction<boolean>) {
 			state.loading = action.payload;

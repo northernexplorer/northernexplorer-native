@@ -1,7 +1,9 @@
+import {lazy} from 'react';
 import {useLocalSearchParams} from 'expo-router';
 import {Layout} from '~/layout/Layout';
-import {DestinationList} from '~/location/DestinationList/DestinationList';
-import {DestinationSidebar} from '~/location/DestinationList/DestinationSidebar';
+
+const DestinationList = lazy(() => import('~/location/DestinationList/DestinationList').then(module => ({default: module.DestinationList})));
+const DestinationSidebar = lazy(() => import('~/location/DestinationList/DestinationSidebar').then(module => ({default: module.DestinationSidebar})));
 
 export default function DestinationsPage() {
 	const params = useLocalSearchParams<{sort?: string}>();
