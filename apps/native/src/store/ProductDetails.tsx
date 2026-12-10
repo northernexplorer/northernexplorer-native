@@ -1,0 +1,133 @@
+import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import {useLocalSearchParams} from 'expo-router';
+import {StatusEnum} from '@northernexplorer/types';
+import {Spinner} from '@northernexplorer/tools-web';
+import {useApiFetch} from '~/core/useApiFetch';
+import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
+
+export function ProductDetails() {
+	const {id} = useLocalSearchParams<{id: string}>();
+	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {});
+	const product = data?.find(item => item.id === id);
+	useBrowserTitle(product?.name, getBrowserTitleFromSlug(id, 'Product'));
+
+	if ((loading && data === null) || !product) return <Spinner />;
+
+	if (data === null) {
+		return (
+			<View style={styles.stateContainer}>
+				<Text style={styles.message}>Product details couldn't be loaded.</Text>
+				<Pressable onPress={() => void refetch()} accessibilityRole="button">
+					<Text style={styles.linkText}>Try again</Text>
+				</Pressable>
+			</View>
+		);
+	}
+
+	return (
+		<View style={styles.container}>
+			<View style={styles.productCard}>
+				{product.imageUrl ? (
+					<Image
+						source={{uri: product.imageUrl}}
+						style={styles.productImage}
+						resizeMode="cover"
+						accessibilityLabel={`${product.name} product image`}
+					/>
+				) : (
+					<View style={[styles.productImage, styles.imagePlaceholder]}>
+						<Text style={styles.placeholderText}>Image Coming Soon</Text>
+					</View>
+				)}
+				<View style={styles.productDetails}>
+					<Text style={styles.productName}>{product.name}</Text>
+					<Text style={styles.productDescription}>{product.description}</Text>
+					<Text style={styles.productStatus}>Status: {product.status}</Text>
+					{product.status === StatusEnum.InStock && <Text style={styles.inventoryCount}>Items in stock: {product.inventoryCount}</Text>}
+					{product.status !== StatusEnum.ComingSoon && (
+						<Text style={styles.productPrice}>
+							{product.currencyCode} {product.price}
+						</Text>
+					)}
+				</View>
+			</View>
+		</View>
+	);
+}
+
+const styles = StyleSheet.create({
+	container: {
+		width: '100%',
+		maxWidth: 800,
+		alignSelf: 'center',
+		paddingHorizontal: 20,
+		paddingVertical: 24,
+		gap: 16,
+	},
+	stateContainer: {
+		padding: 24,
+		alignItems: 'center',
+		gap: 12,
+	},
+	message: {
+		color: '#64748b',
+		fontSize: 16,
+		textAlign: 'center',
+	},
+	backLink: {
+		alignSelf: 'flex-start',
+	},
+	linkText: {
+		color: '#0088cc',
+		fontSize: 15,
+		fontWeight: '600',
+	},
+	productCard: {
+		backgroundColor: '#ffffff',
+		borderColor: '#e2e8f0',
+		borderRadius: 12,
+		borderWidth: 1,
+		overflow: 'hidden',
+	},
+	productImage: {
+		width: '100%',
+		height: 320,
+		backgroundColor: '#f1f5f9',
+	},
+	imagePlaceholder: {
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+	placeholderText: {
+		color: '#64748b',
+		fontSize: 14,
+	},
+	productDetails: {
+		padding: 20,
+		gap: 12,
+	},
+	productName: {
+		color: '#111827',
+		fontSize: 24,
+		fontWeight: '700',
+	},
+	productDescription: {
+		color: '#475569',
+		fontSize: 16,
+		lineHeight: 24,
+	},
+	productStatus: {
+		color: '#475569',
+		fontSize: 15,
+		fontWeight: '600',
+	},
+	inventoryCount: {
+		color: '#475569',
+		fontSize: 15,
+	},
+	productPrice: {
+		color: '#111827',
+		fontSize: 20,
+		fontWeight: '700',
+	},
+});

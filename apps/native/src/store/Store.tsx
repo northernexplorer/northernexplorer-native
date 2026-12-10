@@ -1,8 +1,9 @@
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Link} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
-import {useApiFetch} from '~/core/useApiFetch';
 import {useState} from 'react';
+import {useApiFetch} from '~/core/useApiFetch';
 
 export function Store() {
 	const [listWidth, setListWidth] = useState(0);
@@ -35,33 +36,39 @@ export function Store() {
 					}}
 				>
 					{data.map(product => (
-						<View key={product.id} style={[styles.productCard, {width: cardWidth}]}>
-							{product.imageUrl ? (
-								<Image
-									source={{uri: product.imageUrl}}
-									style={styles.productImage}
-									resizeMode="cover"
-									accessibilityLabel={`${product.name} product image`}
-								/>
-							) : (
-								<View style={[styles.productImage, styles.imagePlaceholder]}>
-									<Text style={styles.placeholderText}>Image Coming Soon</Text>
+						<Link href={`/store/${product.id}`} asChild key={product.id}>
+							<Pressable
+								style={StyleSheet.flatten([styles.productCard, {width: cardWidth}])}
+								accessibilityRole="link"
+								accessibilityLabel={`${product.name}, view product details`}
+							>
+								{product.imageUrl ? (
+									<Image
+										source={{uri: product.imageUrl}}
+										style={styles.productImage}
+										resizeMode="cover"
+										accessibilityLabel={`${product.name} product image`}
+									/>
+								) : (
+									<View style={[styles.productImage, styles.imagePlaceholder]}>
+										<Text style={styles.placeholderText}>Image Coming Soon</Text>
+									</View>
+								)}
+								<View style={styles.productDetails}>
+									<Text style={styles.productName}>{product.name}</Text>
+									<Text style={styles.productDescription}>{product.description}</Text>
+									<Text style={styles.productStatus}>Status: {product.status}</Text>
+									{product.status === StatusEnum.InStock && (
+										<Text style={styles.inventoryCount}>Items in stock: {product.inventoryCount}</Text>
+									)}
+									{product.status !== StatusEnum.ComingSoon && (
+										<Text style={styles.productPrice}>
+											{product.currencyCode} {product.price}
+										</Text>
+									)}
 								</View>
-							)}
-							<View style={styles.productDetails}>
-								<Text style={styles.productName}>{product.name}</Text>
-								<Text style={styles.productDescription}>{product.description}</Text>
-								<Text style={styles.productStatus}>Status: {product.status}</Text>
-								{product.status === StatusEnum.InStock && (
-									<Text style={styles.inventoryCount}>Items in stock: {product.inventoryCount}</Text>
-								)}
-								{product.status !== StatusEnum.ComingSoon && (
-									<Text style={styles.productPrice}>
-										{product.currencyCode} {product.price}
-									</Text>
-								)}
-							</View>
-						</View>
+							</Pressable>
+						</Link>
 					))}
 				</View>
 			)}
