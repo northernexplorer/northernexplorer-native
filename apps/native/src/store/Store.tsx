@@ -5,7 +5,10 @@ import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 
 export function Store() {
+	const [listWidth, setListWidth] = React.useState(0);
 	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {});
+	const columnCount = Math.max(1, Math.min(3, Math.floor((listWidth + 16) / 236)));
+	const cardWidth = listWidth > 0 ? (listWidth - 16 * (columnCount - 1)) / columnCount : '100%';
 
 	if (loading) return <Spinner />;
 
@@ -25,9 +28,14 @@ export function Store() {
 			{data.length === 0 ? (
 				<Text style={styles.emptyMessage}>There are no products available right now.</Text>
 			) : (
-				<View style={styles.productList}>
+				<View
+					style={styles.productList}
+					onLayout={({nativeEvent: {layout}}) => {
+						setListWidth(currentWidth => (currentWidth === layout.width ? currentWidth : layout.width));
+					}}
+				>
 					{data.map(product => (
-						<View key={product.id} style={styles.productCard}>
+						<View key={product.id} style={[styles.productCard, {width: cardWidth}]}>
 							{product.imageUrl ? (
 								<Image
 									source={{uri: product.imageUrl}}
@@ -37,14 +45,16 @@ export function Store() {
 								/>
 							) : (
 								<View style={[styles.productImage, styles.imagePlaceholder]}>
-									<Text style={styles.placeholderText}>Image unavailable</Text>
+									<Text style={styles.placeholderText}>Image Coming Soon</Text>
 								</View>
 							)}
 							<View style={styles.productDetails}>
 								<Text style={styles.productName}>{product.name}</Text>
 								<Text style={styles.productDescription}>{product.description}</Text>
 								<Text style={styles.productStatus}>Status: {product.status}</Text>
-								<Text style={styles.inventoryCount}>Items in stock: {product.inventoryCount}</Text>
+								{product.status === StatusEnum.InStock && (
+									<Text style={styles.inventoryCount}>Items in stock: {product.inventoryCount}</Text>
+								)}
 								{product.status !== StatusEnum.ComingSoon && (
 									<Text style={styles.productPrice}>
 										{product.currencyCode} {product.price}
@@ -84,6 +94,9 @@ const styles = StyleSheet.create({
 		fontWeight: '600',
 	},
 	productList: {
+		width: '100%',
+		flexDirection: 'row',
+		flexWrap: 'wrap',
 		gap: 16,
 	},
 	productCard: {
