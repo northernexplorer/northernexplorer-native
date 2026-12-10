@@ -1,11 +1,11 @@
-import React from 'react';
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
+import {useState} from 'react';
 
 export function Store() {
-	const [listWidth, setListWidth] = React.useState(0);
+	const [listWidth, setListWidth] = useState(0);
 	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {});
 	const columnCount = Math.max(1, Math.min(3, Math.floor((listWidth + 16) / 236)));
 	const cardWidth = listWidth > 0 ? (listWidth - 16 * (columnCount - 1)) / columnCount : '100%';
