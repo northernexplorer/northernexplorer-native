@@ -31,7 +31,7 @@ export class SubscriptionLevelRepository extends BaseRepository<SubscriptionLeve
 				changeMapStyle: ['Pathfinder', 'Trailblazer', 'Pioneer', 'Legend'].includes(subscriptionLevel.name),
 				useRemoteDifficulty: ['Pathfinder', 'Trailblazer', 'Pioneer', 'Legend'].includes(subscriptionLevel.name),
 				useDistanceScale: ['Pathfinder', 'Trailblazer', 'Pioneer', 'Legend'].includes(subscriptionLevel.name),
-				disableMapClustering: ['Explorer', 'Trailblazer', 'Pioneer'].includes(subscriptionLevel.name),
+				disableMapClustering: ['Pathfinder', 'Trailblazer', 'Pioneer', 'Legend'].includes(subscriptionLevel.name),
 			},
 		};
 	}
