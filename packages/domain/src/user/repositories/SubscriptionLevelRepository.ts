@@ -10,8 +10,8 @@ export class SubscriptionLevelRepository extends BaseRepository<SubscriptionLeve
 		return this.findOneOrFail({name});
 	}
 
-	async getAll() {
-		return this.find({enabled: true}, {orderBy: {cost: 'asc'}});
+	async getAll(includeDisabled = false) {
+		return this.find(includeDisabled ? {} : {enabled: true}, {orderBy: {cost: 'asc'}});
 	}
 
 	getByGoogleProductId(productId: string) {
