@@ -1,4 +1,4 @@
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, Text} from 'react-native';
 import React from 'react';
 import {router} from 'expo-router';
 import {useDispatch} from 'react-redux';
@@ -8,6 +8,7 @@ import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {clearAuthentication} from '~/user/state/authentication/authenticationSlice';
 import {clearSubscription} from '~/user/state/subscription';
+import {ProfileSection} from '~/user/Profile/components/ProfileSection';
 
 type Props = {
 	username: string;
@@ -51,17 +52,19 @@ export function Other({username}: Props) {
 	};
 
 	return (
-		<View style={styles.container}>
-			<Pressable
-				style={({pressed}) => [styles.negativeButton, (pressed || loading) && {opacity: 0.7}]}
-				onPress={handleDeletePress}
-				disabled={loading}
-				accessibilityRole="button"
-				accessibilityLabel={`Delete account for ${username}`}
-				accessibilityHint="Double tap to open confirmation dialog for deleting this account"
-			>
-				<Text style={styles.negativeButtonText}>{loading ? 'Deleting...' : 'Delete Account'}</Text>
-			</Pressable>
-		</View>
+		<>
+			<ProfileSection title="Delete account" description="Permanently remove your account and its associated profile information.">
+				<Pressable
+					style={({pressed}) => [styles.negativeButton, (pressed || loading) && {opacity: 0.7}, {marginTop: 16}]}
+					onPress={handleDeletePress}
+					disabled={loading}
+					accessibilityRole="button"
+					accessibilityLabel={`Delete account for ${username}`}
+					accessibilityHint="Double tap to open confirmation dialog for deleting this account"
+				>
+					<Text style={styles.negativeButtonText}>{loading ? 'Deleting...' : 'Delete Account'}</Text>
+				</Pressable>
+			</ProfileSection>
+		</>
 	);
 }
