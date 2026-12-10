@@ -3,7 +3,7 @@ import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, V
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {PointOfInterestTypeEnum, RolesEnum, VisitedFilterEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {DestinationCard} from '~/location/DestinationList/DestinationCard';
 import {useMap} from '~/location/state/map/useMap';
 import {usePermissions} from '~/user/state/subscription';

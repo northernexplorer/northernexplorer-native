@@ -2,7 +2,7 @@ import {View, Text} from 'react-native';
 import {ComponentType, Suspense} from 'react';
 import {useCity} from '~/location/state/city/useCity';
 import {useLocation} from '~/location/state/location/useLocation';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 
 interface Props {
 	components?: ComponentType[];

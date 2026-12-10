@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {GetParams, NonEmptyCategory, ROUTES} from '@northernexplorer/types';
 import {apiClient, ApiClientOptions} from '~/core/apiClient';
 import {alertStore} from '~/core/alertStore';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 
 export function useApiMutation<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K]>(
 	category: C,

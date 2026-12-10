@@ -9,7 +9,7 @@ import {ScrollContext} from './ScrollContext';
 import {Sidebar} from '~/layout/Layout/components/Sidebar';
 import {Navigation} from '~/layout/Layout/components/Navigation';
 import {Footer} from '~/layout/Layout/components/Footer';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {Offline} from '~/layout/Layout/components/Offline';
 import {Update} from '~/layout/Layout/components/Update';
 import {NotificationProvider} from '~/system/NotificationContext';
