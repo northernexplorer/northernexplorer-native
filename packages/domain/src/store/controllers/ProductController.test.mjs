@@ -3,7 +3,18 @@ import {test} from 'node:test';
 import {ProductController} from './ProductController.ts';
 
 test('returns the public product listing from its repository', async () => {
-	const products = [{id: 'product-1', name: 'Compass', description: 'Trail compass', price: '19.90', currencyCode: 'CAD', imageUrl: null}];
+	const products = [
+		{
+			id: 'product-1',
+			name: 'Compass',
+			description: 'Trail compass',
+			price: '19.90',
+			currencyCode: 'CAD',
+			imageUrl: null,
+			status: 'Coming Soon',
+			inventoryCount: 0,
+		},
+	];
 	let calls = 0;
 	const controller = new ProductController({
 		product: {

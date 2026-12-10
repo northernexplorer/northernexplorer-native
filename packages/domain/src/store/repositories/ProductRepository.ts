@@ -7,7 +7,7 @@ export class ProductRepository extends BaseRepository<Product> {
 		return this.find(
 			{},
 			{
-				fields: ['id', 'name', 'description', 'price', 'currencyCode', 'imageUrl'],
+				fields: ['id', 'name', 'description', 'price', 'currencyCode', 'imageUrl', 'status', 'inventoryCount'],
 				orderBy: {name: 'asc', id: 'asc'},
 			},
 		);

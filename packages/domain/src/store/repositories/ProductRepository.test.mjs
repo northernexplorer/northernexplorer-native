@@ -4,7 +4,18 @@ import {ProductRepository} from './ProductRepository.ts';
 
 test('lists products in a deterministic order without converting decimal prices', async () => {
 	const repository = Object.create(ProductRepository.prototype);
-	const products = [{id: 'product-1', name: 'Compass', description: 'Trail compass', price: '19.90', currencyCode: 'CAD', imageUrl: null}];
+	const products = [
+		{
+			id: 'product-1',
+			name: 'Compass',
+			description: 'Trail compass',
+			price: '19.90',
+			currencyCode: 'CAD',
+			imageUrl: null,
+			status: 'Coming Soon',
+			inventoryCount: 0,
+		},
+	];
 	let findArguments;
 	repository.find = async (...args) => {
 		findArguments = args;
@@ -17,7 +28,7 @@ test('lists products in a deterministic order without converting decimal prices'
 	assert.deepEqual(findArguments, [
 		{},
 		{
-			fields: ['id', 'name', 'description', 'price', 'currencyCode', 'imageUrl'],
+			fields: ['id', 'name', 'description', 'price', 'currencyCode', 'imageUrl', 'status', 'inventoryCount'],
 			orderBy: {name: 'asc', id: 'asc'},
 		},
 	]);

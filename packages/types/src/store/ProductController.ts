@@ -1,3 +1,10 @@
+export enum StatusEnum {
+	InStock = 'In Stock',
+	Unavailable = 'Unavailable',
+	BackOrder = 'Back Order',
+	ComingSoon = 'Coming Soon',
+}
+
 export type ProductType = {
 	id: string;
 	name: string;
@@ -5,6 +12,8 @@ export type ProductType = {
 	price: string;
 	currencyCode: string;
 	imageUrl: string | null;
+	status: StatusEnum;
+	inventoryCount: number;
 };
 
 export const ProductController = {

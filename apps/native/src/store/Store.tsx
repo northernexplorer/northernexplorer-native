@@ -1,5 +1,6 @@
 import React from 'react';
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 
@@ -42,9 +43,13 @@ export function Store() {
 							<View style={styles.productDetails}>
 								<Text style={styles.productName}>{product.name}</Text>
 								<Text style={styles.productDescription}>{product.description}</Text>
-								<Text style={styles.productPrice}>
-									{product.currencyCode} {product.price}
-								</Text>
+								<Text style={styles.productStatus}>Status: {product.status}</Text>
+								<Text style={styles.inventoryCount}>Items in stock: {product.inventoryCount}</Text>
+								{product.status !== StatusEnum.ComingSoon && (
+									<Text style={styles.productPrice}>
+										{product.currencyCode} {product.price}
+									</Text>
+								)}
 							</View>
 						</View>
 					))}
@@ -114,6 +119,15 @@ const styles = StyleSheet.create({
 		color: '#475569',
 		fontSize: 14,
 		lineHeight: 20,
+	},
+	productStatus: {
+		color: '#475569',
+		fontSize: 14,
+		fontWeight: '600',
+	},
+	inventoryCount: {
+		color: '#475569',
+		fontSize: 14,
 	},
 	productPrice: {
 		color: '#111827',
