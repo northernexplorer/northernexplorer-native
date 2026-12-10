@@ -2,6 +2,7 @@ import {location} from './location';
 import {environment} from './environment';
 import {user} from './user';
 import {system} from './system';
+import {store} from './store';
 export interface ApiMethod<P = unknown, R = unknown> {
 	params: P;
 	response: R;
@@ -19,6 +20,7 @@ export const ROUTES = {
 	environment,
 	location,
 	system,
+	store,
 	user,
 } as const satisfies RouteSchema;
 

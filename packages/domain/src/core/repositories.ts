@@ -12,9 +12,9 @@ import {
 	Organization,
 	OrganizationRepository,
 	PointOfInterest,
+	PointOfInterestList,
 	PointOfInterestListItem,
 	PointOfInterestListItemRepository,
-	PointOfInterestList,
 	PointOfInterestListRepository,
 	PointOfInterestRepository,
 	PointOfInterestSuggestion,
@@ -45,6 +45,7 @@ import {
 } from '../user';
 import {Article, ArticleRepository, Notification, NotificationRepository, Report, ReportRepository} from '../system';
 import {SubscriptionFeature} from '../user/entities/SubscriptionFeature';
+import {Product, ProductRepository} from '../store';
 
 export type Repositories = ReturnType<typeof repositories>;
 
@@ -74,5 +75,6 @@ export function repositories(em: EntityManager) {
 		user: new UserRepository(em, User),
 		userService: new UserServiceRepository(em, UserService),
 		weather: new WeatherRepository(em, WeatherCache),
+		product: new ProductRepository(em, Product),
 	};
 }

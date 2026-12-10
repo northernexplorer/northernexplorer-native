@@ -1,0 +1,123 @@
+import React from 'react';
+import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Spinner} from '@northernexplorer/tools-web';
+import {useApiFetch} from '~/core/useApiFetch';
+
+export function Store() {
+	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {});
+
+	if (loading) return <Spinner />;
+
+	if (data === null) {
+		return (
+			<View style={styles.stateContainer}>
+				<Text style={styles.emptyMessage}>Products couldn't be loaded.</Text>
+				<Pressable onPress={() => void refetch()} accessibilityRole="button">
+					<Text style={styles.retryText}>Try again</Text>
+				</Pressable>
+			</View>
+		);
+	}
+
+	return (
+		<ScrollView contentContainerStyle={styles.container}>
+			{data.length === 0 ? (
+				<Text style={styles.emptyMessage}>There are no products available right now.</Text>
+			) : (
+				<View style={styles.productList}>
+					{data.map(product => (
+						<View key={product.id} style={styles.productCard}>
+							{product.imageUrl ? (
+								<Image
+									source={{uri: product.imageUrl}}
+									style={styles.productImage}
+									resizeMode="cover"
+									accessibilityLabel={`${product.name} product image`}
+								/>
+							) : (
+								<View style={[styles.productImage, styles.imagePlaceholder]}>
+									<Text style={styles.placeholderText}>Image unavailable</Text>
+								</View>
+							)}
+							<View style={styles.productDetails}>
+								<Text style={styles.productName}>{product.name}</Text>
+								<Text style={styles.productDescription}>{product.description}</Text>
+								<Text style={styles.productPrice}>
+									{product.currencyCode} {product.price}
+								</Text>
+							</View>
+						</View>
+					))}
+				</View>
+			)}
+		</ScrollView>
+	);
+}
+
+const styles = StyleSheet.create({
+	container: {
+		width: '100%',
+		maxWidth: 800,
+		alignSelf: 'center',
+		paddingHorizontal: 20,
+		paddingVertical: 24,
+		gap: 16,
+	},
+	stateContainer: {
+		padding: 24,
+		alignItems: 'center',
+		gap: 12,
+	},
+	emptyMessage: {
+		color: '#64748b',
+		fontSize: 16,
+		textAlign: 'center',
+	},
+	retryText: {
+		color: '#0088cc',
+		fontSize: 15,
+		fontWeight: '600',
+	},
+	productList: {
+		gap: 16,
+	},
+	productCard: {
+		backgroundColor: '#ffffff',
+		borderColor: '#e2e8f0',
+		borderRadius: 12,
+		borderWidth: 1,
+		overflow: 'hidden',
+	},
+	productImage: {
+		width: '100%',
+		height: 220,
+		backgroundColor: '#f1f5f9',
+	},
+	imagePlaceholder: {
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+	placeholderText: {
+		color: '#64748b',
+		fontSize: 14,
+	},
+	productDetails: {
+		padding: 16,
+		gap: 8,
+	},
+	productName: {
+		color: '#111827',
+		fontSize: 18,
+		fontWeight: '700',
+	},
+	productDescription: {
+		color: '#475569',
+		fontSize: 14,
+		lineHeight: 20,
+	},
+	productPrice: {
+		color: '#111827',
+		fontSize: 16,
+		fontWeight: '700',
+	},
+});
