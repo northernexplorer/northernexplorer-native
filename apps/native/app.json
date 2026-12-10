@@ -10,7 +10,10 @@
 		"ios": {
 			"supportsTablet": true,
 			"bundleIdentifier": "org.northernexplorer.app",
-			"associatedDomains": ["applinks:northernexplorer.org"]
+			"associatedDomains": ["applinks:northernexplorer.org"],
+			"infoPlist": {
+				"NSPhotoLibraryUsageDescription": "Allow Northern Explorer to access your photos so you can select images to upload."
+			}
 		},
 		"android": {
 			"intentFilters": [
@@ -47,7 +50,11 @@
 			"favicon": "./assets/favicon.png"
 		},
 		"extra": {
-			"router": {},
+			"router": {
+				"asyncRoutes": {
+					"web": false
+				}
+			},
 			"eas": {
 				"projectId": "03aa8d6a-1e97-407b-b899-ca055989cd8a"
 			}
@@ -70,7 +77,7 @@
 			[
 				"expo-location",
 				{
-					"locationWhenInUsePermission": "Allow Northern Explorer to access your location."
+					"locationWhenInUsePermission": "Allow Northern Explorer to access your location to show your position on the map and find nearby points of interest."
 				}
 			],
 			"@maplibre/maplibre-react-native",

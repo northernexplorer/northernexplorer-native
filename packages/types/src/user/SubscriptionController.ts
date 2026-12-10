@@ -1,6 +1,7 @@
 import {GenericResponseType} from '../GenericResponseType';
 
 export type SubscriptionParams = {username: string};
+export type SetSubscriptionLevelParams = {username: string; subscriptionLevelId: string};
 export type PermissionResponse = {
 	navigation: {
 		useCompass: boolean;
@@ -51,6 +52,10 @@ export const SubscriptionController = {
 	},
 	revenueCatUpgrade: {
 		params: {} as RevenueCatParams,
+		response: {} as GenericResponseType,
+	},
+	setSubscriptionLevel: {
+		params: {} as SetSubscriptionLevelParams,
 		response: {} as GenericResponseType,
 	},
 };

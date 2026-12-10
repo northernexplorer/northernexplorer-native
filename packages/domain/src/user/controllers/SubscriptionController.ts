@@ -35,6 +35,22 @@ export class SubscriptionController extends BaseController {
 		return {subscription, subscriptionLevel};
 	}
 
+	async setSubscriptionLevel(params: Params<Route<'setSubscriptionLevel'>>, auth?: AuthContext): Promise<Response<Route<'setSubscriptionLevel'>>> {
+		this.permissionService.canAccessAdmin(auth);
+
+		const user = await this.repos.user.getByUsername(params.username);
+		const subscription = await this.repos.subscription.getById(user.subscription.id);
+
+		const subscriptionLevel = await this.repos.subscriptionLevel.getById(params.subscriptionLevelId);
+
+		subscription.subscriptionLevel = subscriptionLevel;
+		subscription.renewalDate = null;
+		subscription.isManual = true;
+		await this.flush();
+
+		return {success: true};
+	}
+
 	async revenueCatUpgrade(params: Params<Route<'revenueCatUpgrade'>>) {
 		if (params.secret !== getDomainConfig().REVENUE_CAT_ACCESS_CODE) throw new Error('Unauthorized');
 		if (!params.event) throw new Error('Invalid webhook payload');
@@ -45,6 +61,7 @@ export class SubscriptionController extends BaseController {
 
 		const user = await this.repos.user.getByUsername(username);
 		const userSubscription = await this.repos.subscription.getById(user.subscription.id);
+		if (userSubscription.isManual && type !== 'INITIAL_PURCHASE') return {success: true};
 
 		const now = new Date();
 
@@ -54,6 +71,7 @@ export class SubscriptionController extends BaseController {
 			case 'PRODUCT_CHANGE':
 			case 'UNCANCELLATION': {
 				if (!productId) break;
+				userSubscription.isManual = false;
 				const baseProductId = productId.split(':')[0];
 				const level = await this.repos.subscriptionLevel.getByGoogleProductId(baseProductId);
 				const expirationDate = expirationAtMs
@@ -63,7 +81,7 @@ export class SubscriptionController extends BaseController {
 				userSubscription.subscriptionLevel = level;
 				userSubscription.startDate = now;
 
-				userSubscription.renewalDate = expirationDate;
+				userSubscription.renewalDate = level.name === 'Core' ? null : expirationDate;
 				break;
 			}
 

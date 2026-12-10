@@ -8,7 +8,7 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsOffline} from '~/core/ConnectivityProvider';
 
 interface TopImagesWidgetProps {
-	data: ImageType[];
+	data: Pick<ImageType, 'id' | 'url' | 'processed'>[];
 }
 
 export function TopImagesWidget({data}: TopImagesWidgetProps) {

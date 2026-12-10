@@ -1,9 +1,10 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {AvatarDetails, AvatarHeaderType} from '@northernexplorer/types';
+import {serialize, Serialized} from '~/core/serialize';
 
 type AvatarCacheEntry = {
-	details?: AvatarDetails;
-	avatar: AvatarHeaderType | null;
+	details?: Serialized<AvatarDetails>;
+	avatar: Serialized<AvatarHeaderType> | null;
 	revision: number;
 };
 
@@ -23,31 +24,47 @@ const avatarSlice = createSlice({
 	name: 'avatar',
 	initialState,
 	reducers: {
-		cacheAvatarDetails(state, action: PayloadAction<{username: string; details: AvatarDetails; expectedRevision: number}>) {
-			const {username, details, expectedRevision} = action.payload;
-			const key = normalizeUsername(username);
-			if (!key) return;
+		cacheAvatarDetails: {
+			reducer(state, action: PayloadAction<Serialized<{username: string; details: AvatarDetails; expectedRevision: number}>>) {
+				const {username, details, expectedRevision} = action.payload;
+				const key = normalizeUsername(username);
+				if (!key) return;
 
-			const current = state.byUsername[key];
-			if ((current?.revision ?? 0) !== expectedRevision) return;
+				const current = state.byUsername[key];
+				if ((current?.revision ?? 0) !== expectedRevision) return;
 
-			state.byUsername[key] = {
-				details,
-				avatar: details.avatar ?? null,
-				revision: expectedRevision + 1,
-			};
+				state.byUsername[key] = {
+					details,
+					avatar: details.avatar ?? null,
+					revision: expectedRevision + 1,
+				};
+			},
+			prepare(payload: {username: string; details: AvatarDetails; expectedRevision: number}) {
+				return {payload: serialize(payload)};
+			},
 		},
-		updateCachedAvatar(state, action: PayloadAction<{username: string; avatar?: AvatarHeaderType}>) {
-			const {username, avatar} = action.payload;
-			const key = normalizeUsername(username);
-			if (!key) return;
+		updateCachedAvatar: {
+			reducer(state, action: PayloadAction<Serialized<{username: string; avatar?: AvatarHeaderType}>>) {
+				const {username, avatar} = action.payload;
+				const key = normalizeUsername(username);
+				if (!key) return;
 
-			const current = state.byUsername[key];
-			state.byUsername[key] = {
-				details: current?.details ? {...current.details, avatar} : undefined,
-				avatar: avatar ?? null,
-				revision: (current?.revision ?? 0) + 1,
-			};
+				const current = state.byUsername[key];
+				let details = current?.details ? {...current.details} : undefined;
+				if (details) {
+					if (avatar) details.avatar = avatar;
+					else delete details.avatar;
+				}
+
+				state.byUsername[key] = {
+					...(details ? {details} : {}),
+					avatar: avatar ?? null,
+					revision: (current?.revision ?? 0) + 1,
+				};
+			},
+			prepare(payload: {username: string; avatar?: AvatarHeaderType}) {
+				return {payload: serialize(payload)};
+			},
 		},
 	},
 });

@@ -1,8 +1,9 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {LunarCycleType} from '@northernexplorer/types';
+import {serialize, Serialized} from '~/core/serialize';
 
 type LunarState = {
-	data: LunarCycleType | null;
+	data: Serialized<LunarCycleType> | null;
 	loading: boolean;
 	error: string | null;
 	lastUpdated: number | null;
@@ -19,10 +20,15 @@ const lunarSlice = createSlice({
 	name: 'lunar',
 	initialState,
 	reducers: {
-		setLunar(state, action: PayloadAction<LunarCycleType>) {
-			state.data = action.payload;
-			state.lastUpdated = Date.now();
-			state.error = null;
+		setLunar: {
+			reducer(state, action: PayloadAction<Serialized<LunarCycleType>>) {
+				state.data = action.payload;
+				state.lastUpdated = Date.now();
+				state.error = null;
+			},
+			prepare(data: LunarCycleType) {
+				return {payload: serialize(data)};
+			},
 		},
 		setLunarLoading(state, action: PayloadAction<boolean>) {
 			state.loading = action.payload;

@@ -1,12 +1,11 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {useDispatch} from 'react-redux';
-import MapGL, {Layer, Marker, Source, useControl} from 'react-map-gl/maplibre';
+import MapGL, {Layer, Marker, Source, useControl, MapRef} from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {useRouter} from 'expo-router';
 import {getUrlSafeString} from '@northernexplorer/tools-web';
 import {BBox} from 'geojson';
-import {MapRef} from 'react-map-gl/mapbox-legacy';
 import Supercluster from 'supercluster';
 import {MapViewProps} from '../Map';
 import {calculateDistance, formatDistance} from '../distance';

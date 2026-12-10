@@ -1,5 +1,7 @@
+import {lazy} from 'react';
 import {Layout} from '~/layout/Layout';
-import {SupportDetails} from '~/system/SupportDetails';
+
+const SupportDetails = lazy(() => import('~/system/SupportDetails').then(module => ({default: module.SupportDetails})));
 
 export default function () {
 	return <Layout Content={SupportDetails} title="Support Details" displayTitle={false} contentOwnsBrowserTitle />;

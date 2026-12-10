@@ -1,5 +1,5 @@
 import {View, Text} from 'react-native';
-import {ComponentType} from 'react';
+import {ComponentType, Suspense} from 'react';
 import {useCity} from '~/location/state/city/useCity';
 import {useLocation} from '~/location/state/location/useLocation';
 import {useIsOffline} from '~/core/ConnectivityProvider';
@@ -15,7 +15,9 @@ export function Sidebar({components}: Props) {
 
 	return (
 		<View style={{flex: 1, padding: 20}}>
-			<View style={{flex: 1}}>{!isOffline && components?.map((Component, index) => <Component key={index} />)}</View>
+			<View style={{flex: 1}}>
+				<Suspense fallback={null}>{!isOffline && components?.map((Component, index) => <Component key={index} />)}</Suspense>
+			</View>
 
 			<View
 				style={{

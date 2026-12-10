@@ -2,6 +2,7 @@ import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {PointOfInterestTypeEnum, VisitedFilterEnum} from '@northernexplorer/types';
 import {baseLayers} from '~/location/Map/baseLayers';
 import {COST_OPTIONS} from '~/location/PointOfInterestDetails/components/reviewOptions';
+import {serialize, Serialized} from '~/core/serialize';
 
 export interface MapRasterSource {
 	type: 'raster';
@@ -27,8 +28,8 @@ export interface MapStyleObject {
 }
 
 export interface MapState {
-	baseLayer: MapStyleObject;
-	selectedPoiTypes: PointOfInterestTypeEnum[];
+	baseLayer: Serialized<MapStyleObject>;
+	selectedPoiTypes: Serialized<PointOfInterestTypeEnum[]>;
 	visitedFilter: VisitedFilterEnum;
 	minRating: number | null;
 	minDifficultyIndex: number;
@@ -62,11 +63,21 @@ export const mapSlice = createSlice({
 	name: 'map',
 	initialState,
 	reducers: {
-		setBaseLayer: (state, action: PayloadAction<MapStyleObject>) => {
-			state.baseLayer = action.payload;
+		setBaseLayer: {
+			reducer: (state, action: PayloadAction<Serialized<MapStyleObject>>) => {
+				state.baseLayer = action.payload;
+			},
+			prepare(baseLayer: MapStyleObject) {
+				return {payload: serialize(baseLayer)};
+			},
 		},
-		setPoiTypes: (state, action: PayloadAction<PointOfInterestTypeEnum[]>) => {
-			state.selectedPoiTypes = action.payload;
+		setPoiTypes: {
+			reducer: (state, action: PayloadAction<Serialized<PointOfInterestTypeEnum[]>>) => {
+				state.selectedPoiTypes = action.payload;
+			},
+			prepare(poiTypes: PointOfInterestTypeEnum[]) {
+				return {payload: serialize(poiTypes)};
+			},
 		},
 		setVisitedFilter: (state, action: PayloadAction<VisitedFilterEnum>) => {
 			state.visitedFilter = action.payload;
@@ -89,9 +100,14 @@ export const mapSlice = createSlice({
 		setMaxCostLevel: (state, action: PayloadAction<number>) => {
 			state.maxCostIndex = action.payload;
 		},
-		setSelectedListFilter: (state, action: PayloadAction<{userId: string; listIds: string[]}>) => {
-			state.selectedListIds = action.payload.listIds;
-			state.listFilterUserId = action.payload.userId;
+		setSelectedListFilter: {
+			reducer: (state, action: PayloadAction<Serialized<{userId: string; listIds: string[]}>>) => {
+				state.selectedListIds = action.payload.listIds;
+				state.listFilterUserId = action.payload.userId;
+			},
+			prepare(filter: {userId: string; listIds: string[]}) {
+				return {payload: serialize(filter)};
+			},
 		},
 		setCostLevel: (state, action: PayloadAction<number>) => {
 			state.maxCostIndex = action.payload;

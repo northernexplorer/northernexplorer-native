@@ -1,6 +1,7 @@
 import {Pressable, Text, View} from 'react-native';
 import {formatMoney, Spinner} from '@northernexplorer/tools-web';
 import {Link} from 'expo-router';
+import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -11,9 +12,11 @@ type Props = {
 export function Subscription({username}: Props) {
 	const authentication = useAuthentication();
 	const isOwner = authentication?.username === username;
+	const isAdmin = authentication?.roles?.includes(RolesEnum.Admin) ?? false;
 	const {data, loading} = useApiFetch('user', 'SubscriptionController', 'getByUsername', {
 		username,
 	});
+
 	if (loading || !data) return <Spinner />;
 
 	const ProfileField = ({label, value}: {label: string; value: string}) => (
@@ -32,7 +35,7 @@ export function Subscription({username}: Props) {
 			/>
 			<ProfileField label="Cost" value={formatMoney(data.subscriptionLevel.cost)} />
 			<ProfileField label="Description" value={data.subscriptionLevel.description} />
-			{isOwner && (
+			{(isOwner || isAdmin) && (
 				<Link href={`/user/${username}/change-subscription`} asChild>
 					<Pressable style={styles.button}>
 						<Text style={styles.buttonText}>Change Subscription</Text>

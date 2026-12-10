@@ -26,6 +26,9 @@ export class Subscription {
 	@Property({type: 'datetime', nullable: true})
 	renewalDate?: Date | null;
 
+	@Property({type: 'boolean'})
+	isManual = false;
+
 	constructor(data: SubscriptionInput) {
 		this.subscriptionLevel = data.subscriptionLevel;
 		if (data.startDate) this.startDate = data.startDate;
