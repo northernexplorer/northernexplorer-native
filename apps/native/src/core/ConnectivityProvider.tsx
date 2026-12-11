@@ -1,14 +1,9 @@
-import React, {createContext, useContext, useState, useEffect, useRef} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import {Platform} from 'react-native';
 import {getBuildNumber} from 'react-native-device-info';
 import {apiClient} from '~/core/apiClient';
-
-interface ConnectivityState {
-	isOffline: boolean;
-	isRequiredAppUpdate: boolean;
-}
-const ConnectivityContext = createContext<ConnectivityState | undefined>(undefined);
+import {ConnectivityContext} from '~/core/ConnectivityContext';
 
 export function ConnectivityProvider({children}: {children: React.ReactNode}) {
 	const [isDeviceConnected, setIsDeviceConnected] = useState(true);
@@ -74,11 +69,3 @@ export function ConnectivityProvider({children}: {children: React.ReactNode}) {
 
 	return <ConnectivityContext.Provider value={{isOffline, isRequiredAppUpdate}}>{children}</ConnectivityContext.Provider>;
 }
-
-export const useIsOffline = () => {
-	const context = useContext(ConnectivityContext);
-	if (context === undefined) {
-		throw new Error('useIsOffline must be used within a ConnectivityProvider');
-	}
-	return context;
-};

@@ -57,6 +57,7 @@ export function Map() {
 		selectedListIds: storedSelectedListIds,
 		listFilterUserId,
 		showDrafts,
+		clusteringEnabled,
 		measuring,
 	} = useMap();
 	const coords = useLocation();
@@ -69,6 +70,8 @@ export function Map() {
 	const canAccessRemoteDifficulty = permissions?.navigation.useRemoteDifficulty ?? false;
 	const canUseDistanceScale = permissions?.navigation.useDistanceScale ?? false;
 	const canChangeMapStyle = permissions?.navigation.changeMapStyle ?? false;
+	const canDisableMapClustering = permissions?.navigation.disableMapClustering ?? false;
+	const shouldClusterMarkers = !canDisableMapClustering || clusteringEnabled;
 	const isMeasuring = canChangeMapStyle && measuring;
 	useEffect(() => {
 		if (!canChangeMapStyle && measuring) dispatch(setMeasuring(false));
@@ -179,7 +182,7 @@ export function Map() {
 	const {clusters, supercluster} = useSupercluster<PointOfInterestProperties, Point>({
 		points,
 		bounds,
-		zoom,
+		zoom: shouldClusterMarkers ? zoom : 21,
 		options: {radius: 75, maxZoom: 20},
 	});
 

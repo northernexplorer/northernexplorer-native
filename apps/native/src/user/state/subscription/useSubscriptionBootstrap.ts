@@ -17,7 +17,8 @@ export function useSubscriptionBootstrap() {
 	}, [isLoggedIn, data, lastUpdated, dispatch]);
 
 	const isStale = !lastUpdated || Date.now() - lastUpdated > 1000 * 60 * 15;
-	const shouldFetch = isLoggedIn && (!data || isStale);
+	const isMissingMapClusteringPermission = data?.navigation.disableMapClustering === undefined;
+	const shouldFetch = isLoggedIn && (!data || isStale || isMissingMapClusteringPermission);
 
 	const {data: fetchedData, loading, error} = useApiFetch('user', 'SubscriptionController', 'getPermissions', shouldFetch ? {} : null);
 

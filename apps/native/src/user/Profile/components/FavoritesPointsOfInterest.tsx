@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString, IconPicker, ImageView, Spinner} from '@northernexplorer/tools-web';
@@ -12,9 +12,9 @@ import {DIFFICULTY_CONFIG} from '~/location/PointOfInterestDetails/components/re
 import {alertStore} from '~/core/alertStore';
 import {formStore} from '~/core/formStore';
 import {DifficultyLabel} from '~/location/components/DifficultyLabel';
+import {ProfileSection} from '~/user/Profile/components/ProfileSection';
 
 export function FavoritePointsOfInterest() {
-	const {width} = useWindowDimensions();
 	const coords = useLocation();
 	const {
 		data: listData,
@@ -33,8 +33,6 @@ export function FavoritePointsOfInterest() {
 	);
 	const {mutate: unfavoriteMutation} = useApiMutation('location', 'PointOfInterestController', 'unmarkPointOfInterestFavorite');
 	const [removingId, setRemovingId] = useState<string | null>(null);
-
-	const isTwoColumns = width >= 640;
 
 	useEffect(() => {
 		if (selectedListId && !lists.some(list => list.id === selectedListId)) {
@@ -66,6 +64,7 @@ export function FavoritePointsOfInterest() {
 
 	const listSelector = (
 		<View style={listStyles.selectorContainer}>
+			<Text style={listStyles.selectorLabel}>FAVORITE LIST</Text>
 			<View style={listStyles.selectorRow}>
 				<Pressable
 					style={({pressed}) => [listStyles.selectedListTab, pressed && listStyles.selectedListTabPressed]}
@@ -84,9 +83,10 @@ export function FavoritePointsOfInterest() {
 					style={({pressed}) => [listStyles.createButton, pressed && listStyles.createButtonPressed]}
 					onPress={openCreateList}
 					accessibilityRole="button"
-					accessibilityLabel="Create a list"
+					accessibilityLabel="Create a new list"
 				>
-					<Ionicons name="add" size={18} color="#ffffff" />
+					<Ionicons name="add" size={17} color="#ffffff" />
+					<Text style={listStyles.createButtonText}>New list</Text>
 				</Pressable>
 				{selectedList && (
 					<Pressable
@@ -96,37 +96,41 @@ export function FavoritePointsOfInterest() {
 						accessibilityLabel={`Edit ${selectedList.name}`}
 					>
 						<Ionicons name="pencil" size={16} color="#475569" />
+						<Text style={listStyles.editButtonText}>Edit</Text>
 					</Pressable>
 				)}
 			</View>
 			{isListDropdownOpen && (
-				<ScrollView style={listStyles.listDropdown} keyboardShouldPersistTaps="handled">
-					{lists.map(list => {
-						const isSelected = selectedList?.id === list.id;
-						return (
-							<Pressable
-								key={list.id}
-								style={({pressed}) => [
-									listStyles.listOption,
-									isSelected && listStyles.listOptionSelected,
-									pressed && listStyles.listOptionPressed,
-								]}
-								onPress={() => {
-									setSelectedListId(list.id);
-									setIsListDropdownOpen(false);
-								}}
-								accessibilityRole="button"
-								accessibilityState={{selected: isSelected}}
-							>
-								<Ionicons name={list.icon} size={16} color={isSelected ? '#0369a1' : '#64748b'} />
-								<Text style={[listStyles.listOptionText, isSelected && listStyles.listOptionTextSelected]} numberOfLines={1}>
-									{list.name}
-								</Text>
-								{isSelected && <Ionicons name="checkmark" size={17} color="#0284c7" />}
-							</Pressable>
-						);
-					})}
-				</ScrollView>
+				<View style={listStyles.listDropdown}>
+					<Text style={listStyles.dropdownTitle}>Choose a list</Text>
+					<ScrollView style={listStyles.listOptions} keyboardShouldPersistTaps="handled">
+						{lists.map(list => {
+							const isSelected = selectedList?.id === list.id;
+							return (
+								<Pressable
+									key={list.id}
+									style={({pressed}) => [
+										listStyles.listOption,
+										isSelected && listStyles.listOptionSelected,
+										pressed && listStyles.listOptionPressed,
+									]}
+									onPress={() => {
+										setSelectedListId(list.id);
+										setIsListDropdownOpen(false);
+									}}
+									accessibilityRole="button"
+									accessibilityState={{selected: isSelected}}
+								>
+									<Ionicons name={list.icon} size={16} color={isSelected ? '#0369a1' : '#64748b'} />
+									<Text style={[listStyles.listOptionText, isSelected && listStyles.listOptionTextSelected]} numberOfLines={1}>
+										{list.name}
+									</Text>
+									{isSelected && <Ionicons name="checkmark-circle" size={18} color="#0284c7" />}
+								</Pressable>
+							);
+						})}
+					</ScrollView>
+				</View>
 			)}
 		</View>
 	);
@@ -199,19 +203,29 @@ export function FavoritePointsOfInterest() {
 		return (
 			<>
 				{listSelector}
-				<View style={styles.emptyContainer}>
-					<View style={styles.emptyIconCircle}>
-						<Ionicons name={selectedList?.isDefault ? 'heart-outline' : 'list-outline'} size={38} color="#0284c7" />
+				<ProfileSection
+					title="Saved places"
+					description="Destinations you have saved to your lists."
+					headerAccessory={
+						<View style={styles.countBadge}>
+							<Text style={styles.countBadgeText}>0 places</Text>
+						</View>
+					}
+				>
+					<View style={styles.emptyContainer}>
+						<View style={styles.emptyIconCircle}>
+							<Ionicons name={selectedList?.isDefault ? 'heart-outline' : 'list-outline'} size={30} color="#0284c7" />
+						</View>
+						<Text style={styles.emptyTitle}>Nothing saved to this list yet</Text>
+						<Text style={styles.emptySubtitle}>Save destinations to this list to keep them handy for your next adventure.</Text>
+						<Link href="/destinations" asChild>
+							<Pressable style={({pressed}) => [styles.exploreButton, pressed && styles.exploreButtonPressed]}>
+								<Ionicons name="compass-outline" size={17} color="#ffffff" />
+								<Text style={styles.exploreButtonText}>Explore Destinations</Text>
+							</Pressable>
+						</Link>
 					</View>
-					<Text style={styles.emptyTitle}>No Destinations in {selectedList?.name ?? 'this list'} Yet</Text>
-					<Text style={styles.emptySubtitle}>Save destinations to this list to keep them handy for your next adventure.</Text>
-					<Link href="/destinations" asChild>
-						<Pressable style={({pressed}) => [styles.exploreButton, pressed && styles.exploreButtonPressed]}>
-							<Ionicons name="compass-outline" size={18} color="#ffffff" style={styles.buttonIcon} />
-							<Text style={styles.exploreButtonText}>Explore Destinations</Text>
-						</Pressable>
-					</Link>
-				</View>
+				</ProfileSection>
 			</>
 		);
 	}
@@ -219,63 +233,69 @@ export function FavoritePointsOfInterest() {
 	return (
 		<>
 			{listSelector}
-			<View style={styles.container}>
-				{/* Header info bar */}
-				<View style={styles.headerRow}>
-					<View>
-						<Text style={styles.sectionTitle}>{selectedList?.name ?? 'Saved Destinations'}</Text>
-						<Text style={styles.sectionSubtitle}>Places you saved to visit and explore</Text>
-					</View>
+			<ProfileSection
+				title="Saved places"
+				description={selectedList ? `Destinations saved to ${selectedList.name}.` : 'Destinations you have saved.'}
+				headerAccessory={
 					<View style={styles.countBadge}>
 						<Ionicons name="star" size={13} color="#b45309" />
 						<Text style={styles.countBadgeText}>
 							{favorites.length} {favorites.length === 1 ? 'place' : 'places'}
 						</Text>
 					</View>
-				</View>
+				}
+			>
+				{favorites.map((favorite, index) => {
+					const poi = favorite.pointOfInterest;
+					const countryName = poi.country;
+					const regionName = poi.region;
+					const locationName = [regionName, countryName].filter(Boolean).join(', ');
+					const description = poi.description.trim();
+					const difficultyInfo = poi.difficulty ? DIFFICULTY_CONFIG[poi.difficulty as SiteDifficultyEnum] : null;
+					const distanceText = calculateDistance(poi.lat, poi.lon);
+					const rawRating = poi.rating ? (typeof poi.rating === 'number' ? poi.rating : parseFloat(String(poi.rating))) : 0;
+					const averageRating = !isNaN(rawRating) && rawRating > 0 ? rawRating : 0;
+					const isCurrentlyRemoving = removingId === poi.id;
 
-				{/* Cards list / grid */}
-				<View style={[styles.grid, isTwoColumns && styles.gridTwoColumns]}>
-					{favorites.map(favorite => {
-						const poi = favorite.pointOfInterest;
-						const countryName = poi.country;
-						const regionName = poi.region;
-						const difficultyInfo = poi.difficulty ? DIFFICULTY_CONFIG[poi.difficulty as SiteDifficultyEnum] : null;
-						const distanceText = calculateDistance(poi.lat, poi.lon);
-						const rawRating = poi.rating ? (typeof poi.rating === 'number' ? poi.rating : parseFloat(String(poi.rating))) : 0;
-						const averageRating = !isNaN(rawRating) && rawRating > 0 ? rawRating : 0;
-						const isCurrentlyRemoving = removingId === poi.id;
-
-						return (
-							<View key={favorite.id} style={[styles.cardWrapper, isTwoColumns && styles.cardWrapperTwoColumns]}>
-								<Link
-									href={{
-										pathname: '/[country]/[region]/[name]/[id]',
-										params: {
-											country: getUrlSafeString(countryName),
-											region: getUrlSafeString(regionName),
-											id: getUrlSafeString(poi.id),
-											name: getUrlSafeString(poi.name),
-										},
-									}}
-									asChild
-								>
-									<Pressable style={({pressed}) => [styles.card, pressed && styles.cardPressed]}>
-										{/* Card Image Cover */}
-										<View style={styles.imageContainer}>
-											<ImageView
-												source={{
-													uri: getImageUrl({
-														path: favorite.image.url,
-														cdn: config.CONTENT_DELIVERY_NETWORK,
-														processed: favorite.image.processed,
-														size: 'thumbnail',
-													}),
-												}}
-												style={styles.cardImage}
-											/>
-
-											{/* Difficulty Badge */}
+					return (
+						<View key={favorite.id} style={[styles.favoriteRow, index < favorites.length - 1 && styles.favoriteDivider]}>
+							<Link
+								href={{
+									pathname: '/[country]/[region]/[name]/[id]',
+									params: {
+										country: getUrlSafeString(countryName),
+										region: getUrlSafeString(regionName),
+										id: getUrlSafeString(poi.id),
+										name: getUrlSafeString(poi.name),
+									},
+								}}
+								asChild
+							>
+								<Pressable style={({pressed}) => [styles.favoriteLink, pressed && styles.favoriteLinkPressed]}>
+									<ImageView
+										source={{
+											uri: getImageUrl({
+												path: favorite.image.url,
+												cdn: config.CONTENT_DELIVERY_NETWORK,
+												processed: favorite.image.processed,
+												size: 'thumbnail',
+											}),
+										}}
+										style={styles.favoriteImage}
+									/>
+									<View style={styles.favoriteCopy}>
+										<Text style={styles.favoriteTitle} numberOfLines={1}>
+											{poi.name}
+										</Text>
+										{locationName ? (
+											<View style={styles.locationRow}>
+												<MaterialCommunityIcons name="map-marker" size={14} color="#0284c7" />
+												<Text style={styles.locationText} numberOfLines={1}>
+													{locationName}
+												</Text>
+											</View>
+										) : null}
+										<View style={styles.metadataRow}>
 											{difficultyInfo && (
 												<View
 													style={[
@@ -293,74 +313,49 @@ export function FavoritePointsOfInterest() {
 													/>
 												</View>
 											)}
-
-											{/* Rating Badge */}
 											{averageRating > 0 && (
 												<View style={styles.ratingBadge}>
 													<Ionicons name="star" size={12} color="#f59e0b" />
 													<Text style={styles.ratingText}>{averageRating.toFixed(1)}</Text>
 												</View>
 											)}
-										</View>
-
-										{/* Card Content */}
-										<View style={styles.cardContent}>
-											{/* Location row */}
-											<View style={styles.locationRow}>
-												<MaterialCommunityIcons name="map-marker" size={14} color="#0284c7" />
-												<Text style={styles.locationText} numberOfLines={1}>
-													{regionName ? `${regionName}, ` : ''}
-													{countryName}
-												</Text>
-											</View>
-
-											{/* Title */}
-											<Text style={styles.cardTitle} numberOfLines={1}>
-												{poi.name}
-											</Text>
-
-											{/* Distance tag if available */}
 											{distanceText && (
 												<View style={styles.distanceRow}>
 													<MaterialCommunityIcons name="navigation-variant-outline" size={12} color="#0369a1" />
 													<Text style={styles.distanceText}>{distanceText}</Text>
 												</View>
 											)}
-
-											{/* Description snippet */}
-											{poi.description ? (
-												<Text style={styles.cardDescription} numberOfLines={2}>
-													{poi.description}
-												</Text>
-											) : null}
-
-											{/* Card Footer */}
-											<View style={styles.cardFooter}>
-												<Text style={styles.viewDetailsText}>View Destination</Text>
-												<Ionicons name="arrow-forward" size={14} color="#0284c7" />
-											</View>
 										</View>
-									</Pressable>
-								</Link>
-								{/* Unfavorite Button */}
-								<Pressable
-									onPress={() => handleRemoveFavorite(poi.id, poi.name)}
-									style={({pressed}) => [styles.favoriteActionButton, pressed && styles.favoriteActionButtonPressed]}
-									hitSlop={8}
-									accessibilityRole="button"
-									accessibilityLabel={`Remove ${poi.name} from ${selectedList?.name ?? 'this list'}`}
-								>
-									{isCurrentlyRemoving ? (
-										<ActivityIndicator size="small" color="#ef4444" />
-									) : (
-										<Ionicons name="star" size={18} color="#f59e0b" />
-									)}
+										{description ? (
+											<Text style={styles.cardDescription} numberOfLines={2}>
+												{description}
+											</Text>
+										) : null}
+									</View>
+									<Ionicons name="chevron-forward" size={17} color="#94a3b8" />
 								</Pressable>
-							</View>
-						);
-					})}
-				</View>
-			</View>
+							</Link>
+							<Pressable
+								onPress={() => handleRemoveFavorite(poi.id, poi.name)}
+								disabled={isCurrentlyRemoving}
+								style={({pressed}) => [styles.removeButton, pressed && styles.removeButtonPressed]}
+								hitSlop={6}
+								accessibilityRole="button"
+								accessibilityLabel={`Remove ${poi.name} from ${selectedList?.name ?? 'this list'}`}
+							>
+								{isCurrentlyRemoving ? (
+									<ActivityIndicator size="small" color="#be123c" />
+								) : (
+									<>
+										<Ionicons name="trash-outline" size={15} color="#be123c" />
+										<Text style={styles.removeButtonText}>Remove</Text>
+									</>
+								)}
+							</Pressable>
+						</View>
+					);
+				})}
+			</ProfileSection>
 		</>
 	);
 }
@@ -420,18 +415,43 @@ function PointOfInterestListForm({list, onSaved, onDeleted}: PointOfInterestList
 	return (
 		<>
 			<Text style={listStyles.modalTitle}>{list ? 'Edit list' : 'Create a list'}</Text>
-			<TextInput value={name} onChangeText={setName} placeholder="List name" maxLength={100} style={listStyles.listNameInput} autoFocus />
+			<Text style={listStyles.formLabel}>List name</Text>
+			<TextInput
+				value={name}
+				onChangeText={setName}
+				placeholder="e.g. Weekend hikes"
+				placeholderTextColor="rgba(255, 255, 255, 0.45)"
+				maxLength={100}
+				style={listStyles.listNameInput}
+				autoFocus
+				autoCapitalize="words"
+				accessibilityLabel="List name"
+			/>
+			<Text style={listStyles.formLabel}>Choose an icon</Text>
 			<IconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={icon} onChange={setIcon} appearance="dark" />
 			<View style={listStyles.modalActions}>
 				{list && !list.isDefault && (
-					<Pressable onPress={confirmDelete} disabled={isDeleting} style={listStyles.deleteButton}>
+					<Pressable
+						onPress={confirmDelete}
+						disabled={isDeleting}
+						style={listStyles.deleteButton}
+						accessibilityRole="button"
+						accessibilityLabel={isDeleting ? 'Deleting list' : 'Delete list'}
+					>
+						<Ionicons name="trash-outline" size={16} color="#fca5a5" />
 						<Text style={listStyles.deleteButtonText}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
 					</Pressable>
 				)}
-				<Pressable onPress={() => formStore.clearForm()} style={listStyles.cancelButton}>
+				<Pressable onPress={() => formStore.clearForm()} style={listStyles.cancelButton} accessibilityRole="button">
 					<Text style={listStyles.cancelButtonText}>Cancel</Text>
 				</Pressable>
-				<Pressable onPress={handleSave} disabled={isDisabled} style={[listStyles.saveButton, isDisabled && listStyles.saveButtonDisabled]}>
+				<Pressable
+					onPress={handleSave}
+					disabled={isDisabled}
+					style={[listStyles.saveButton, isDisabled && listStyles.saveButtonDisabled]}
+					accessibilityRole="button"
+				>
+					<Ionicons name={list ? 'checkmark' : 'add'} size={18} color="#ffffff" />
 					<Text style={listStyles.saveButtonText}>{isCreating ? 'Creating…' : isUpdating ? 'Saving…' : list ? 'Save' : 'Create'}</Text>
 				</Pressable>
 			</View>
@@ -440,33 +460,10 @@ function PointOfInterestListForm({list, onSaved, onDeleted}: PointOfInterestList
 }
 
 const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		paddingVertical: 8,
-	},
 	loadingContainer: {
 		paddingVertical: 50,
 		alignItems: 'center',
 		justifyContent: 'center',
-	},
-	headerRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		marginBottom: 18,
-		paddingBottom: 12,
-		borderBottomWidth: 1,
-		borderBottomColor: '#f1f5f9',
-	},
-	sectionTitle: {
-		fontSize: 18,
-		fontWeight: '700',
-		color: '#0f172a',
-		marginBottom: 2,
-	},
-	sectionSubtitle: {
-		fontSize: 13,
-		color: '#64748b',
 	},
 	countBadge: {
 		flexDirection: 'row',
@@ -485,173 +482,126 @@ const styles = StyleSheet.create({
 		color: '#92400e',
 	},
 	emptyContainer: {
-		backgroundColor: '#ffffff',
-		borderRadius: 16,
-		borderWidth: 1,
-		borderColor: '#e2e8f0',
-		paddingHorizontal: 24,
-		paddingVertical: 40,
 		alignItems: 'center',
 		justifyContent: 'center',
-		marginVertical: 12,
-		shadowColor: '#000000',
-		shadowOffset: {width: 0, height: 2},
-		shadowOpacity: 0.04,
-		shadowRadius: 6,
-		elevation: 2,
+		gap: 10,
+		paddingVertical: 20,
 	},
 	emptyIconCircle: {
-		width: 72,
-		height: 72,
-		borderRadius: 36,
+		width: 56,
+		height: 56,
+		borderRadius: 28,
 		backgroundColor: '#f0f9ff',
 		alignItems: 'center',
 		justifyContent: 'center',
-		marginBottom: 16,
 		borderWidth: 1,
 		borderColor: '#bae6fd',
 	},
 	emptyTitle: {
-		fontSize: 18,
+		fontSize: 16,
 		fontWeight: '700',
 		color: '#0f172a',
-		marginBottom: 8,
 		textAlign: 'center',
 	},
 	emptySubtitle: {
-		fontSize: 14,
+		fontSize: 13,
 		color: '#64748b',
 		textAlign: 'center',
-		lineHeight: 21,
+		lineHeight: 19,
 		maxWidth: 420,
-		marginBottom: 24,
+		marginBottom: 6,
 	},
 	exploreButton: {
 		flexDirection: 'row',
 		alignItems: 'center',
+		justifyContent: 'center',
+		gap: 8,
 		backgroundColor: '#0284c7',
-		paddingVertical: 12,
-		paddingHorizontal: 22,
+		paddingVertical: 10,
+		paddingHorizontal: 16,
 		borderRadius: 10,
-		shadowColor: '#0284c7',
-		shadowOffset: {width: 0, height: 2},
-		shadowOpacity: 0.2,
-		shadowRadius: 4,
-		elevation: 3,
 	},
 	exploreButtonPressed: {
-		opacity: 0.85,
-		transform: [{scale: 0.98}],
-	},
-	buttonIcon: {
-		marginRight: 8,
+		opacity: 0.75,
 	},
 	exploreButtonText: {
 		color: '#ffffff',
-		fontSize: 15,
+		fontSize: 14,
 		fontWeight: '600',
 	},
-	grid: {
+	favoriteRow: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8,
+		paddingVertical: 12,
+	},
+	favoriteDivider: {
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: '#edf0f2',
+	},
+	favoriteLink: {
+		flex: 1,
+		minWidth: 0,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
+		padding: 4,
+		borderRadius: 10,
+	},
+	favoriteLinkPressed: {
+		backgroundColor: '#f8fafc',
+	},
+	favoriteImage: {
+		width: 64,
+		height: 64,
+		borderRadius: 10,
+		backgroundColor: '#e2e8f0',
+	},
+	favoriteCopy: {
+		flex: 1,
+		minWidth: 0,
+		gap: 5,
+	},
+	favoriteTitle: {
+		color: '#212529',
+		fontSize: 15,
+		fontWeight: '700',
+		lineHeight: 20,
+	},
+	metadataRow: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		gap: 16,
-	},
-	gridTwoColumns: {
-		justifyContent: 'flex-start',
-	},
-	cardWrapper: {
-		position: 'relative',
-		width: '100%',
-	},
-	cardWrapperTwoColumns: {
-		width: 'calc(50% - 8px)' as unknown as number,
-	},
-	card: {
-		backgroundColor: '#ffffff',
-		borderRadius: 14,
-		borderWidth: 1,
-		borderColor: '#e2e8f0',
-		overflow: 'hidden',
-		shadowColor: '#000000',
-		shadowOffset: {width: 0, height: 2},
-		shadowOpacity: 0.05,
-		shadowRadius: 6,
-		elevation: 2,
-	},
-	cardPressed: {
-		opacity: 0.92,
-		transform: [{scale: 0.99}],
-	},
-	imageContainer: {
-		position: 'relative',
-		width: '100%',
-		height: 170,
-		backgroundColor: '#f1f5f9',
-	},
-	cardImage: {
-		width: '100%',
-		height: '100%',
+		alignItems: 'center',
+		gap: 6,
 	},
 	difficultyBadge: {
-		position: 'absolute',
-		top: 10,
-		left: 10,
-		paddingHorizontal: 8,
-		paddingVertical: 3,
-		borderRadius: 6,
-		borderWidth: 1,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 4,
-		zIndex: 2,
+		paddingHorizontal: 7,
+		paddingVertical: 3,
+		borderRadius: 7,
+		borderWidth: 1,
 	},
 	difficultyText: {
 		fontSize: 11,
 		fontWeight: '700',
-		letterSpacing: 0.3,
 	},
 	ratingBadge: {
-		position: 'absolute',
-		bottom: 10,
-		left: 10,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 4,
-		backgroundColor: 'rgba(15, 23, 42, 0.82)',
-		paddingHorizontal: 8,
-		paddingVertical: 4,
-		borderRadius: 6,
-		zIndex: 2,
+		paddingHorizontal: 7,
+		paddingVertical: 3,
+		borderWidth: 1,
+		borderColor: '#fde68a',
+		borderRadius: 7,
+		backgroundColor: '#fffbeb',
 	},
 	ratingText: {
-		color: '#ffffff',
-		fontSize: 12,
+		color: '#92400e',
+		fontSize: 11,
 		fontWeight: '700',
-	},
-	favoriteActionButton: {
-		position: 'absolute',
-		top: 10,
-		right: 10,
-		width: 34,
-		height: 34,
-		borderRadius: 17,
-		backgroundColor: '#ffffff',
-		alignItems: 'center',
-		justifyContent: 'center',
-		zIndex: 3,
-		shadowColor: '#000000',
-		shadowOffset: {width: 0, height: 2},
-		shadowOpacity: 0.15,
-		shadowRadius: 4,
-		elevation: 3,
-	},
-	favoriteActionButtonPressed: {
-		transform: [{scale: 0.9}],
-		backgroundColor: '#fef3c7',
-	},
-	cardContent: {
-		padding: 14,
-		gap: 6,
 	},
 	locationRow: {
 		flexDirection: 'row',
@@ -663,93 +613,110 @@ const styles = StyleSheet.create({
 		fontWeight: '600',
 		color: '#0284c7',
 		flex: 1,
-	},
-	cardTitle: {
-		fontSize: 16,
-		fontWeight: '700',
-		color: '#0f172a',
-		lineHeight: 22,
+		minWidth: 0,
 	},
 	distanceRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 4,
+		paddingHorizontal: 7,
+		paddingVertical: 3,
+		borderRadius: 7,
+		backgroundColor: '#f0f9ff',
 	},
 	distanceText: {
-		fontSize: 12,
+		fontSize: 11,
 		color: '#0369a1',
 		fontWeight: '500',
 	},
 	cardDescription: {
-		fontSize: 13,
+		fontSize: 12,
 		color: '#64748b',
-		lineHeight: 18,
-		marginTop: 2,
+		lineHeight: 17,
 	},
-	cardFooter: {
+	removeButton: {
+		minHeight: 36,
 		flexDirection: 'row',
 		alignItems: 'center',
-		justifyContent: 'space-between',
-		marginTop: 8,
-		paddingTop: 8,
-		borderTopWidth: 1,
-		borderTopColor: '#f1f5f9',
+		justifyContent: 'center',
+		gap: 5,
+		paddingHorizontal: 9,
+		borderWidth: 1,
+		borderColor: '#fecdd3',
+		borderRadius: 9,
+		backgroundColor: '#fff1f2',
 	},
-	viewDetailsText: {
-		fontSize: 13,
+	removeButtonPressed: {
+		backgroundColor: '#ffe4e6',
+	},
+	removeButtonText: {
+		fontSize: 11,
 		fontWeight: '600',
-		color: '#0284c7',
+		color: '#be123c',
 	},
 });
 
 const listStyles = StyleSheet.create({
 	selectorContainer: {
-		position: 'relative',
-		zIndex: 10,
-		marginBottom: 16,
+		padding: 12,
+		borderWidth: 1,
+		borderColor: '#e2e8f0',
+		borderRadius: 14,
+		backgroundColor: '#ffffff',
+		gap: 10,
+	},
+	selectorLabel: {
+		color: '#64748b',
+		fontSize: 11,
+		fontWeight: '700',
+		letterSpacing: 0.8,
 	},
 	selectorRow: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 8,
+		gap: 7,
 	},
 	selectedListTab: {
 		flex: 1,
 		minWidth: 0,
-		minHeight: 42,
+		minHeight: 44,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,
-		paddingHorizontal: 4,
-		borderBottomWidth: 2,
-		borderBottomColor: '#0284c7',
+		paddingHorizontal: 11,
+		borderWidth: 1,
+		borderColor: '#cbd5e1',
+		borderRadius: 10,
+		backgroundColor: '#f8fafc',
 	},
 	selectedListTabPressed: {
-		opacity: 0.7,
+		backgroundColor: '#f1f5f9',
 	},
 	selectedListText: {
 		flex: 1,
 		minWidth: 0,
 		color: '#0f172a',
-		fontWeight: '700',
-		fontSize: 15,
+		fontWeight: '600',
+		fontSize: 14,
 	},
 	listDropdown: {
-		position: 'absolute',
-		top: 46,
-		left: 0,
-		right: 44,
-		maxHeight: 240,
+		marginTop: 2,
 		borderWidth: 1,
 		borderColor: '#e2e8f0',
-		borderRadius: 10,
+		borderRadius: 12,
 		backgroundColor: '#ffffff',
-		zIndex: 20,
-		elevation: 8,
-		shadowColor: '#0f172a',
-		shadowOffset: {width: 0, height: 4},
-		shadowOpacity: 0.15,
-		shadowRadius: 8,
+		overflow: 'hidden',
+	},
+	dropdownTitle: {
+		paddingHorizontal: 12,
+		paddingTop: 11,
+		paddingBottom: 7,
+		color: '#64748b',
+		fontSize: 12,
+		fontWeight: '600',
+	},
+	listOptions: {
+		maxHeight: 220,
 	},
 	listOption: {
 		minHeight: 44,
@@ -758,6 +725,8 @@ const listStyles = StyleSheet.create({
 		gap: 10,
 		paddingHorizontal: 12,
 		paddingVertical: 8,
+		borderTopWidth: 1,
+		borderTopColor: '#f1f5f9',
 	},
 	listOptionSelected: {
 		backgroundColor: '#f0f9ff',
@@ -776,66 +745,93 @@ const listStyles = StyleSheet.create({
 		fontWeight: '600',
 	},
 	createButton: {
-		width: 36,
-		height: 36,
+		minHeight: 42,
+		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderRadius: 18,
+		gap: 5,
+		paddingHorizontal: 10,
+		borderRadius: 10,
 		backgroundColor: '#0284c7',
 	},
 	createButtonPressed: {
 		opacity: 0.75,
 	},
+	createButtonText: {
+		color: '#ffffff',
+		fontSize: 12,
+		fontWeight: '700',
+	},
 	editButton: {
-		width: 36,
-		height: 36,
+		minHeight: 42,
+		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderRadius: 18,
+		gap: 5,
+		paddingHorizontal: 10,
+		borderWidth: 1,
+		borderColor: '#cbd5e1',
+		borderRadius: 10,
 		backgroundColor: '#f1f5f9',
 	},
+	editButtonText: {
+		color: '#334155',
+		fontSize: 12,
+		fontWeight: '600',
+	},
 	modalTitle: {
-		marginBottom: 10,
+		marginBottom: 18,
 		fontSize: 20,
 		fontWeight: '700',
 		color: '#ffffff',
 		textAlign: 'center',
-		letterSpacing: 0.4,
+	},
+	formLabel: {
+		marginBottom: 7,
+		color: '#e2e8f0',
+		fontSize: 13,
+		fontWeight: '600',
 	},
 	listNameInput: {
 		paddingHorizontal: 12,
 		paddingVertical: 14,
 		borderWidth: 1,
-		borderColor: 'rgba(255, 255, 255, 0.15)',
+		borderColor: 'rgba(255, 255, 255, 0.22)',
 		borderRadius: 12,
-		backgroundColor: 'rgba(255, 255, 255, 0.06)',
+		backgroundColor: 'rgba(255, 255, 255, 0.08)',
 		fontSize: 16,
 		color: '#ffffff',
-		marginBottom: 16,
+		marginBottom: 18,
 	},
 	modalActions: {
 		flexDirection: 'row',
+		flexWrap: 'wrap',
 		alignItems: 'center',
 		justifyContent: 'flex-end',
-		gap: 12,
+		gap: 8,
 		marginTop: 24,
 	},
 	deleteButton: {
 		marginRight: 'auto',
+		minHeight: 44,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 7,
 		paddingHorizontal: 12,
-		paddingVertical: 14,
+		paddingVertical: 11,
 		borderWidth: 1,
-		borderColor: '#FF3B30',
+		borderColor: 'rgba(248, 113, 113, 0.4)',
 		borderRadius: 12,
 		backgroundColor: 'rgba(255, 59, 48, 0.15)',
 	},
 	deleteButtonText: {
-		color: '#FF3B30',
+		color: '#fca5a5',
 		fontWeight: '600',
 	},
 	cancelButton: {
+		minHeight: 44,
 		paddingHorizontal: 12,
-		paddingVertical: 14,
+		paddingVertical: 11,
 		borderWidth: 1,
 		borderColor: 'rgba(255, 255, 255, 0.15)',
 		borderRadius: 12,
@@ -846,15 +842,21 @@ const listStyles = StyleSheet.create({
 		fontWeight: '600',
 	},
 	saveButton: {
-		paddingHorizontal: 14,
-		paddingVertical: 14,
+		minHeight: 44,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: 6,
+		paddingHorizontal: 16,
+		paddingVertical: 11,
 		borderWidth: 1,
-		borderColor: 'rgba(255, 255, 255, 0.15)',
+		borderColor: '#0284c7',
 		borderRadius: 12,
-		backgroundColor: 'rgba(255, 255, 255, 0.12)',
+		backgroundColor: '#0284c7',
 	},
 	saveButtonDisabled: {
-		backgroundColor: 'rgba(255, 255, 255, 0.06)',
+		borderColor: '#475569',
+		backgroundColor: '#475569',
 		opacity: 0.6,
 	},
 	saveButtonText: {

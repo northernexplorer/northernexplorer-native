@@ -5,7 +5,7 @@ import {getImageUrl, ImageView} from '@northernexplorer/tools-web';
 import {config} from '~/config';
 import {PhotoPreviewModal} from '~/location/PointOfInterestDetails/components/PhotoPreviewModal';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 
 interface TopImagesWidgetProps {
 	data: Pick<ImageType, 'id' | 'url' | 'processed'>[];

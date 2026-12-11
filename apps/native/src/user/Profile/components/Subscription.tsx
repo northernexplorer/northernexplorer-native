@@ -1,10 +1,11 @@
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, StyleSheet, Text} from 'react-native';
 import {formatMoney, Spinner} from '@northernexplorer/tools-web';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {ProfileField, ProfileSection} from '~/user/Profile/components/ProfileSection';
 
 type Props = {
 	username: string;
@@ -19,14 +20,8 @@ export function Subscription({username}: Props) {
 
 	if (loading || !data) return <Spinner />;
 
-	const ProfileField = ({label, value}: {label: string; value: string}) => (
-		<View style={styles.field}>
-			<Text style={styles.label}>{label}</Text>
-			<Text style={styles.value}>{value}</Text>
-		</View>
-	);
 	return (
-		<View style={styles.container}>
+		<ProfileSection title="Membership" description="Your current subscription and renewal information.">
 			<ProfileField label="Type" value={data.subscriptionLevel.name} />
 			<ProfileField label="Start Date" value={new Date(data.subscription.startDate).toLocaleDateString()} />
 			<ProfileField
@@ -37,11 +32,11 @@ export function Subscription({username}: Props) {
 			<ProfileField label="Description" value={data.subscriptionLevel.description} />
 			{(isOwner || isAdmin) && (
 				<Link href={`/user/${username}/change-subscription`} asChild>
-					<Pressable style={styles.button}>
+					<Pressable style={StyleSheet.flatten([styles.button, {marginTop: 16}])}>
 						<Text style={styles.buttonText}>Change Subscription</Text>
 					</Pressable>
 				</Link>
 			)}
-		</View>
+		</ProfileSection>
 	);
 }

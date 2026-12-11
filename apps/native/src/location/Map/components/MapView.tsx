@@ -12,7 +12,7 @@ import {MapViewProps} from '../Map';
 import {calculateDistance, formatDistance} from '../distance';
 import {MapMarkerNative} from '~/location/Map/components/MapMarkerNative';
 import {PointOfInterestPreview} from '~/layout/Home/components/PointOfInterestPreviewWidget';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {setMeasuring} from '~/location/state/map/mapSlice';
 
 export function MapView({

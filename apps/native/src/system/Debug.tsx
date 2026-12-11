@@ -4,7 +4,7 @@ import {Redirect} from 'expo-router';
 import {formatTime} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {config} from '~/config';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 

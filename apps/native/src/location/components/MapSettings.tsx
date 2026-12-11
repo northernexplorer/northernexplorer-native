@@ -4,7 +4,7 @@ import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {Link} from 'expo-router';
 import {baseLayers} from '~/location/Map/baseLayers';
-import {setBaseLayer, setMeasuring} from '~/location/state/map/mapSlice';
+import {setBaseLayer, setClusteringEnabled, setMeasuring} from '~/location/state/map/mapSlice';
 import {useMap} from '~/location/state/map/useMap';
 import {usePermissions} from '~/user/state/subscription';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -21,8 +21,10 @@ export function MapSettings() {
 	const authentication = useAuthentication();
 	const isLoggedIn = useIsLoggedIn();
 	const permissions = usePermissions();
-	const {baseLayer, measuring} = useMap();
+	const {baseLayer, clusteringEnabled, measuring} = useMap();
 	const canChangeMapStyle = !!permissions?.navigation.changeMapStyle;
+	const canDisableMapClustering = !!permissions?.navigation.disableMapClustering;
+	const isClusteringEnabled = !canDisableMapClustering || clusteringEnabled;
 	const bannerHref = isLoggedIn && authentication?.username ? `/user/${authentication.username}/change-subscription` : '/user/login';
 	const bannerSubtitle = isLoggedIn ? 'Click to find out more' : 'Start by signing in';
 
@@ -47,6 +49,32 @@ export function MapSettings() {
 						</TouchableOpacity>
 					);
 				})}
+			</View>
+			<Text style={[styles.label, styles.labelDark]}>Map Clustering</Text>
+			<View style={styles.tileGroup}>
+				<TouchableOpacity
+					activeOpacity={0.8}
+					accessibilityRole="switch"
+					accessibilityLabel="Map clustering"
+					accessibilityState={{checked: isClusteringEnabled, disabled: !canDisableMapClustering}}
+					accessibilityValue={{text: isClusteringEnabled ? 'On' : 'Off'}}
+					disabled={!canDisableMapClustering}
+					onPress={() => dispatch(setClusteringEnabled(!clusteringEnabled))}
+					style={[
+						styles.measureTool,
+						canDisableMapClustering && isClusteringEnabled && styles.segmentButtonActive,
+						!canDisableMapClustering && styles.disabledControl,
+					]}
+				>
+					<MaterialCommunityIcons
+						name={isClusteringEnabled ? 'map-marker-multiple' : 'map-marker-off'}
+						size={18}
+						color={canDisableMapClustering && isClusteringEnabled ? 'white' : 'rgba(255,255,255,0.72)'}
+					/>
+					<Text style={[styles.segmentText, canDisableMapClustering && isClusteringEnabled && styles.segmentTextActive]}>
+						Clustering {isClusteringEnabled ? 'On' : 'Off'}
+					</Text>
+				</TouchableOpacity>
 			</View>
 			<Text style={[styles.label, styles.labelDark]}>Tools</Text>
 			<View style={[styles.tileGroup, !canChangeMapStyle && styles.disabledGroup]}>
@@ -80,6 +108,7 @@ const styles = StyleSheet.create({
 	label: {fontSize: 15, fontWeight: '600', color: '#333'},
 	labelDark: {color: '#EEE'},
 	segmentButtonActive: {backgroundColor: '#0088cc'},
+	disabledControl: {opacity: 0.4},
 	measureTool: {
 		flexDirection: 'row',
 		alignItems: 'center',

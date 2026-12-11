@@ -1,4 +1,4 @@
-import {View, Text, TouchableOpacity, Pressable} from 'react-native';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import React from 'react';
 import {Link} from 'expo-router';
@@ -7,6 +7,7 @@ import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiMutation} from '~/core/useApiMutation';
+import {ProfileSection} from '~/user/Profile/components/ProfileSection';
 
 type Props = {
 	username: string;
@@ -41,69 +42,131 @@ export function Security({username}: Props) {
 	const handleSubmit = async (sessionId: string) => {
 		const response = await mutate({sessionId});
 		if (response) {
-			refetch();
+			await refetch();
 		}
 	};
 
 	return (
-		<View style={styles.container}>
-			{data.map(session => (
-				<View
-					key={session.id}
-					style={[
-						styles.field,
-						{
-							flexDirection: 'row',
-							alignItems: 'center',
-							paddingVertical: 10,
-							backgroundColor: session.active ? '#F0FFF4' : 'transparent',
-							borderColor: session.active ? '#48BB78' : '#E2E8F0',
-							borderWidth: 1,
-							borderRadius: 8,
-							marginBottom: 8,
-						},
-					]}
-				>
-					<View style={{width: 40, alignItems: 'center', marginRight: 10}}>
-						<Ionicons name={getIconForOS(session.osName)} size={22} color={session.active ? '#48BB78' : '#4A4A4A'} />
-						<Ionicons
-							name={getIconForClient(session.clientName)}
-							size={22}
-							color={session.active ? '#48BB78' : '#4A4A4A'}
-							style={{marginTop: -4}}
-						/>
-					</View>
-
-					<View style={{flex: 1}}>
-						<View style={{flexDirection: 'row', alignItems: 'center'}}>
-							<Text style={[styles.label, {fontWeight: '600'}]}>
-								{session.osName} • {session.clientName}
-							</Text>
-							{/* Active Badge */}
-							{session.active && (
-								<View style={{marginLeft: 8, backgroundColor: '#48BB78', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4}}>
-									<Text style={{color: 'white', fontSize: 10, fontWeight: 'bold'}}>ACTIVE</Text>
+		<>
+			<ProfileSection title="Signed-in devices" description="Review recent sessions and revoke access to devices you no longer use.">
+				{data.length === 0 ? (
+					<Text style={securityStyles.emptyText}>No sessions to display.</Text>
+				) : (
+					data.map((session, index) => (
+						<View key={session.id} style={[securityStyles.session, index < data.length - 1 && securityStyles.sessionDivider]}>
+							<View style={[securityStyles.deviceIcon, session.active && securityStyles.activeDeviceIcon]}>
+								<Ionicons name={getIconForOS(session.osName)} size={20} color={session.active ? '#00834a' : '#0088cc'} />
+								<Ionicons name={getIconForClient(session.clientName)} size={14} color={session.active ? '#00834a' : '#0088cc'} />
+							</View>
+							<View style={securityStyles.sessionCopy}>
+								<View style={securityStyles.sessionTitleRow}>
+									<Text style={securityStyles.sessionTitle}>
+										{session.osName} · {session.clientName}
+									</Text>
+									{session.active && <Text style={securityStyles.activeBadge}>ACTIVE</Text>}
 								</View>
+								<Text style={securityStyles.sessionDates}>
+									{new Date(session.firstLoginAt).toLocaleDateString()} to {new Date(session.lastLoginAt).toLocaleDateString()}
+								</Text>
+								<Text style={securityStyles.ipAddress}>{session.ipAddress}</Text>
+							</View>
+							{!session.active && (
+								<Pressable
+									accessibilityRole="button"
+									accessibilityLabel={`Revoke session for ${session.osName} ${session.clientName}`}
+									style={({pressed}) => [securityStyles.revokeButton, pressed && securityStyles.pressed]}
+									onPress={() => handleSubmit(session.id)}
+								>
+									<Ionicons name="trash-outline" size={19} color="#c92a2a" />
+								</Pressable>
 							)}
 						</View>
-
-						<Text style={[styles.value, {fontSize: 14}]}>
-							{new Date(session.firstLoginAt).toLocaleDateString()} to {new Date(session.lastLoginAt).toLocaleDateString()}
-						</Text>
-						<Text style={{fontSize: 12, color: '#A0A0A0', marginTop: 2}}>{session.ipAddress}</Text>
-					</View>
-					{!session.active && (
-						<TouchableOpacity onPress={() => handleSubmit(session.id)} style={{padding: 10}}>
-							<Ionicons name="trash-outline" size={20} color="#E53E3E" />
-						</TouchableOpacity>
-					)}
-				</View>
-			))}
-			<Link href={`/user/${username}/change-password`} asChild>
-				<Pressable style={styles.button}>
-					<Text style={styles.buttonText}>Change Password</Text>
-				</Pressable>
-			</Link>
-		</View>
+					))
+				)}
+			</ProfileSection>
+			<ProfileSection title="Password" description="Keep your account secure with a unique password.">
+				<Link href={`/user/${username}/change-password`} asChild>
+					<Pressable style={styles.button}>
+						<Text style={styles.buttonText}>Change Password</Text>
+					</Pressable>
+				</Link>
+			</ProfileSection>
+		</>
 	);
 }
+
+const securityStyles = StyleSheet.create({
+	emptyText: {
+		paddingVertical: 16,
+		color: '#6c757d',
+		fontSize: 13,
+	},
+	session: {
+		minHeight: 76,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 12,
+		paddingVertical: 12,
+	},
+	sessionDivider: {
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderBottomColor: '#edf0f2',
+	},
+	deviceIcon: {
+		width: 42,
+		height: 42,
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderRadius: 12,
+		backgroundColor: '#e8f5fb',
+	},
+	activeDeviceIcon: {
+		backgroundColor: '#e8f7ef',
+	},
+	sessionCopy: {
+		flex: 1,
+		minWidth: 0,
+		gap: 3,
+	},
+	sessionTitleRow: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		flexWrap: 'wrap',
+		gap: 7,
+	},
+	sessionTitle: {
+		color: '#212529',
+		fontSize: 13,
+		fontWeight: '600',
+	},
+	activeBadge: {
+		paddingHorizontal: 7,
+		paddingVertical: 2,
+		borderRadius: 10,
+		backgroundColor: '#e8f7ef',
+		color: '#00834a',
+		fontSize: 9,
+		fontWeight: '700',
+		letterSpacing: 0.4,
+	},
+	sessionDates: {
+		color: '#495057',
+		fontSize: 12,
+		lineHeight: 17,
+	},
+	ipAddress: {
+		color: '#868e96',
+		fontSize: 11,
+	},
+	revokeButton: {
+		width: 38,
+		height: 38,
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderRadius: 11,
+		backgroundColor: '#fff0f0',
+	},
+	pressed: {
+		opacity: 0.65,
+	},
+});

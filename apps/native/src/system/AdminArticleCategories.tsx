@@ -4,7 +4,7 @@ import {Redirect, useRouter} from 'expo-router';
 import {Column, Spinner, Table} from '@northernexplorer/tools-web';
 import {AdminArticleCategoryType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
 export function AdminArticleCategories() {
