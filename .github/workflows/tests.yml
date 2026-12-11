@@ -14,7 +14,7 @@ jobs:
                   node-version: 24
                   cache: yarn
             - run: yarn install
-            - run: yarn test:domain
+            - run: yarn test.domain
 
     dependencies:
         name: Dependencies
@@ -26,7 +26,7 @@ jobs:
                   node-version: 24
                   cache: yarn
             - run: yarn install
-            - run: yarn test:deps
+            - run: yarn test.deps
 
     typescript:
         name: TypeScript
@@ -38,7 +38,7 @@ jobs:
                   node-version: 24
                   cache: yarn
             - run: yarn install
-            - run: yarn test:types
+            - run: yarn test.types
 
     expo:
         name: Expo Doctor
@@ -50,7 +50,7 @@ jobs:
                   node-version: 24
                   cache: yarn
             - run: yarn install
-            - run: yarn test:expo
+            - run: yarn test.expo
 
     lint:
         name: Linting
@@ -62,7 +62,7 @@ jobs:
                   node-version: 24
                   cache: yarn
             - run: yarn install
-            - run: yarn test:lint
+            - run: yarn test.lint
 
     format:
         name: Formatting
@@ -74,4 +74,4 @@ jobs:
                   node-version: 24
                   cache: yarn
             - run: yarn install
-            - run: yarn test:format
+            - run: yarn test.format

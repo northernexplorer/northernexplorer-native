@@ -11,7 +11,7 @@
 		"ios": "expo run:ios --port 7001",
 		"test.deps": "depcheck --specials=typescript --ignores=\"~,expo-splash-screen,expo-build-properties,react-native-worklets,expo-dev-client\"",
 		"web": "expo start --web --port 7001",
-		"web.production": "yarn build:web && expo serve dist --port 7001"
+		"web.production": "yarn build.web && expo serve dist --port 7001"
 	},
 	"dependencies": {
 		"@aptabase/react-native": "^0.6.0",

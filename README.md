@@ -14,13 +14,13 @@ Northern Explorer is a data and mapping platform built for modern explorers. Com
 
 ## Development
 - Database: Run yarn start in the apps/migrate directory to apply schema updates using the internal migration service.
-- Server: Start the backend with `yarn start:server`.
-- Web: Start the web frontend with `yarn start:web` (port 7001).
-- Android: Start the android native app with `yarn start:android` (port 7002).
+- Server: Start the backend with `yarn start.server`.
+- Web: Start the web frontend with `yarn start.web` (port 7001).
+- Android: Start the android native app with `yarn start.android` (port 7002).
 
 ## Testing
 - Add unit tests beside the code they test in `packages/domain/src`, using the `*.test.mjs` filename pattern.
-- Run domain unit tests with `yarn test:domain`. Tests run automatically for pull requests in the `Unit Tests` check.
+- Run domain unit tests with `yarn test.domain`. Tests run automatically for pull requests in the `Unit Tests` check.
 - To require tests before merging, add the `Unit Tests` status check to the required checks in the repository's GitHub branch protection rule or ruleset.
 
 ## API CORS
