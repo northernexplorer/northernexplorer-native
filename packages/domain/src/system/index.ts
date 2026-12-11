@@ -10,5 +10,6 @@ export {Report} from './entities/Report';
 export {Notification} from './entities/Notification';
 
 export {ArticleRepository} from './repositories/ArticleRepository';
+export {ArticleCategoryRepository} from './repositories/ArticleCategoryRepository';
 export {ReportRepository} from './repositories/ReportRepository';
 export {NotificationRepository} from './repositories/NotificationRepository';
