@@ -43,7 +43,16 @@ import {
 	UserService,
 	UserServiceRepository,
 } from '../user';
-import {Article, ArticleRepository, Notification, NotificationRepository, Report, ReportRepository} from '../system';
+import {
+	Article,
+	ArticleCategory,
+	ArticleCategoryRepository,
+	ArticleRepository,
+	Notification,
+	NotificationRepository,
+	Report,
+	ReportRepository,
+} from '../system';
 import {SubscriptionFeature} from '../user/entities/SubscriptionFeature';
 
 export type Repositories = ReturnType<typeof repositories>;
@@ -71,6 +80,7 @@ export function repositories(em: EntityManager) {
 		subscriptionFeature: new SubscriptionFeatureRepository(em, SubscriptionFeature),
 		subscriptionLevel: new SubscriptionLevelRepository(em, SubscriptionLevel),
 		article: new ArticleRepository(em, Article),
+		articleCategory: new ArticleCategoryRepository(em, ArticleCategory),
 		user: new UserRepository(em, User),
 		userService: new UserServiceRepository(em, UserService),
 		weather: new WeatherRepository(em, WeatherCache),
