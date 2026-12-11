@@ -9,7 +9,7 @@
 		"dev": "tsx watch src/index.ts",
 		"schema": "yarn run mikro-orm schema:update -d",
 		"start": "node dist/index.js",
-		"test:deps": "depcheck --specials=typescript --ignores=\"@mikro-orm/cli\" --ignore-patterns=\"dist/**\""
+		"test.deps": "depcheck --specials=typescript --ignores=\"@mikro-orm/cli\" --ignore-patterns=\"dist/**\""
 	},
 	"dependencies": {
 		"@contentauth/c2pa-node": "^0.10.1",
