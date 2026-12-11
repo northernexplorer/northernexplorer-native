@@ -10,6 +10,7 @@ import cityReducer from '~/location/state/city/citySlice';
 import authenticationReducer, {clearAuthentication} from '~/user/state/authentication/authenticationSlice';
 import subscriptionReducer from '~/user/state/subscription/subscriptionSlice';
 import avatarReducer from '~/user/state/avatar/avatarSlice';
+import cartReducer from '~/store/cartSlice';
 
 const appReducer = combineReducers({
 	location: locationReducer,
@@ -21,12 +22,13 @@ const appReducer = combineReducers({
 	subscription: subscriptionReducer,
 	avatar: avatarReducer,
 	map: mapReducer,
+	cart: cartReducer,
 });
 
 const rootReducer = (state: ReturnType<typeof appReducer> | undefined, action: UnknownAction) => {
 	if (action.type === clearAuthentication.type) {
 		const resetState = appReducer(undefined, action);
-		return {...resetState, location: state?.location ?? resetState.location};
+		return {...resetState, location: state?.location ?? resetState.location, cart: state?.cart ?? resetState.cart};
 	}
 	return appReducer(state, action);
 };
@@ -34,7 +36,7 @@ const rootReducer = (state: ReturnType<typeof appReducer> | undefined, action: U
 const persistConfig = {
 	key: 'root',
 	storage: AsyncStorage,
-	whitelist: ['location', 'city', 'weather', 'lunar', 'home', 'authentication', 'subscription', 'avatar'],
+	whitelist: ['location', 'city', 'weather', 'lunar', 'home', 'authentication', 'subscription', 'avatar', 'cart'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

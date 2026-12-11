@@ -11,7 +11,7 @@ import {
 } from '../location';
 import {ArticleController, NotificationController, ReportController, StatusController} from '../system';
 import {SessionController, SubscriptionController, SubscriptionLevelController, UserController} from '../user';
-import {ProductController} from '../store';
+import {CartController, ProductController} from '../store';
 import {Repositories} from './repositories';
 import {BaseController} from './BaseController';
 
@@ -37,4 +37,5 @@ export const controllers: ControllerConstructor[] = [
 	ArticleController,
 	WeatherController,
 	ProductController,
+	CartController,
 ];
