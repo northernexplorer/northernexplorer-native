@@ -1,7 +1,8 @@
-import {Spinner} from '@northernexplorer/tools-web';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {useLocalSearchParams, useRouter} from 'expo-router';
 import React from 'react';
+import {Ionicons} from '@expo/vector-icons';
+import {Spinner} from '@northernexplorer/tools-web';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {useLocalSearchParams, useRouter} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
 import {FavoritePointsOfInterest} from './components/FavoritesPointsOfInterest';
 import styles from '~/user/styles';
@@ -20,6 +21,8 @@ type RouteParams = {
 	tab?: 'timeline' | 'details' | 'favorite' | 'subscription' | 'security' | 'other';
 };
 
+type ProfileTab = NonNullable<RouteParams['tab']>;
+
 export function Profile() {
 	const authentication = useAuthentication();
 	const router = useRouter();
@@ -30,11 +33,19 @@ export function Profile() {
 	const canViewSubscription = isOwner || isAdmin;
 	const canViewDetails = isOwner || isAdmin;
 	const subscriptionColors = getSubscriptionColors(data?.subscriptionLevelName);
-	const activeTab =
-		!isOwner &&
-		(tab === 'security' || tab === 'other' || (tab === 'details' && !canViewDetails) || (tab === 'subscription' && !canViewSubscription))
-			? 'timeline'
-			: tab;
+	const tabs: {key: ProfileTab; label: string}[] = [
+		{key: 'timeline', label: 'Timeline'},
+		...(canViewSubscription ? [{key: 'subscription' as const, label: 'Subscription'}] : []),
+		...(canViewDetails ? [{key: 'details' as const, label: 'Details'}] : []),
+		...(isOwner
+			? [
+					{key: 'favorite' as const, label: 'Lists'},
+					{key: 'security' as const, label: 'Security'},
+					{key: 'other' as const, label: 'Other'},
+				]
+			: []),
+	];
+	const activeTab: ProfileTab = tabs.some(availableTab => availableTab.key === tab) ? tab : 'timeline';
 
 	const switchTab = (newTab: 'timeline' | 'details' | 'favorite' | 'subscription' | 'security' | 'other') => {
 		router.setParams({username, tab: newTab});
@@ -44,13 +55,12 @@ export function Profile() {
 
 	return (
 		<View style={styles.container}>
-			{/* Profile Header */}
 			<View style={headerStyles.headerContainer}>
 				<View style={headerStyles.avatarWrapper}>
-					<UserAvatar username={username} size={72} />
+					<UserAvatar username={username} size={76} />
 				</View>
-
 				<View style={headerStyles.infoContainer}>
+					<Text style={headerStyles.eyebrow}>PROFILE</Text>
 					<View style={headerStyles.nameRow}>
 						<Text style={headerStyles.displayName}>{data?.firstName || username}</Text>
 						{data?.subscriptionLevelName && (
@@ -59,63 +69,34 @@ export function Profile() {
 							</View>
 						)}
 					</View>
-
 					<Text style={headerStyles.handleText}>@{username}</Text>
 				</View>
+				<Ionicons name="person-circle-outline" size={22} color="#0088cc" />
 			</View>
 
-			{/* Navigation Tabs */}
 			{(isOwner || isAdmin) && (
-				<View style={styles.tabBarContainer}>
-					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabBarContent}>
-						<TouchableOpacity
-							style={[styles.tabButton, activeTab === 'timeline' && styles.activeTabButton]}
-							onPress={() => switchTab('timeline')}
-						>
-							<Text style={activeTab === 'timeline' ? styles.activeTabText : styles.tabText}>Timeline</Text>
-						</TouchableOpacity>
-						<TouchableOpacity
-							style={[styles.tabButton, activeTab === 'subscription' && styles.activeTabButton]}
-							onPress={() => switchTab('subscription')}
-						>
-							<Text style={activeTab === 'subscription' ? styles.activeTabText : styles.tabText}>Subscription</Text>
-						</TouchableOpacity>
-						<TouchableOpacity
-							style={[styles.tabButton, activeTab === 'details' && styles.activeTabButton]}
-							onPress={() => switchTab('details')}
-						>
-							<Text style={activeTab === 'details' ? styles.activeTabText : styles.tabText}>Details</Text>
-						</TouchableOpacity>
-
-						{isOwner && (
-							<>
-								<TouchableOpacity
-									style={[styles.tabButton, activeTab === 'favorite' && styles.activeTabButton]}
-									onPress={() => switchTab('favorite')}
-								>
-									<Text style={activeTab === 'favorite' ? styles.activeTabText : styles.tabText}>Lists</Text>
-								</TouchableOpacity>
-								<TouchableOpacity
-									style={[styles.tabButton, activeTab === 'security' && styles.activeTabButton]}
-									onPress={() => switchTab('security')}
-								>
-									<Text style={activeTab === 'security' ? styles.activeTabText : styles.tabText}>Security</Text>
-								</TouchableOpacity>
-								<TouchableOpacity
-									style={[styles.tabButton, activeTab === 'other' && styles.activeTabButton]}
-									onPress={() => switchTab('other')}
-								>
-									<Text style={activeTab === 'other' ? styles.activeTabText : styles.tabText}>Other</Text>
-								</TouchableOpacity>
-							</>
-						)}
+				<View style={headerStyles.tabsContainer}>
+					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={headerStyles.tabsContent}>
+						{tabs.map(profileTab => (
+							<Pressable
+								key={profileTab.key}
+								accessibilityRole="tab"
+								accessibilityState={{selected: activeTab === profileTab.key}}
+								style={[headerStyles.tabButton, activeTab === profileTab.key && headerStyles.activeTabButton]}
+								onPress={() => switchTab(profileTab.key)}
+							>
+								<Text style={[headerStyles.tabText, activeTab === profileTab.key && headerStyles.activeTabText]}>
+									{profileTab.label}
+								</Text>
+							</Pressable>
+						))}
 					</ScrollView>
 				</View>
 			)}
 
 			{activeTab === 'timeline' && <ProfileTimeline username={username} />}
 			{activeTab === 'details' && canViewDetails && <ProfileDetails username={username} />}
-			{activeTab === 'favorite' && <FavoritePointsOfInterest />}
+			{activeTab === 'favorite' && isOwner && <FavoritePointsOfInterest />}
 			{activeTab === 'subscription' && canViewSubscription && <Subscription username={username} />}
 			{activeTab === 'security' && isOwner && <Security username={username} />}
 			{activeTab === 'other' && isOwner && <Other username={username} />}
@@ -127,18 +108,27 @@ const headerStyles = StyleSheet.create({
 	headerContainer: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 16,
-		paddingBottom: 20,
-		borderBottomWidth: 1,
-		borderBottomColor: '#f1f5f9',
+		gap: 14,
+		padding: 20,
+		borderWidth: 1,
+		borderColor: '#dee2e6',
+		borderRadius: 16,
+		backgroundColor: '#ffffff',
 	},
 	avatarWrapper: {
 		borderRadius: 40,
 	},
 	infoContainer: {
 		flex: 1,
+		minWidth: 0,
 		justifyContent: 'center',
-		gap: 2,
+		gap: 4,
+	},
+	eyebrow: {
+		color: '#0088cc',
+		fontSize: 10,
+		fontWeight: '700',
+		letterSpacing: 1.1,
 	},
 	nameRow: {
 		flexDirection: 'row',
@@ -147,13 +137,13 @@ const headerStyles = StyleSheet.create({
 		flexWrap: 'wrap',
 	},
 	displayName: {
-		fontSize: 22,
+		fontSize: 24,
 		fontWeight: '700',
-		color: '#0f172a',
+		color: '#212529',
 	},
 	handleText: {
 		fontSize: 14,
-		color: '#64748b',
+		color: '#6c757d',
 		fontWeight: '500',
 	},
 	badge: {
@@ -165,5 +155,32 @@ const headerStyles = StyleSheet.create({
 	badgeText: {
 		fontSize: 12,
 		fontWeight: '600',
+	},
+	tabsContainer: {
+		borderBottomWidth: 1,
+		borderBottomColor: '#dee2e6',
+	},
+	tabsContent: {
+		flexDirection: 'row',
+		gap: 8,
+		paddingVertical: 6,
+	},
+	tabButton: {
+		minHeight: 40,
+		justifyContent: 'center',
+		paddingHorizontal: 15,
+		borderRadius: 20,
+		backgroundColor: '#f1f3f5',
+	},
+	activeTabButton: {
+		backgroundColor: '#e8f5fb',
+	},
+	tabText: {
+		color: '#6c757d',
+		fontSize: 13,
+		fontWeight: '600',
+	},
+	activeTabText: {
+		color: '#0075ad',
 	},
 });

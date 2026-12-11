@@ -1,4 +1,4 @@
-import {View, Text, Pressable, StyleSheet} from 'react-native';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import React, {useMemo, useState} from 'react';
 import {formatDate, getImageUrl, getUrlSafeString, ImageView, Pagination, Spinner} from '@northernexplorer/tools-web';
@@ -91,96 +91,95 @@ export function ProfileTimeline({username}: Props) {
 		<View style={styles.container}>
 			<View style={styles.timelineList}>
 				{timelineGroups.map((group, index) => {
-					const isLast = index === timelineGroups.length - 1;
-					const hasPoi = group.poiEvents.length > 0;
-
 					return (
-						<View key={`${group.date}-${group.poiId ?? index}-${index}`} style={styles.timelineRow}>
-							{/* Left: Prominent Date Axis */}
-							<View style={styles.dateColumn}>
-								<Text style={styles.dateText}>{group.formattedDate}</Text>
+						<View
+							key={`${group.date}-${group.poiId ?? index}-${index}`}
+							style={[styles.timelineRow, index === timelineGroups.length - 1 && styles.lastTimelineRow]}
+						>
+							{index < timelineGroups.length - 1 && <View style={styles.timelineLine} />}
+							<View style={styles.timelineMarker}>
+								<Ionicons name={group.poiEvents.length > 0 ? 'location-outline' : 'camera-outline'} size={17} color="#0284c7" />
 							</View>
-
-							{/* Middle: Vertical Spine & Node Bullet */}
-							<View style={styles.spineColumn}>
-								<View style={[styles.nodeBullet, hasPoi ? styles.poiNodeBullet : styles.imageNodeBullet]} />
-								{!isLast && <View style={styles.spineLine} />}
-							</View>
-
-							{/* Right: Content Section */}
-							<View style={styles.contentColumn}>
-								{group.poiEvents.map((item, poiIdx) => {
-									if (!item.pointOfInterest) return null;
-									return (
-										<View key={`poi-${item.pointOfInterest.id}-${poiIdx}`} style={styles.eventBody}>
-											<View style={styles.eventHeader}>
-												<Ionicons name="location-sharp" size={16} color="#0284c7" />
-												<Text style={styles.eventTypeLabel}>Visited</Text>
+							<View style={styles.activityCard}>
+								<View style={styles.activityHeader}>
+									<Text style={styles.dateText}>{group.formattedDate}</Text>
+								</View>
+								<View style={styles.eventsContent}>
+									{group.poiEvents.map((item, poiIdx) => {
+										if (!item.pointOfInterest) return null;
+										return (
+											<View key={`poi-${item.pointOfInterest.id}-${poiIdx}`} style={styles.eventBody}>
+												<View style={styles.eventHeader}>
+													<Ionicons name="location-sharp" size={16} color="#0284c7" />
+													<Text style={styles.eventTypeLabel}>Visited</Text>
+												</View>
+												<Link
+													href={{
+														pathname: '/[country]/[region]/[name]/[id]',
+														params: {
+															country: getUrlSafeString(item.pointOfInterest.country.name),
+															region: getUrlSafeString(item.pointOfInterest.region.name),
+															name: getUrlSafeString(item.pointOfInterest.name),
+															id: item.pointOfInterest.id,
+														},
+													}}
+													style={styles.poiLink}
+												>
+													<Text style={styles.poiTitle}>{item.pointOfInterest.name}</Text>
+												</Link>
 											</View>
-											<Link
-												href={{
-													pathname: '/[country]/[region]/[name]/[id]',
-													params: {
-														country: getUrlSafeString(item.pointOfInterest.country.name),
-														region: getUrlSafeString(item.pointOfInterest.region.name),
-														name: getUrlSafeString(item.pointOfInterest.name),
-														id: item.pointOfInterest.id,
-													},
-												}}
-												style={styles.poiLink}
-											>
-												<Text style={styles.poiTitle}>{item.pointOfInterest.name}</Text>
-											</Link>
-										</View>
-									);
-								})}
+										);
+									})}
 
-								{group.imageEvents.length > 0 && (
-									<View style={[styles.eventBody, group.poiEvents.length > 0 && styles.eventBodyWithTopMargin]}>
-										<View style={styles.eventHeader}>
-											<Ionicons name="camera-sharp" size={16} color="#059669" />
-											<Text style={styles.eventTypeLabel}>
-												{group.imageEvents.length > 1 ? `${group.imageEvents.length} Photo Uploads` : 'Photo Upload'}
-											</Text>
-										</View>
+									{group.imageEvents.length > 0 && (
+										<View style={styles.eventBody}>
+											<View style={styles.eventHeader}>
+												<Ionicons name="camera-sharp" size={16} color="#059669" />
+												<Text style={styles.eventTypeLabel}>
+													{group.imageEvents.length > 1 ? `${group.imageEvents.length} Photo Uploads` : 'Photo Upload'}
+												</Text>
+											</View>
 
-										<View style={styles.photosContainer}>
-											{group.imageEvents.map(item => {
-												if (!item.image) return null;
-												return (
-													<View key={item.image.id} style={styles.photoContainer}>
-														<Pressable
-															onPress={() => {
-																const imgIdx = imageEvents.findIndex(
-																	imgEvent => imgEvent.image?.id === item.image?.id,
-																);
-																setSelectedImageIndex(imgIdx);
-															}}
-														>
-															<ImageView
-																source={{
-																	uri: getImageUrl({
-																		path: item.image.url,
-																		size: 'thumbnail',
-																		processed: item.image.processed,
-																		cdn: config.CONTENT_DELIVERY_NETWORK,
-																	}),
+											<View style={styles.photosContainer}>
+												{group.imageEvents.map(item => {
+													if (!item.image) return null;
+													return (
+														<View key={item.image.id} style={styles.photoContainer}>
+															<Pressable
+																accessibilityRole="button"
+																accessibilityLabel={`View photo from ${group.formattedDate}`}
+																onPress={() => {
+																	const imgIdx = imageEvents.findIndex(
+																		imgEvent => imgEvent.image?.id === item.image?.id,
+																	);
+																	setSelectedImageIndex(imgIdx);
 																}}
-																style={styles.timelineImage}
-																resizeMode="cover"
-															/>
-														</Pressable>
+															>
+																<ImageView
+																	source={{
+																		uri: getImageUrl({
+																			path: item.image.url,
+																			size: 'thumbnail',
+																			processed: item.image.processed,
+																			cdn: config.CONTENT_DELIVERY_NETWORK,
+																		}),
+																	}}
+																	style={styles.timelineImage}
+																	resizeMode="cover"
+																/>
+															</Pressable>
 
-														<View style={styles.likesRow}>
-															<Ionicons name="heart" size={15} color="#ef4444" />
-															<Text style={styles.likesCount}>{item.image.likes}</Text>
+															<View style={styles.likesRow}>
+																<Ionicons name="heart" size={15} color="#ef4444" />
+																<Text style={styles.likesCount}>{item.image.likes}</Text>
+															</View>
 														</View>
-													</View>
-												);
-											})}
+													);
+												})}
+											</View>
 										</View>
-									</View>
-								)}
+									)}
+								</View>
 							</View>
 						</View>
 					);
@@ -209,64 +208,64 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	timelineList: {
-		paddingVertical: 20,
+		paddingVertical: 12,
 	},
 	timelineRow: {
-		flexDirection: 'row',
-		minHeight: 90,
+		position: 'relative',
+		paddingLeft: 46,
+		paddingBottom: 16,
 	},
-	/* 1. Date Column */
-	dateColumn: {
-		width: 100,
-		alignItems: 'flex-end',
-		paddingRight: 16,
-		paddingTop: 2,
+	lastTimelineRow: {
+		paddingBottom: 0,
+	},
+	timelineLine: {
+		position: 'absolute',
+		left: 15,
+		top: 16,
+		bottom: -16,
+		width: 2,
+		backgroundColor: '#cbdfea',
+	},
+	timelineMarker: {
+		position: 'absolute',
+		left: 0,
+		top: 0,
+		width: 32,
+		height: 32,
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderWidth: 2,
+		borderColor: '#ffffff',
+		borderRadius: 16,
+		backgroundColor: '#e0f2fe',
+	},
+	activityCard: {
+		minWidth: 0,
+		gap: 14,
+		padding: 16,
+		borderWidth: 1,
+		borderColor: '#e2e8f0',
+		borderRadius: 14,
+		backgroundColor: '#ffffff',
+	},
+	activityHeader: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
+		paddingBottom: 12,
+		borderBottomWidth: 1,
+		borderBottomColor: '#f1f5f9',
 	},
 	dateText: {
-		fontSize: 13,
+		fontSize: 14,
 		fontWeight: '700',
 		color: '#334155',
-		textAlign: 'right',
 	},
-	/* 2. Central Timeline Axis Spine */
-	spineColumn: {
-		alignItems: 'center',
-		width: 24,
-	},
-	nodeBullet: {
-		width: 14,
-		height: 14,
-		borderRadius: 7,
-		borderWidth: 3,
-		borderColor: '#ffffff',
-		zIndex: 2,
-		marginTop: 4,
-	},
-	poiNodeBullet: {
-		backgroundColor: '#0284c7',
-	},
-	imageNodeBullet: {
-		backgroundColor: '#059669',
-	},
-	spineLine: {
-		position: 'absolute',
-		top: 18,
-		bottom: 0,
-		width: 2,
-		backgroundColor: '#cbd5e1',
-		zIndex: 1,
-	},
-	/* 3. Event Details Content Column */
-	contentColumn: {
-		flex: 1,
-		paddingLeft: 16,
-		paddingBottom: 32,
+	eventsContent: {
+		gap: 16,
 	},
 	eventBody: {
 		gap: 6,
-	},
-	eventBodyWithTopMargin: {
-		marginTop: 16,
 	},
 	eventHeader: {
 		flexDirection: 'row',
@@ -277,30 +276,29 @@ const styles = StyleSheet.create({
 		fontSize: 12,
 		fontWeight: '600',
 		color: '#64748b',
-		textTransform: 'uppercase',
-		letterSpacing: 0.5,
 	},
 	poiLink: {
-		marginTop: 2,
+		alignSelf: 'flex-start',
 	},
 	poiTitle: {
-		fontSize: 17,
+		fontSize: 16,
 		fontWeight: '700',
 		color: '#0f172a',
+		lineHeight: 23,
 	},
 	photosContainer: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		gap: 12,
-		marginTop: 6,
+		gap: 10,
+		marginTop: 2,
 	},
 	photoContainer: {
-		width: 280,
+		width: 160,
 		maxWidth: '100%',
 	},
 	timelineImage: {
 		width: '100%',
-		height: 180,
+		height: 120,
 		borderRadius: 10,
 	},
 	likesRow: {
@@ -315,10 +313,15 @@ const styles = StyleSheet.create({
 		color: '#64748b',
 	},
 	emptyContainer: {
-		padding: 48,
+		marginTop: 12,
+		padding: 32,
 		alignItems: 'center',
 		justifyContent: 'center',
 		gap: 12,
+		borderWidth: 1,
+		borderColor: '#e2e8f0',
+		borderRadius: 14,
+		backgroundColor: '#ffffff',
 	},
 	emptyText: {
 		fontSize: 15,

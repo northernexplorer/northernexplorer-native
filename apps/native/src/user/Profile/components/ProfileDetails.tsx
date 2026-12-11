@@ -1,10 +1,11 @@
-import {View, Text, Pressable} from 'react-native';
+import {Pressable, StyleSheet, Text} from 'react-native';
 import {Link} from 'expo-router';
 import React from 'react';
 import {formatDate, Spinner} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {ProfileField, ProfileSection} from '~/user/Profile/components/ProfileSection';
 
 type Props = {
 	username: string;
@@ -18,15 +19,8 @@ export function ProfileDetails({username}: Props) {
 	});
 	if (loading || !data) return <Spinner />;
 
-	const ProfileField = ({label, value}: {label: string; value: string | number}) => (
-		<View style={styles.field}>
-			<Text style={styles.label}>{label}</Text>
-			<Text style={styles.value}>{value}</Text>
-		</View>
-	);
-
 	return (
-		<View style={styles.container}>
+		<ProfileSection title="Personal information" description="Profile and account information.">
 			<ProfileField label="First Name" value={data.firstName} />
 			<ProfileField label="Last Name" value={data.lastName} />
 			<ProfileField label="Username" value={data.username} />
@@ -35,15 +29,14 @@ export function ProfileDetails({username}: Props) {
 			<ProfileField label="Email Address" value={data.email} />
 			<ProfileField label="Score" value={data.score} />
 			<ProfileField label="Status" value={data.isActive ? 'Active' : 'Inactive'} />
-
 			<ProfileField label="Registered On" value={formatDate(data.createdAt)} />
 			{isOwner && (
 				<Link href={`/user/${username}/edit-profile`} asChild>
-					<Pressable style={styles.button}>
+					<Pressable style={StyleSheet.flatten([styles.button, {marginTop: 16}])}>
 						<Text style={styles.buttonText}>Edit Profile</Text>
 					</Pressable>
 				</Link>
 			)}
-		</View>
+		</ProfileSection>
 	);
 }
