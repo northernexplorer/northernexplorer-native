@@ -8,7 +8,7 @@ import {styles as globalStyles} from '~/layout/Home/styles';
 import {config} from '~/config';
 import {useLocation} from '~/location/state/location/useLocation';
 import {DIFFICULTY_CONFIG} from '~/location/PointOfInterestDetails/components/reviewOptions';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {hasSiteDifficultyAccess} from '~/location/lib/siteDifficulty';
 import {usePermissions} from '~/user/state/subscription';
 import {SubscriptionRequiredNotice} from '~/location/components/SubscriptionRequiredNotice';

@@ -5,7 +5,7 @@ import {apiClient} from '~/core/apiClient';
 import {store} from '~/core/store';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {alertStore} from '~/core/alertStore';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 
 const apiCache = new Map<string, unknown>();
 
