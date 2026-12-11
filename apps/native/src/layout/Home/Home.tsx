@@ -18,7 +18,7 @@ import {usePermissions} from '~/user/state/subscription';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAppDispatch, useAppSelector} from '~/core/storeHooks';
 import {setNearbyLocations, setNewestLocations, setTopImages, selectHomeData} from '~/layout/Home/homeSlice';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {styles} from '~/layout/Home/styles';
 
 export function Home() {
