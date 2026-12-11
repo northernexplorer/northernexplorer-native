@@ -5,7 +5,7 @@ import {DropdownField, FormActions, FormField, Spinner} from '@northernexplorer/
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
-import {useIsOffline} from '~/core/ConnectivityProvider';
+import {useIsOffline} from '~/core/ConnectivityContext';
 import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
