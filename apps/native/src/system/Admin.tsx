@@ -12,19 +12,7 @@ export function Admin() {
 	const router = useRouter();
 	const {width} = useWindowDimensions();
 	const authentication = useAuthentication();
-	const {data, loading} = useApiFetch('system', 'StatusController', 'getOverview', {});
-	const {data: articlesData} = useApiFetch(
-		'system',
-		'ArticleController',
-		'getAllAdminPaginated',
-		authentication?.roles?.includes(RolesEnum.Admin) ? {limit: 1, offset: 0} : null,
-	);
-	const {data: categories} = useApiFetch(
-		'system',
-		'ArticleController',
-		'getAdminCategories',
-		authentication?.roles?.includes(RolesEnum.Admin) ? {} : null,
-	);
+	const {data, loading} = useApiFetch('system', 'StatusController', 'getOverview', authentication?.roles?.includes(RolesEnum.Admin) ? {} : null);
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
@@ -104,14 +92,14 @@ export function Admin() {
 					name: 'Manage Articles',
 					description: 'Create and edit editorial articles.',
 					icon: 'newspaper-outline',
-					amount: articlesData?.totalCount ?? '—',
+					amount: data?.articles ?? '—',
 					onPress: () => router.push('/admin/articles'),
 				},
 				{
 					name: 'Manage Article Categories',
 					description: 'Organize articles into categories.',
 					icon: 'folder-outline',
-					amount: categories?.filter(category => category.categoryPath.length > 1).length ?? '—',
+					amount: data?.articleCategories ?? '—',
 					onPress: () => router.push('/admin/article-categories'),
 				},
 			],

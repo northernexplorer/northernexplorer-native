@@ -17,6 +17,8 @@ export const StatusController = {
 			countries?: number;
 			regions?: number;
 			organizations?: number;
+			articles: number;
+			articleCategories: number;
 		},
 	},
 	getDebugInfo: {
