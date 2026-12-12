@@ -8,5 +8,6 @@ export * from './core/repositories';
 export * from './core/types';
 export * from './environment';
 export * from './location';
+export * from './store';
 export * from './system';
 export * from './user';
