@@ -4,17 +4,26 @@ import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
 import {useState} from 'react';
 import {useApiFetch} from '~/core/useApiFetch';
-import {useAppDispatch, useAppSelector} from '~/core/storeHooks';
-import {addCartItem} from '~/store/cartSlice';
+import {useApiMutation} from '~/core/useApiMutation';
+import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 export function Store() {
 	const [listWidth, setListWidth] = useState(0);
-	const dispatch = useAppDispatch();
-	const cartItems = useAppSelector(state => state.cart.items);
+	const authentication = useAuthentication();
+	const isLoggedIn = useIsLoggedIn();
 	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {});
+	const {data: cart, loading: cartLoading, refetch: refetchCart} = useApiFetch('store', 'CartController', 'get', {}, {skip: !isLoggedIn});
+	const {mutate: addToCart, loading: addingToCart} = useApiMutation('store', 'CartController', 'add');
+	const cartItems = cart && cart.userId === authentication?.userId ? cart.items : [];
+	const hasCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
 	const columnCount = Math.max(1, Math.min(3, Math.floor((listWidth + 16) / 236)));
 	const cardWidth = listWidth > 0 ? (listWidth - 16 * (columnCount - 1)) / columnCount : '100%';
 	const cartItemCount = cartItems.reduce((count, item) => count + item.quantity, 0);
+	const addProduct = async (productId: string) => {
+		const result = await addToCart({productId});
+		if (result) await refetchCart();
+	};
 
 	if (loading) return <Spinner />;
 
@@ -50,7 +59,8 @@ export function Store() {
 				>
 					{data.map(product => {
 						const cartQuantity = cartItems.find(item => item.productId === product.id)?.quantity ?? 0;
-						const canAddToCart = product.status === StatusEnum.InStock && product.inventoryCount > cartQuantity;
+						const canAddToCart =
+							isLoggedIn && hasCurrentCart && !cartLoading && product.status === StatusEnum.InStock && product.inventoryCount > cartQuantity;
 
 						return (
 							<View key={product.id} style={[styles.productCard, {width: cardWidth}]}>
@@ -89,15 +99,23 @@ export function Store() {
 								</Link>
 								<View style={styles.cardActions}>
 									{cartQuantity > 0 && <Text style={styles.inCartText}>In cart: {cartQuantity}</Text>}
-									<Pressable
-										onPress={() => dispatch(addCartItem({productId: product.id, inventoryCount: product.inventoryCount}))}
-										disabled={!canAddToCart}
-										accessibilityRole="button"
-										accessibilityLabel={`Add ${product.name} to cart`}
-										style={StyleSheet.flatten([styles.addButton, !canAddToCart && styles.disabledButton])}
-									>
-										<Text style={styles.addButtonText}>Add to cart</Text>
-									</Pressable>
+									{isLoggedIn ? (
+										<Pressable
+											onPress={() => void addProduct(product.id)}
+											disabled={!canAddToCart || addingToCart}
+											accessibilityRole="button"
+											accessibilityLabel={`Add ${product.name} to cart`}
+											style={StyleSheet.flatten([styles.addButton, (!canAddToCart || addingToCart) && styles.disabledButton])}
+										>
+											<Text style={styles.addButtonText}>Add to cart</Text>
+										</Pressable>
+									) : (
+										<Link href="/user/login" asChild>
+											<Pressable style={styles.addButton} accessibilityRole="link">
+												<Text style={styles.addButtonText}>Sign in to add</Text>
+											</Pressable>
+										</Link>
+									)}
 								</View>
 							</View>
 						);

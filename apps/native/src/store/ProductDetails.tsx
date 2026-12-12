@@ -3,18 +3,28 @@ import {Link, useLocalSearchParams} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
+import {useApiMutation} from '~/core/useApiMutation';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
-import {useAppDispatch, useAppSelector} from '~/core/storeHooks';
-import {addCartItem} from '~/store/cartSlice';
+import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 export function ProductDetails() {
 	const {id} = useLocalSearchParams<{id: string}>();
 	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {});
+	const authentication = useAuthentication();
+	const isLoggedIn = useIsLoggedIn();
+	const {data: cart, loading: cartLoading, refetch: refetchCart} = useApiFetch('store', 'CartController', 'get', {}, {skip: !isLoggedIn});
+	const {mutate: addToCart, loading: addingToCart} = useApiMutation('store', 'CartController', 'add');
 	const product = data?.find(item => item.id === id);
-	const dispatch = useAppDispatch();
-	const cartItems = useAppSelector(state => state.cart.items);
+	const cartItems = cart && cart.userId === authentication?.userId ? cart.items : [];
+	const hasCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
 	const cartQuantity = cartItems.find(item => item.productId === id)?.quantity ?? 0;
 	useBrowserTitle(product?.name, getBrowserTitleFromSlug(id, 'Product'));
+	const addProduct = async () => {
+		if (!product) return;
+		const result = await addToCart({productId: product.id});
+		if (result) await refetchCart();
+	};
 
 	if (loading && !product) return <Spinner />;
 
@@ -40,7 +50,7 @@ export function ProductDetails() {
 			</View>
 		);
 	}
-	const canAddToCart = product.status === StatusEnum.InStock && product.inventoryCount > cartQuantity;
+	const canAddToCart = isLoggedIn && hasCurrentCart && !cartLoading && product.status === StatusEnum.InStock && product.inventoryCount > cartQuantity;
 
 	return (
 		<View style={styles.container}>
@@ -70,15 +80,23 @@ export function ProductDetails() {
 				</View>
 			</View>
 			<View style={styles.actions}>
-				<Pressable
-					onPress={() => dispatch(addCartItem({productId: product.id, inventoryCount: product.inventoryCount}))}
-					disabled={!canAddToCart}
-					accessibilityRole="button"
-					accessibilityLabel={`Add ${product.name} to cart`}
-					style={StyleSheet.flatten([styles.addButton, !canAddToCart && styles.disabledButton])}
-				>
-					<Text style={styles.addButtonText}>Add to cart</Text>
-				</Pressable>
+				{isLoggedIn ? (
+					<Pressable
+						onPress={() => void addProduct()}
+						disabled={!canAddToCart || addingToCart}
+						accessibilityRole="button"
+						accessibilityLabel={`Add ${product.name} to cart`}
+						style={StyleSheet.flatten([styles.addButton, (!canAddToCart || addingToCart) && styles.disabledButton])}
+					>
+						<Text style={styles.addButtonText}>Add to cart</Text>
+					</Pressable>
+				) : (
+					<Link href="/user/login" asChild>
+						<Pressable style={styles.addButton} accessibilityRole="link">
+							<Text style={styles.addButtonText}>Sign in to add</Text>
+						</Pressable>
+					</Link>
+				)}
 				<Link href="/store/cart" asChild>
 					<Pressable style={styles.cartLink} accessibilityRole="link">
 						<Text style={styles.linkText}>View cart ({cartQuantity})</Text>

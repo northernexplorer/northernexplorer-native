@@ -4,5 +4,6 @@ export type CartItemType = {
 };
 
 export type CartType = {
+	userId: string;
 	items: CartItemType[];
 };

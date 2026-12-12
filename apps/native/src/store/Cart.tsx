@@ -1,14 +1,71 @@
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
+import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
-import {useAppDispatch, useAppSelector} from '~/core/storeHooks';
-import {removeCartItem, setCartItemQuantity} from '~/store/cartSlice';
+import {useApiMutation} from '~/core/useApiMutation';
+import {useIsOffline} from '~/core/ConnectivityContext';
+import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 export function Cart() {
-	const dispatch = useAppDispatch();
-	const cartItems = useAppSelector(state => state.cart.items);
-	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {}, {skip: cartItems.length === 0});
+	const authentication = useAuthentication();
+	const isLoggedIn = useIsLoggedIn();
+	const {isOffline} = useIsOffline();
+	const {data: cart, loading: cartLoading, error: cartError, refetch: refetchCart} = useApiFetch(
+		'store',
+		'CartController',
+		'get',
+		{},
+		{skip: !isLoggedIn},
+	);
+	const isCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
+	const cartItems = isCurrentCart && cart ? cart.items : [];
+	const {data: products, loading: productsLoading, refetch: refetchProducts} = useApiFetch(
+		'store',
+		'ProductController',
+		'getAll',
+		{},
+		{skip: cartItems.length === 0},
+	);
+	const {mutate: updateCartItem, loading: updatingCart} = useApiMutation('store', 'CartController', 'update');
+	const {mutate: removeCartItem, loading: removingCartItem} = useApiMutation('store', 'CartController', 'remove');
+	const updateQuantity = async (productId: string, quantity: number) => {
+		const result = await updateCartItem({productId, quantity});
+		if (result) await refetchCart();
+	};
+	const removeItem = async (productId: string) => {
+		const result = await removeCartItem({productId});
+		if (result) await refetchCart();
+	};
+
+	if (!isLoggedIn) {
+		return (
+			<View style={styles.emptyState}>
+				<Text style={styles.emptyTitle}>Sign in to view your cart.</Text>
+				<Link href="/user/login" asChild>
+					<Pressable style={styles.primaryLink} accessibilityRole="link">
+						<Text style={styles.primaryLinkText}>Sign in</Text>
+					</Pressable>
+				</Link>
+			</View>
+		);
+	}
+
+	if (cartLoading || (!isCurrentCart && !cartError && !isOffline)) return <Spinner />;
+
+	if (!isCurrentCart) {
+		return (
+			<View style={styles.emptyState}>
+				<Text style={styles.message}>{isOffline ? 'Connect to the internet to view your cart.' : "Your cart couldn't be loaded."}</Text>
+				{!isOffline && (
+					<Pressable onPress={() => void refetchCart()} accessibilityRole="button">
+						<Text style={styles.linkText}>Try again</Text>
+					</Pressable>
+				)}
+			</View>
+		);
+	}
 
 	if (cartItems.length === 0) {
 		return (
@@ -26,25 +83,25 @@ export function Cart() {
 
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
-			{data === null && (
+			{products === null && (
 				<View style={styles.catalogNotice}>
 					<Text style={styles.message}>
-						{loading ? 'Checking current product availability…' : 'Product availability could not be checked.'}
+						{productsLoading ? 'Checking current product availability…' : 'Product availability could not be checked.'}
 					</Text>
-					{!loading && (
-						<Pressable onPress={() => void refetch()} accessibilityRole="button">
+					{!productsLoading && (
+						<Pressable onPress={() => void refetchProducts()} accessibilityRole="button">
 							<Text style={styles.linkText}>Try again</Text>
 						</Pressable>
 					)}
 				</View>
 			)}
 			{cartItems.map(item => {
-				const product = data?.find(currentProduct => currentProduct.id === item.productId);
+				const product = products?.find(currentProduct => currentProduct.id === item.productId);
 				const canIncrease = Boolean(product && product.status === StatusEnum.InStock && item.quantity < product.inventoryCount);
 				let availabilityMessage: string;
 
 				if (!product) {
-					availabilityMessage = data === null ? 'Availability is being checked.' : 'This product is no longer available.';
+					availabilityMessage = products === null ? 'Availability is being checked.' : 'This product is no longer available.';
 				} else if (product.status !== StatusEnum.InStock || product.inventoryCount < 1) {
 					availabilityMessage = `Unavailable — ${product.status}.`;
 				} else if (item.quantity > product.inventoryCount) {
@@ -85,43 +142,28 @@ export function Cart() {
 							<View style={styles.itemActions}>
 								<View style={styles.quantityControls}>
 									<Pressable
-										onPress={() =>
-											dispatch(
-												setCartItemQuantity({
-													productId: item.productId,
-													quantity: item.quantity - 1,
-													inventoryCount: product?.inventoryCount ?? 0,
-												}),
-											)
-										}
-										disabled={item.quantity <= 1}
+										onPress={() => void updateQuantity(item.productId, item.quantity - 1)}
+										disabled={item.quantity <= 1 || updatingCart || removingCartItem}
 										accessibilityRole="button"
 										accessibilityLabel={`Decrease quantity of ${product?.name ?? 'product'}`}
-										style={StyleSheet.flatten([styles.quantityButton, item.quantity <= 1 && styles.disabledControl])}
+										style={StyleSheet.flatten([styles.quantityButton, (item.quantity <= 1 || updatingCart || removingCartItem) && styles.disabledControl])}
 									>
 										<Text style={styles.quantityButtonText}>−</Text>
 									</Pressable>
 									<Text style={styles.quantityText}>Quantity: {item.quantity}</Text>
 									<Pressable
-										onPress={() =>
-											dispatch(
-												setCartItemQuantity({
-													productId: item.productId,
-													quantity: item.quantity + 1,
-													inventoryCount: product?.inventoryCount ?? 0,
-												}),
-											)
-										}
-										disabled={!canIncrease}
+										onPress={() => void updateQuantity(item.productId, item.quantity + 1)}
+										disabled={!canIncrease || updatingCart || removingCartItem}
 										accessibilityRole="button"
 										accessibilityLabel={`Increase quantity of ${product?.name ?? 'product'}`}
-										style={StyleSheet.flatten([styles.quantityButton, !canIncrease && styles.disabledControl])}
+										style={StyleSheet.flatten([styles.quantityButton, (!canIncrease || updatingCart || removingCartItem) && styles.disabledControl])}
 									>
 										<Text style={styles.quantityButtonText}>+</Text>
 									</Pressable>
 								</View>
 								<Pressable
-									onPress={() => dispatch(removeCartItem(item.productId))}
+									onPress={() => void removeItem(item.productId)}
+									disabled={updatingCart || removingCartItem}
 									accessibilityRole="button"
 									accessibilityLabel={`Remove ${product?.name ?? 'product'} from cart`}
 								>

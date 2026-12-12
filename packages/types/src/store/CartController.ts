@@ -1,17 +1,35 @@
-import {CartItemType} from './Cart';
+import {CartItemType, CartType} from './Cart';
 
-export type CartSaveParams = {
-	id?: string;
-	items: CartItemType[];
+export type CartGetParams = Record<string, never>;
+
+export type CartAddParams = {
+	productId: string;
 };
 
-export type CartSaveResponse = {
-	id: string;
+export type CartUpdateParams = {
+	productId: string;
+	quantity: number;
+};
+
+export type CartRemoveParams = {
+	productId: string;
 };
 
 export const CartController = {
-	save: {
-		params: {} as CartSaveParams,
-		response: null as unknown as CartSaveResponse,
+	get: {
+		params: {} as CartGetParams,
+		response: null as unknown as CartType,
+	},
+	add: {
+		params: {} as CartAddParams,
+		response: null as unknown as CartType,
+	},
+	update: {
+		params: {} as CartUpdateParams,
+		response: null as unknown as CartType,
+	},
+	remove: {
+		params: {} as CartRemoveParams,
+		response: null as unknown as CartType,
 	},
 };
