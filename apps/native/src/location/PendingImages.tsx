@@ -11,6 +11,7 @@ import {PhotoGridItem} from '~/location/PointOfInterestDetails/components/PhotoG
 import {PhotoPreviewModal} from '~/location/PointOfInterestDetails/components/PhotoPreviewModal';
 
 const limit = 20;
+const gridGap = 12;
 
 export function PendingImages() {
 	const authentication = useAuthentication();
@@ -19,6 +20,7 @@ export function PendingImages() {
 	const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 	const [deletingImageId, setDeletingImageId] = useState<string | null>(null);
 	const [approvingImageId, setApprovingImageId] = useState<string | null>(null);
+	const [gridWidth, setGridWidth] = useState(0);
 
 	const offset = (page - 1) * limit;
 
@@ -41,6 +43,8 @@ export function PendingImages() {
 	const currentUserId = authentication.userId;
 	const isAdmin = authentication.roles.includes(RolesEnum.Admin);
 	const selectedImage = selectedImageIndex !== null ? images?.[selectedImageIndex] : null;
+	const columns = gridWidth >= 1024 ? 5 : gridWidth >= 640 ? 4 : 3;
+	const itemWidth = Math.floor((gridWidth - gridGap * (columns - 1)) / columns);
 
 	const handleNextOrCloseIndex = () => {
 		if (selectedImageIndex !== null && images) {
@@ -78,15 +82,17 @@ export function PendingImages() {
 
 	return (
 		<View style={styles.container}>
-			<View style={styles.grid}>
-				{images?.map((image, index) => (
-					<PhotoGridItem
-						key={image.id}
-						image={image}
-						isMine={image.user.id === currentUserId}
-						onSelect={() => setSelectedImageIndex(index)}
-					/>
-				))}
+			<View style={styles.grid} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>
+				{gridWidth > 0 &&
+					images?.map((image, index) => (
+						<PhotoGridItem
+							key={image.id}
+							image={image}
+							isMine={image.user.id === currentUserId}
+							onSelect={() => setSelectedImageIndex(index)}
+							style={{width: itemWidth}}
+						/>
+					))}
 			</View>
 			{!images ||
 				(images.length === 0 && (
@@ -126,7 +132,7 @@ const styles = StyleSheet.create({
 	grid: {
 		flexDirection: 'row',
 		flexWrap: 'wrap',
-		gap: 12,
+		gap: gridGap,
 		paddingBottom: 24,
 	},
 	emptyContainer: {
