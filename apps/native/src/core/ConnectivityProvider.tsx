@@ -12,7 +12,11 @@ export function ConnectivityProvider({children}: {children: React.ReactNode}) {
 	const failureCountRef = useRef(0);
 
 	useEffect(() => {
+		let wasConnected = true;
+		let checking = false;
 		const checkServerStatus = async () => {
+			if (checking) return;
+			checking = true;
 			try {
 				const response = await apiClient(
 					'system',
@@ -45,15 +49,18 @@ export function ConnectivityProvider({children}: {children: React.ReactNode}) {
 				if (failureCountRef.current >= 3) {
 					setIsServerReachable(false);
 				}
+			} finally {
+				checking = false;
 			}
 		};
 
 		const unsubscribe = NetInfo.addEventListener(state => {
-			const connected = state.isConnected ?? true;
-			setIsDeviceConnected(connected && state.isInternetReachable !== false);
-			if (connected) {
+			const connected = (state.isConnected ?? true) && state.isInternetReachable !== false;
+			setIsDeviceConnected(connected);
+			if (connected && !wasConnected) {
 				checkServerStatus();
 			}
+			wasConnected = connected;
 		});
 
 		checkServerStatus();

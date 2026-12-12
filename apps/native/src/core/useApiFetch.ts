@@ -8,6 +8,8 @@ import {alertStore} from '~/core/alertStore';
 import {useIsOffline} from '~/core/ConnectivityContext';
 
 const apiCache = new Map<string, unknown>();
+const anonymousRequests = new Map<string, Promise<unknown>>();
+const authenticatedRequests = new WeakMap<object, Map<string, Promise<unknown>>>();
 
 export interface UseApiFetchOptions<TData = unknown, TContext = unknown> {
 	skip?: boolean;
@@ -78,89 +80,109 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 		}
 	}, [cacheKey, getCachedData, isSkipped]);
 
-	const fetchData = useCallback(async () => {
-		const currentCacheKey = cacheKeyRef.current;
-		const currentParams = paramsRef.current;
-		const requestAuthentication = authentication;
-		const isCurrentRequest = () =>
-			!skipRef.current &&
-			currentCacheKey !== null &&
-			cacheKeyRef.current === currentCacheKey &&
-			store.getState().authentication.data === requestAuthentication;
+	const fetchData = useCallback(
+		async (force = false) => {
+			const currentCacheKey = cacheKeyRef.current;
+			const currentParams = paramsRef.current;
+			const requestAuthentication = authentication;
+			const isCurrentRequest = () =>
+				!skipRef.current &&
+				currentCacheKey !== null &&
+				cacheKeyRef.current === currentCacheKey &&
+				store.getState().authentication.data === requestAuthentication;
 
-		if (!isCurrentRequest()) return;
+			if (currentCacheKey === null || !isCurrentRequest()) return;
 
-		if (isOffline) {
-			setLoading(false);
-			const cached = getCachedData(currentCacheKey);
-			if (cached !== null) {
-				setData(cached);
+			if (isOffline) {
+				setLoading(false);
+				const cached = getCachedData(currentCacheKey);
+				if (cached !== null) {
+					setData(cached);
+				}
+				return;
 			}
-			return;
-		}
 
-		if (!currentParams) {
-			setLoading(false);
-			setData(null);
-			return;
-		}
-
-		// Only show full loading state on initial load when cache is empty
-		if (!currentCacheKey || !apiCache.has(currentCacheKey)) {
-			setLoading(true);
-		}
-
-		setError(null);
-
-		try {
-			const requestContext = onRequestStartRef.current?.();
-			const result = await apiClient(category, controller, method, currentParams, 'GET');
-			if (!isCurrentRequest()) return;
-
-			if (currentCacheKey) {
-				apiCache.set(currentCacheKey, result);
+			if (!currentParams) {
+				setLoading(false);
+				setData(null);
+				return;
 			}
-			setData(result as GetResponse<C, K, M>);
-			onSuccessRef.current?.(result as GetResponse<C, K, M>, requestContext as TContext);
-		} catch (err) {
-			if (!isCurrentRequest()) return;
 
-			const e = err instanceof Error ? err : new Error(typeof err === 'string' ? err : 'Network request failed');
-			setError(e);
-
-			const msg = e.message.toLowerCase();
-
-			const isNetworkError =
-				msg.includes('failed to fetch') ||
-				msg.includes('network request failed') ||
-				msg.includes('fetch failed') ||
-				msg.includes('connectexception') ||
-				msg.includes('failed to connect') ||
-				msg.includes('connection refused') ||
-				msg.includes('networkerror') ||
-				msg.includes('load failed');
-
-			if (!isNetworkError) {
-				const alertType = e.message.includes('Session Expired') ? 'warning' : 'error';
-				alertStore.showAlert({message: e.message, type: alertType});
-			} else {
-				console.log(`Silencing alert for network failure on ${String(method)}. Relying on cache.`);
+			// Only show full loading state on initial load when cache is empty
+			if (!currentCacheKey || !apiCache.has(currentCacheKey)) {
+				setLoading(true);
 			}
-		} finally {
-			if (isCurrentRequest()) setLoading(false);
-		}
-	}, [
-		category,
-		controller,
-		method,
-		serializedParams,
-		skip,
-		isOffline,
-		authentication?.accessToken,
-		authentication?.refreshToken,
-		authentication,
-		getCachedData,
-	]);
+
+			setError(null);
+
+			try {
+				const requestContext = onRequestStartRef.current?.();
+				let requests = anonymousRequests;
+				if (requestAuthentication) {
+					requests = authenticatedRequests.get(requestAuthentication) ?? new Map();
+					authenticatedRequests.set(requestAuthentication, requests);
+				}
+				let request = force ? undefined : requests.get(currentCacheKey);
+				if (!request) {
+					request = apiClient(category, controller, method, currentParams, 'GET');
+					if (!force) {
+						requests.set(currentCacheKey, request);
+						const pendingRequest = request;
+						const removeRequest = () => {
+							if (requests.get(currentCacheKey) === pendingRequest) requests.delete(currentCacheKey);
+						};
+						request.then(removeRequest, removeRequest);
+					}
+				}
+				const result = await request;
+				if (!isCurrentRequest()) return;
+
+				if (currentCacheKey) {
+					apiCache.set(currentCacheKey, result);
+				}
+				setData(result as GetResponse<C, K, M>);
+				onSuccessRef.current?.(result as GetResponse<C, K, M>, requestContext as TContext);
+			} catch (err) {
+				if (!isCurrentRequest()) return;
+
+				const e = err instanceof Error ? err : new Error(typeof err === 'string' ? err : 'Network request failed');
+				setError(e);
+
+				const msg = e.message.toLowerCase();
+
+				const isNetworkError =
+					msg.includes('failed to fetch') ||
+					msg.includes('network request failed') ||
+					msg.includes('fetch failed') ||
+					msg.includes('connectexception') ||
+					msg.includes('failed to connect') ||
+					msg.includes('connection refused') ||
+					msg.includes('networkerror') ||
+					msg.includes('load failed');
+
+				if (!isNetworkError) {
+					const alertType = e.message.includes('Session Expired') ? 'warning' : 'error';
+					alertStore.showAlert({message: e.message, type: alertType});
+				} else {
+					console.log(`Silencing alert for network failure on ${String(method)}. Relying on cache.`);
+				}
+			} finally {
+				if (isCurrentRequest()) setLoading(false);
+			}
+		},
+		[
+			category,
+			controller,
+			method,
+			serializedParams,
+			skip,
+			isOffline,
+			authentication?.accessToken,
+			authentication?.refreshToken,
+			authentication,
+			getCachedData,
+		],
+	);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -168,5 +190,6 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 		}, [fetchData]),
 	);
 
-	return {data, loading, error, refetch: fetchData};
+	const refetch = useCallback(() => fetchData(true), [fetchData]);
+	return {data, loading, error, refetch};
 }

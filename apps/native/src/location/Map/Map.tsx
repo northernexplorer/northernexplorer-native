@@ -153,20 +153,26 @@ export function Map() {
 	}, [mapCenter]);
 
 	// Data fetching
-	const {data} = useApiFetch('location', 'PointOfInterestController', 'getForMap', {
-		lat: debouncedMapCenter.lat,
-		lon: debouncedMapCenter.lon,
-		limit: 500,
-		selectedPoiTypes,
-		visitedFilter,
-		minRating,
-		minDifficultyIndex,
-		maxDifficultyIndex,
-		minCostIndex,
-		maxCostIndex,
-		listIds,
-		showDrafts: !!authentication?.roles?.includes(RolesEnum.Admin) && showDrafts,
-	});
+	const {data} = useApiFetch(
+		'location',
+		'PointOfInterestController',
+		'getForMap',
+		{
+			lat: debouncedMapCenter.lat,
+			lon: debouncedMapCenter.lon,
+			limit: 500,
+			selectedPoiTypes,
+			visitedFilter,
+			minRating,
+			minDifficultyIndex,
+			maxDifficultyIndex,
+			minCostIndex,
+			maxCostIndex,
+			listIds,
+			showDrafts: !!authentication?.roles?.includes(RolesEnum.Admin) && showDrafts,
+		},
+		{skip: !isInitializedRef.current},
+	);
 	const {data: savedIds} = useApiFetch('location', 'PointOfInterestController', 'getSavedPointOfInterestIds', {}, {skip: !authentication?.userId});
 	const savedPointOfInterestIds = useMemo(() => new Set(savedIds ?? []), [savedIds]);
 
