@@ -4,6 +4,8 @@ import {CartController} from './CartController.ts';
 import {Cart} from '../entities/Cart.ts';
 import {CartItem} from '../entities/CartItem.ts';
 import {Product} from '../entities/Product.ts';
+import {CartRepository} from '../repositories/CartRepository.ts';
+import {ProductRepository} from '../repositories/ProductRepository.ts';
 
 const userId = 'c0a80101-0000-4000-8000-000000000001';
 const otherUserId = 'c0a80101-0000-4000-8000-000000000003';
@@ -33,7 +35,7 @@ function createController({carts = [], products = []} = {}) {
 	const entityManager = {
 		persisted: [],
 		lookups: [],
-		transactions: 0,
+		flushes: 0,
 		persist(entity) {
 			this.persisted.push(entity);
 		},
@@ -43,13 +45,11 @@ function createController({carts = [], products = []} = {}) {
 			if (entity.name === 'Product') return products.find(product => product.id === where.id) ?? null;
 			return null;
 		},
-		transactional: async callback => {
-			entityManager.transactions++;
-			return callback(entityManager);
+		flush: async () => {
+			entityManager.flushes++;
 		},
-		flush: async () => undefined,
 	};
-	const controller = new CartController({user: {getEntityManager: () => entityManager}});
+	const controller = new CartController({cart: new CartRepository(entityManager, Cart), product: new ProductRepository(entityManager, Product)});
 	controller.testEntityManager = entityManager;
 	return controller;
 }
@@ -91,6 +91,21 @@ test('adds products only while they are available and within stock limits', asyn
 	assert.equal(cart.items.getItems()[0].quantity, 2);
 });
 
+test('cart updates flush without locking and only check stock when required', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId, inStock, 3);
+	const controller = createController({carts: [cart], products: [product]});
+	await controller.add({productId}, auth());
+	await controller.update({productId, quantity: 2}, auth());
+	await controller.update({productId, quantity: 1}, auth());
+	await controller.remove({productId}, auth());
+	const {flushes, lookups} = controller.testEntityManager;
+	assert.equal(flushes, 4);
+	assert.equal(lookups.filter(lookup => lookup.entity === 'Cart').length, 4);
+	assert.equal(lookups.filter(lookup => lookup.entity === 'Product').length, 2);
+	assert.ok(lookups.every(lookup => !lookup.options?.lockMode));
+});
+
 test('allows reductions and removal of unavailable products', async () => {
 	const cart = makeCart(userId);
 	const unavailableProduct = makeProduct(unavailableProductId, unavailable, 0);
@@ -121,7 +136,7 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	otherCart.items.add(new CartItem({cart: otherCart, product, quantity: 1}));
 	const controller = createController({carts: [cart, otherCart], products: [product]});
 	const result = await controller.checkout({}, auth());
-	assert.equal(controller.testEntityManager.transactions, 0);
+	assert.equal(controller.testEntityManager.flushes, 1);
 	assert.ok(controller.testEntityManager.lookups.every(lookup => !lookup.options?.lockMode));
 	assert.match(result.id, /^[0-9a-f-]{36}$/);
 	assert.equal(product.inventoryCount, 1);
