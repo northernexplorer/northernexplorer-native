@@ -1,6 +1,6 @@
 {
 	"name": "@northernexplorer/domain",
-	"version": "2026.12.3",
+	"version": "2026.12.14",
 	"private": true,
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
@@ -17,7 +17,8 @@
 	"scripts": {
 		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache tsconfig.tsbuildinfo",
-		"test": "tsx --test \"src/**/*.test.mjs\""
+		"test": "tsx --test \"src/**/*.test.mjs\"",
+		"test.deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
 		"@mikro-orm/core": "^7.1.15",
