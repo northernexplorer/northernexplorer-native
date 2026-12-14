@@ -7,6 +7,7 @@ import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {alertStore} from '~/core/alertStore';
+import {styles as layoutStyles} from '~/layout/Layout/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
 const statusOptions = Object.values(OrderStatusEnum).map(status => ({label: status, value: status}));
@@ -35,68 +36,73 @@ export function AdminOrderDetails() {
 			) : !order ? (
 				<Text>Order not found.</Text>
 			) : (
-				<View style={styles.order}>
-					<View style={styles.header}>
-						<Text style={styles.eyebrow}>ORDER DETAILS</Text>
-						<Text style={styles.orderId} selectable>
-							{order.id}
-						</Text>
-						<Text style={styles.secondary}>Placed {new Date(order.createdAt).toLocaleString()}</Text>
-					</View>
-					<View style={styles.card}>
-						<Text style={styles.sectionTitle}>Order status</Text>
-						<Text style={styles.secondary}>Update the status as this order progresses.</Text>
-						<View style={styles.statusField}>
-							<DropdownField
-								fieldName="status"
-								label="Status"
-								value={draft?.id === order.id ? draft.status : order.status}
-								options={statusOptions}
-								disabled={isOffline || saving}
-								loading={saving}
-								updateField={(_field, status) => setDraft({id: order.id, status})}
-							/>
+				<>
+					<Text style={layoutStyles.title}>
+						{order.purchaser.firstName} {order.purchaser.lastName}'s Order
+					</Text>
+					<View style={styles.order}>
+						<View style={styles.card}>
+							<Text style={styles.sectionTitle}>Order details</Text>
+							<Text style={styles.secondary} selectable>
+								Order {order.id}
+							</Text>
+							<Text style={styles.secondary}>Placed {new Date(order.createdAt).toLocaleString()}</Text>
 						</View>
-					</View>
-					<View style={styles.card}>
-						<Text style={styles.sectionTitle}>Customer</Text>
-						<Text style={styles.itemName}>
-							{order.purchaser.firstName} {order.purchaser.lastName}
-						</Text>
-						<Text style={styles.secondary}>@{order.purchaser.username}</Text>
-						<Text style={styles.secondary} selectable>
-							{order.purchaser.email}
-						</Text>
-					</View>
-					<View style={styles.card}>
-						<Text style={styles.sectionTitle}>Items</Text>
-						{order.items.map(item => (
-							<View key={item.id} style={styles.item}>
-								<View style={styles.itemDetails}>
-									<Text style={styles.itemName}>{item.name}</Text>
-									<Text style={styles.secondary}>{item.description}</Text>
-								</View>
-								<Text style={styles.itemPrice}>
-									{item.quantity} × {item.currencyCode} {item.price}
-								</Text>
+						<View style={styles.card}>
+							<Text style={styles.sectionTitle}>Order status</Text>
+							<Text style={styles.secondary}>Update the status as this order progresses.</Text>
+							<View style={styles.statusField}>
+								<DropdownField
+									fieldName="status"
+									label="Status"
+									value={draft?.id === order.id ? draft.status : order.status}
+									options={statusOptions}
+									disabled={isOffline || saving}
+									loading={saving}
+									updateField={(_field, status) => setDraft({id: order.id, status})}
+								/>
 							</View>
-						))}
+						</View>
+						<View style={styles.card}>
+							<Text style={styles.sectionTitle}>Customer</Text>
+							<Text style={styles.itemName}>
+								{order.purchaser.firstName} {order.purchaser.lastName}
+							</Text>
+							<Text style={styles.secondary}>@{order.purchaser.username}</Text>
+							<Text style={styles.secondary} selectable>
+								{order.purchaser.email}
+							</Text>
+						</View>
+						<View style={styles.card}>
+							<Text style={styles.sectionTitle}>Items</Text>
+							{order.items.map(item => (
+								<View key={item.id} style={styles.item}>
+									<View style={styles.itemDetails}>
+										<Text style={styles.itemName}>{item.name}</Text>
+										<Text style={styles.secondary}>{item.description}</Text>
+									</View>
+									<Text style={styles.itemPrice}>
+										{item.quantity} × {item.currencyCode} {item.price}
+									</Text>
+								</View>
+							))}
+						</View>
+						<TouchableOpacity
+							style={[styles.saveButton, (isOffline || saving) && styles.saveButtonDisabled]}
+							disabled={isOffline || saving}
+							accessibilityRole="button"
+							onPress={async () => {
+								const result = await updateStatus({id: order.id, status: draft?.id === order.id ? draft.status : order.status});
+								if (result?.success) {
+									alertStore.showAlert({message: 'Order updated successfully.', type: 'success'});
+									await refetch();
+								}
+							}}
+						>
+							<Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save Order'}</Text>
+						</TouchableOpacity>
 					</View>
-					<TouchableOpacity
-						style={[styles.saveButton, (isOffline || saving) && styles.saveButtonDisabled]}
-						disabled={isOffline || saving}
-						accessibilityRole="button"
-						onPress={async () => {
-							const result = await updateStatus({id: order.id, status: draft?.id === order.id ? draft.status : order.status});
-							if (result?.success) {
-								alertStore.showAlert({message: 'Order updated successfully.', type: 'success'});
-								await refetch();
-							}
-						}}
-					>
-						<Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save Order'}</Text>
-					</TouchableOpacity>
-				</View>
+				</>
 			)}
 		</ScrollView>
 	);
@@ -106,9 +112,6 @@ const styles = StyleSheet.create({
 	container: {flex: 1},
 	content: {gap: 16, paddingBottom: 32},
 	order: {gap: 16, width: '100%', maxWidth: 800},
-	header: {gap: 6, paddingVertical: 8},
-	eyebrow: {color: '#64748b', fontSize: 12, fontWeight: '700', letterSpacing: 1},
-	orderId: {color: '#0f172a', fontSize: 20, fontWeight: '700'},
 	card: {backgroundColor: '#fff', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 10, padding: 20, gap: 8},
 	sectionTitle: {color: '#0f172a', fontSize: 17, fontWeight: '700', marginBottom: 4},
 	secondary: {color: '#64748b', fontSize: 14, lineHeight: 20},

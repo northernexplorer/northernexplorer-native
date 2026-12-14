@@ -5,5 +5,5 @@ const AdminOrderDetails = lazy(() => import('~/system/AdminOrderDetails').then(m
 const AdminSidebar = lazy(() => import('~/system/AdminSidebar').then(module => ({default: module.AdminSidebar})));
 
 export default function () {
-	return <Layout Content={AdminOrderDetails} title="Order" displayTitle sidebar={[AdminSidebar]} />;
+	return <Layout Content={AdminOrderDetails} title="Order" sidebar={[AdminSidebar]} />;
 }

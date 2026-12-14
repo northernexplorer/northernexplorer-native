@@ -19,7 +19,12 @@ export function AdminOrders() {
 	if (loading && !data && !isOffline) return <Spinner />;
 
 	const columns: Column<OrderType>[] = [
-		{key: 'id', title: 'Order', flex: 3},
+		{
+			key: 'id',
+			title: 'Order',
+			flex: 3,
+			render: order => <Text>{order.purchaser.firstName} {order.purchaser.lastName}'s Order</Text>,
+		},
 		{key: 'createdAt', title: 'Date', flex: 2, render: order => <Text>{new Date(order.createdAt).toLocaleString()}</Text>},
 		{key: 'status', title: 'Status', flex: 1},
 		{
