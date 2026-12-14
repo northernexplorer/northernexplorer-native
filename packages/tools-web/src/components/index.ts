@@ -9,6 +9,7 @@ export {ImageView} from './ImageView';
 export {ImageUpload} from './ImageUpload';
 export {Pagination} from './Pagination';
 export {NoticeCard} from './NoticeCard';
+export {RadioOptions} from './RadioOptions';
 export {SliderField, SliderOption, SliderFieldProps} from './SliderField';
 export {Spinner} from './Spinner';
 export {SwitchField} from './SwitchField';

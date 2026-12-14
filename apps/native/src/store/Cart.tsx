@@ -2,7 +2,7 @@ import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'r
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
-import {Spinner} from '@northernexplorer/tools-web';
+import {RadioOptions, Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -244,15 +244,12 @@ export function Cart() {
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Payment option</Text>
-				<Pressable
-					accessibilityRole="radio"
-					accessibilityState={{checked: paymentMethod === 'E_TRANSFER'}}
-					onPress={() => setPaymentMethod('E_TRANSFER')}
+				<RadioOptions
+					options={[{label: 'E-transfer', value: 'E_TRANSFER'}]}
+					value={paymentMethod}
+					onChange={setPaymentMethod}
 					disabled={busy}
-					style={styles.paymentOption}
-				>
-					<Text>{paymentMethod === 'E_TRANSFER' ? '◉' : '○'} E-transfer</Text>
-				</Pressable>
+				/>
 				<Text style={styles.message}>No payment is collected at checkout.</Text>
 			</View>
 			<Pressable
@@ -282,7 +279,6 @@ const styles = StyleSheet.create({
 		fontSize: 16,
 		color: '#000',
 	},
-	paymentOption: {paddingVertical: 8},
 	container: {
 		width: '100%',
 		maxWidth: 800,
