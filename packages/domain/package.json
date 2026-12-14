@@ -17,7 +17,8 @@
 	"scripts": {
 		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache tsconfig.tsbuildinfo",
-		"test": "tsx --test \"src/**/*.test.mjs\""
+		"test": "tsx --test \"src/**/*.test.mjs\"",
+		"test.deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
 		"@mikro-orm/core": "^7.1.15",

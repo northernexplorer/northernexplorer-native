@@ -17,7 +17,7 @@
 	"scripts": {
 		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"test:deps": "depcheck --specials=typescript"
+		"test.deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
 		"@northernexplorer/types": "*",

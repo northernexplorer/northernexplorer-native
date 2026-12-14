@@ -7,7 +7,7 @@
 		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache",
 		"start": "tsx src/index.ts",
-		"test:deps": "depcheck --specials=typescript"
+		"test.deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
 		"@mikro-orm/core": "^7.1.15",
