@@ -7,13 +7,14 @@ import {useApiMutation} from '~/core/useApiMutation';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
+import {useCart} from '~/store/CartContext';
 
 export function ProductDetails() {
 	const {id} = useLocalSearchParams<{id: string}>();
 	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', {});
 	const authentication = useAuthentication();
 	const isLoggedIn = useIsLoggedIn();
-	const {data: cart, loading: cartLoading, refetch: refetchCart} = useApiFetch('store', 'CartController', 'get', {}, {skip: !isLoggedIn});
+	const {data: cart, loading: cartLoading, refetch: refetchCart} = useCart();
 	const {mutate: addToCart, loading: addingToCart} = useApiMutation('store', 'CartController', 'add');
 	const product = data?.find(item => item.id === id);
 	const cartItems = cart && cart.userId === authentication?.userId ? cart.items : [];
@@ -50,7 +51,8 @@ export function ProductDetails() {
 			</View>
 		);
 	}
-	const canAddToCart = isLoggedIn && hasCurrentCart && !cartLoading && product.status === StatusEnum.InStock && product.inventoryCount > cartQuantity;
+	const canAddToCart =
+		isLoggedIn && hasCurrentCart && !cartLoading && product.status === StatusEnum.InStock && product.inventoryCount > cartQuantity;
 
 	return (
 		<View style={styles.container}>

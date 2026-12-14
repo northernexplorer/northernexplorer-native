@@ -11,6 +11,7 @@ import {MenuItemNotification} from '~/layout/Layout/components/MenuItemNotificat
 import {MenuItemUser} from '~/layout/Layout/components/MenuItemUser';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
+import {useCart} from '~/store/CartContext';
 
 type Icon = ComponentProps<typeof MenuItemDefault>['icon'];
 
@@ -31,11 +32,22 @@ const MENU_ITEMS: MenuItem[] = [
 
 function MenuItemCart() {
 	const isActive = usePathname() === '/store/cart';
+	const authentication = useAuthentication();
+	const isLoggedIn = useIsLoggedIn();
+	const {data: cart} = useCart();
+	const hasItems = isLoggedIn && !!cart && cart.userId === authentication?.userId && cart.items.length > 0;
 
 	return (
 		<Link href="/store/cart" asChild>
-			<Pressable accessibilityLabel="Cart" accessibilityRole="link" style={StyleSheet.flatten([styles.menuItem, isActive && styles.activeItem])}>
-				<Ionicons name="cart-outline" size={18} color={isActive ? 'white' : '#d9d9d9'} />
+			<Pressable
+				accessibilityLabel={hasItems ? 'Cart, contains items' : 'Cart'}
+				accessibilityRole="link"
+				style={StyleSheet.flatten([styles.menuItem, isActive && styles.activeItem])}
+			>
+				<View style={styles.notificationIconContainer}>
+					<Ionicons name="cart-outline" size={18} color={isActive ? 'white' : '#d9d9d9'} />
+					{hasItems && <View style={styles.notificationBadge} />}
+				</View>
 			</Pressable>
 		</Link>
 	);

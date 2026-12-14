@@ -1,4 +1,4 @@
-import {ComponentRef, ComponentType, createElement, Suspense, useCallback, useEffect, useRef, useState} from 'react';
+import {ComponentRef, ComponentType, createElement, PropsWithChildren, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -14,6 +14,15 @@ import {Offline} from '~/layout/Layout/components/Offline';
 import {Update} from '~/layout/Layout/components/Update';
 import {NotificationProvider} from '~/system/NotificationContext';
 import {BrowserTitleProvider} from '~/layout/Layout/components/useBrowserTitle';
+import {CartProvider} from '~/store/CartContext';
+
+function LayoutProviders({children}: PropsWithChildren) {
+	return (
+		<CartProvider>
+			<NotificationProvider>{children}</NotificationProvider>
+		</CartProvider>
+	);
+}
 
 interface Props {
 	Content: ComponentType;
@@ -103,7 +112,7 @@ export function Layout({
 	return (
 		<BrowserTitleProvider title={contentOwnsBrowserTitle && online ? undefined : title}>
 			{createElement(
-				NotificationProvider,
+				LayoutProviders,
 				null,
 				<SafeAreaView style={{flex: 1, backgroundColor: '#1a1a1a'}} edges={['top', 'bottom', 'left', 'right']}>
 					<View style={{flex: 1, width: '100%', maxWidth: '100%', minWidth: 0}}>

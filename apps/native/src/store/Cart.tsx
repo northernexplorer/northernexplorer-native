@@ -8,6 +8,7 @@ import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
+import {useCart} from '~/store/CartContext';
 
 export function Cart() {
 	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string} | null>(null);
@@ -15,12 +16,7 @@ export function Cart() {
 	const authentication = useAuthentication();
 	const isLoggedIn = useIsLoggedIn();
 	const {isOffline} = useIsOffline();
-	const {
-		data: cart,
-		loading: cartLoading,
-		error: cartError,
-		refetch: refetchCart,
-	} = useApiFetch('store', 'CartController', 'get', {}, {skip: !isLoggedIn});
+	const {data: cart, loading: cartLoading, error: cartError, refetch: refetchCart} = useCart();
 	const isCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
 	const cartItems = isCurrentCart && cart ? cart.items : [];
 	const {
