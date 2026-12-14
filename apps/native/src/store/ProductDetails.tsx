@@ -7,7 +7,7 @@ import {useApiMutation} from '~/core/useApiMutation';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
-import {useCart} from '~/store/CartContext';
+import {useCart} from '~/store/CartState';
 
 export function ProductDetails() {
 	const {id} = useLocalSearchParams<{id: string}>();

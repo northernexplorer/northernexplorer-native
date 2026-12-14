@@ -11,7 +11,7 @@ import {MenuItemNotification} from '~/layout/Layout/components/MenuItemNotificat
 import {MenuItemUser} from '~/layout/Layout/components/MenuItemUser';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
-import {useCart} from '~/store/CartContext';
+import {useCart} from '~/store/CartState';
 
 type Icon = ComponentProps<typeof MenuItemDefault>['icon'];
 

@@ -8,7 +8,7 @@ import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
-import {useCart} from '~/store/CartContext';
+import {useCart} from '~/store/CartState';
 
 const emptyAddress = {fullName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: ''};
 const addressFields: {key: keyof typeof emptyAddress; label: string; required: boolean}[] = [

@@ -7,7 +7,7 @@ import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
-import {useCart} from '~/store/CartContext';
+import {useCart} from '~/store/CartState';
 
 export function Store() {
 	const [listWidth, setListWidth] = useState(0);

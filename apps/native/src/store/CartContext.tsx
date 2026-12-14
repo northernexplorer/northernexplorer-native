@@ -1,4 +1,5 @@
-import {PropsWithChildren, createContext, useContext} from 'react';
+import {PropsWithChildren} from 'react';
+import {CartContext} from './CartState';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
@@ -7,15 +8,9 @@ function useCartFetch() {
 	return useApiFetch('store', 'CartController', 'get', {}, {skip: !isLoggedIn});
 }
 
-const CartContext = createContext<ReturnType<typeof useCartFetch> | null>(null);
+export type CartState = ReturnType<typeof useCartFetch>;
 
 export function CartProvider({children}: PropsWithChildren) {
 	const cart = useCartFetch();
 	return <CartContext.Provider value={cart}>{children}</CartContext.Provider>;
-}
-
-export function useCart() {
-	const cart = useContext(CartContext);
-	if (!cart) throw new Error('useCart must be used within CartProvider');
-	return cart;
 }
