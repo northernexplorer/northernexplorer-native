@@ -56,6 +56,8 @@ export class StatusController extends BaseController {
 		const countries = await this.repos.country.count({});
 		const regions = await this.repos.region.count({});
 		const organizations = await this.repos.organization.count({});
+		const articles = await this.repos.article.count({});
+		const articleCategories = await this.repos.articleCategory.count({});
 		return {
 			users,
 			pointOfInterestsPublished,
@@ -68,6 +70,8 @@ export class StatusController extends BaseController {
 			countries,
 			regions,
 			organizations,
+			articles,
+			articleCategories,
 		};
 	}
 

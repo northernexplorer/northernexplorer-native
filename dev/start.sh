@@ -34,17 +34,17 @@ core () {
   local tid
 
   tid=$(newTabWithNamePath "Northern Explorer - Web" "$DIR")
-  runCommand "$tid" "nvm use && yarn start:web"
+  runCommand "$tid" "nvm use && yarn start.web"
 
   tid=$(newTabWithNamePath "Northern Explorer - Server" "$DIR")
-  runCommand "$tid" "nvm use && yarn start:server"
+  runCommand "$tid" "nvm use && yarn start.server"
 }
 
 app () {
   local tid
 
   tid=$(newTabWithNamePath "Northern Explorer - Android" "$DIR")
-  runCommand "$tid" "nvm use && EXPO_NO_METRO=true yarn start:android"
+  runCommand "$tid" "nvm use && EXPO_NO_METRO=true yarn start.android"
 }
 
 close () {

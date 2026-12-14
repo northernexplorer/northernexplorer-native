@@ -1,13 +1,13 @@
 {
 	"name": "northernexplorer-migrate",
-	"version": "2026.12.3",
+	"version": "2026.12.14",
 	"private": true,
 	"main": "dist/index.js",
 	"scripts": {
 		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache",
 		"start": "tsx src/index.ts",
-		"test:deps": "depcheck --specials=typescript"
+		"test.deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
 		"@mikro-orm/core": "^7.1.15",

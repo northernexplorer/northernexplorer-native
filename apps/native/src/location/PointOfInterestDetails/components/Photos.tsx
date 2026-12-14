@@ -19,7 +19,7 @@ type PhotosProps = {
 	setSelectedImageId?: (id: string | null) => void;
 };
 
-type TabOption = 'top' | 'timeline';
+type TabOption = 'top' | 'timeline' | 'mine';
 
 const GRID_GAP = 8;
 
@@ -46,6 +46,11 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 		return [...images].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 	}, [images]);
 
+	const myImages = useMemo(() => {
+		return authentication?.userId ? timelineImages.filter(image => image.user.id === authentication.userId) : [];
+	}, [timelineImages, authentication?.userId]);
+	const visibleTab = activeTab === 'mine' && myImages.length === 0 ? 'top' : activeTab;
+
 	const timelineGroups = useMemo(() => {
 		const groups: {
 			date: string;
@@ -70,7 +75,7 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 		return groups;
 	}, [timelineImages]);
 
-	const displayedImages = activeTab === 'top' ? topImages : timelineImages;
+	const displayedImages = visibleTab === 'top' ? topImages : visibleTab === 'mine' ? myImages : timelineImages;
 
 	const imageList = useMemo(() => {
 		if (selectedImageId && displayedImages.findIndex(img => img.id === selectedImageId) === -1) {
@@ -151,18 +156,27 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 				<View style={styles.tabBarContainer}>
 					<View style={styles.tabBarContent}>
 						<TouchableOpacity
-							style={[styles.tabButton, activeTab === 'top' && styles.activeTabButton]}
+							style={[styles.tabButton, visibleTab === 'top' && styles.activeTabButton]}
 							onPress={() => setActiveTab('top')}
 						>
-							<Text style={activeTab === 'top' ? styles.activeTabText : styles.tabText}>Top Images</Text>
+							<Text style={visibleTab === 'top' ? styles.activeTabText : styles.tabText}>Top Images</Text>
 						</TouchableOpacity>
 
 						<TouchableOpacity
-							style={[styles.tabButton, activeTab === 'timeline' && styles.activeTabButton]}
+							style={[styles.tabButton, visibleTab === 'timeline' && styles.activeTabButton]}
 							onPress={() => setActiveTab('timeline')}
 						>
-							<Text style={activeTab === 'timeline' ? styles.activeTabText : styles.tabText}>Timeline</Text>
+							<Text style={visibleTab === 'timeline' ? styles.activeTabText : styles.tabText}>Timeline</Text>
 						</TouchableOpacity>
+
+						{myImages.length > 0 && (
+							<TouchableOpacity
+								style={[styles.tabButton, visibleTab === 'mine' && styles.activeTabButton]}
+								onPress={() => setActiveTab('mine')}
+							>
+								<Text style={visibleTab === 'mine' ? styles.activeTabText : styles.tabText}>My Images</Text>
+							</TouchableOpacity>
+						)}
 					</View>
 				</View>
 			</View>
@@ -173,10 +187,10 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 					<Text style={styles.emptyTitle}>No photos yet</Text>
 					<Text style={styles.emptySubtitle}>Be the first to share photos of this location with the community.</Text>
 				</View>
-			) : activeTab === 'top' ? (
+			) : visibleTab !== 'timeline' ? (
 				<View style={styles.gridContainer} onLayout={handleLayout}>
 					{containerWidth > 0 &&
-						topImages.map((image, index) => {
+						displayedImages.map((image, index) => {
 							const isMine = Boolean(authentication?.userId && image.user.id === authentication.userId);
 							const isLastInRow = (index + 1) % columns === 0;
 
