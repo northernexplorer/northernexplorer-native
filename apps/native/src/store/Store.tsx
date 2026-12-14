@@ -40,14 +40,6 @@ export function Store() {
 
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
-			<View style={styles.storeHeader}>
-				<Text style={styles.headerText}>Choose from our available products.</Text>
-				<Link href="/store/cart" asChild>
-					<Pressable style={styles.cartLink} accessibilityRole="link">
-						<Text style={styles.cartLinkText}>View cart ({cartItemCount})</Text>
-					</Pressable>
-				</Link>
-			</View>
 			{data.length === 0 ? (
 				<Text style={styles.emptyMessage}>There are no products available right now.</Text>
 			) : (
@@ -60,7 +52,11 @@ export function Store() {
 					{data.map(product => {
 						const cartQuantity = cartItems.find(item => item.productId === product.id)?.quantity ?? 0;
 						const canAddToCart =
-							isLoggedIn && hasCurrentCart && !cartLoading && product.status === StatusEnum.InStock && product.inventoryCount > cartQuantity;
+							isLoggedIn &&
+							hasCurrentCart &&
+							!cartLoading &&
+							product.status === StatusEnum.InStock &&
+							product.inventoryCount > cartQuantity;
 
 						return (
 							<View key={product.id} style={[styles.productCard, {width: cardWidth}]}>
@@ -134,28 +130,6 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 20,
 		paddingVertical: 24,
 		gap: 16,
-	},
-	storeHeader: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		gap: 12,
-	},
-	headerText: {
-		color: '#475569',
-		fontSize: 16,
-		flex: 1,
-	},
-	cartLink: {
-		backgroundColor: '#0088cc',
-		borderRadius: 8,
-		paddingHorizontal: 12,
-		paddingVertical: 10,
-	},
-	cartLinkText: {
-		color: '#ffffff',
-		fontSize: 14,
-		fontWeight: '600',
 	},
 	stateContainer: {
 		padding: 24,
