@@ -9,6 +9,8 @@ export class OrderRepository extends BaseRepository<Order> {
 			id: order.id,
 			status: order.status,
 			createdAt: order.createdAt,
+			shippingAddress: order.shippingAddress,
+			paymentMethod: order.paymentMethod,
 			purchaser: {
 				id: order.user.id,
 				firstName: order.user.firstName,

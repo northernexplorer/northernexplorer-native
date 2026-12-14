@@ -74,6 +74,26 @@ export function AdminOrderDetails() {
 							</Text>
 						</View>
 						<View style={styles.card}>
+							<Text style={styles.sectionTitle}>Shipping address</Text>
+							{order.shippingAddress ? (
+								<>
+									<Text style={styles.itemName}>{order.shippingAddress.fullName}</Text>
+									<Text style={styles.secondary}>{order.shippingAddress.line1}</Text>
+									{Boolean(order.shippingAddress.line2) && <Text style={styles.secondary}>{order.shippingAddress.line2}</Text>}
+									<Text style={styles.secondary}>
+										{order.shippingAddress.city}, {order.shippingAddress.region} {order.shippingAddress.postalCode}
+									</Text>
+									<Text style={styles.secondary}>{order.shippingAddress.country}</Text>
+								</>
+							) : (
+								<Text style={styles.secondary}>Not provided</Text>
+							)}
+						</View>
+						<View style={styles.card}>
+							<Text style={styles.sectionTitle}>Payment option</Text>
+							<Text style={styles.secondary}>{order.paymentMethod === 'E_TRANSFER' ? 'E-transfer' : 'Not provided'}</Text>
+						</View>
+						<View style={styles.card}>
 							<Text style={styles.sectionTitle}>Items</Text>
 							{order.items.map(item => (
 								<View key={item.id} style={styles.item}>

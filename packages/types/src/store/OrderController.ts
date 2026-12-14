@@ -5,6 +5,18 @@ export enum OrderStatusEnum {
 	Complete = 'Complete',
 }
 
+export type ShippingAddress = {
+	fullName: string;
+	line1: string;
+	line2: string;
+	city: string;
+	region: string;
+	postalCode: string;
+	country: string;
+};
+
+export type PaymentMethod = 'E_TRANSFER';
+
 export type OrderItemType = {
 	id: string;
 	productId: string;
@@ -20,6 +32,8 @@ export type OrderType = {
 	id: string;
 	status: OrderStatusEnum;
 	createdAt: Date;
+	shippingAddress: ShippingAddress | null;
+	paymentMethod: PaymentMethod | null;
 	purchaser: {id: string; firstName: string; lastName: string; username: string; email: string};
 	items: OrderItemType[];
 };

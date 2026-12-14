@@ -13,6 +13,10 @@ const productId = 'c0a80101-0000-4000-8000-000000000002';
 const unavailableProductId = 'c0a80101-0000-4000-8000-000000000004';
 const inStock = 'In Stock';
 const unavailable = 'Unavailable';
+const checkoutParams = {
+	shippingAddress: {fullName: 'Ada Lovelace', line1: '1 Main St', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'},
+	paymentMethod: 'E_TRANSFER',
+};
 
 function makeProduct(id, status = inStock, inventoryCount = 2) {
 	const product = new Product({name: 'Product', description: '', price: '10', currencyCode: 'CAD', status, inventoryCount});
@@ -135,7 +139,8 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	cart.items.add(new CartItem({cart, product, quantity: 2}));
 	otherCart.items.add(new CartItem({cart: otherCart, product, quantity: 1}));
 	const controller = createController({carts: [cart, otherCart], products: [product]});
-	const result = await controller.checkout({}, auth());
+	const params = structuredClone(checkoutParams);
+	const result = await controller.checkout(params, auth());
 	assert.equal(controller.testEntityManager.flushes, 1);
 	assert.ok(controller.testEntityManager.lookups.every(lookup => !lookup.options?.lockMode));
 	assert.match(result.id, /^[0-9a-f-]{36}$/);
@@ -145,6 +150,10 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
 	assert.equal(order.user.id, userId);
 	assert.equal(order.status, 'Pending');
+	assert.deepEqual(order.shippingAddress, checkoutParams.shippingAddress);
+	assert.equal(order.paymentMethod, 'E_TRANSFER');
+	params.shippingAddress.line1 = 'Changed';
+	assert.equal(order.shippingAddress.line1, '1 Main St');
 	const item = controller.testEntityManager.persisted.find(entity => entity.order === order);
 	assert.equal(item.productId, productId);
 	assert.equal(item.name, 'Product');
@@ -159,12 +168,12 @@ test('checkout rejects unauthenticated, empty, unavailable and insufficient cart
 	const cart = makeCart(userId);
 	const product = makeProduct(productId, unavailable, 1);
 	const controller = createController({carts: [cart], products: [product]});
-	await assert.rejects(controller.checkout({}, undefined), /logged in/);
-	await assert.rejects(controller.checkout({}, auth()), /empty/i);
+	await assert.rejects(controller.checkout(checkoutParams, undefined), /logged in/);
+	await assert.rejects(controller.checkout(checkoutParams, auth()), /empty/i);
 	cart.items.add(new CartItem({cart, product, quantity: 2}));
-	await assert.rejects(controller.checkout({}, auth()), /unavailable/i);
+	await assert.rejects(controller.checkout(checkoutParams, auth()), /unavailable/i);
 	product.status = inStock;
-	await assert.rejects(controller.checkout({}, auth()), /stock/i);
+	await assert.rejects(controller.checkout(checkoutParams, auth()), /stock/i);
 	assert.equal(product.inventoryCount, 1);
 	assert.equal(cart.items.getItems().length, 1);
 	assert.equal(controller.testEntityManager.persisted.length, 0);
@@ -177,7 +186,7 @@ test('checkout validates all products before mutating', async () => {
 	cart.items.add(new CartItem({cart, product: first, quantity: 1}));
 	cart.items.add(new CartItem({cart, product: second, quantity: 1}));
 	const controller = createController({carts: [cart], products: [first, second]});
-	await assert.rejects(controller.checkout({}, auth()), /unavailable/i);
+	await assert.rejects(controller.checkout(checkoutParams, auth()), /unavailable/i);
 	assert.equal(first.inventoryCount, 3);
 	assert.equal(cart.items.getItems().length, 2);
 	assert.equal(controller.testEntityManager.persisted.length, 0);

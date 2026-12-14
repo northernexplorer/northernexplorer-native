@@ -1,4 +1,4 @@
-import {StatusEnum} from '@northernexplorer/types';
+import {CartCheckoutParams, StatusEnum} from '@northernexplorer/types';
 import {BaseRepository} from '../../core/BaseRepository';
 import {Cart} from '../entities/Cart';
 import {CartItem} from '../entities/CartItem';
@@ -51,7 +51,7 @@ export class CartRepository extends BaseRepository<Cart> {
 		});
 	}
 
-	async checkout(userId: string, productRepository: ProductRepository): Promise<{id: string}> {
+	async checkout(userId: string, productRepository: ProductRepository, params: CartCheckoutParams): Promise<{id: string}> {
 		const cart = await this.getOwned(userId);
 		const items = [...cart.items.getItems()];
 		if (!items.length) throw new Error('Cart is empty');
@@ -63,6 +63,8 @@ export class CartRepository extends BaseRepository<Cart> {
 			products.push(product);
 		}
 		const order = new Order(cart.user);
+		order.shippingAddress = {...params.shippingAddress};
+		order.paymentMethod = params.paymentMethod;
 		this.persist(order);
 		for (const [index, item] of items.entries()) {
 			const product = products[index];

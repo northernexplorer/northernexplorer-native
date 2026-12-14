@@ -27,6 +27,8 @@ test('only authenticated admins can list orders', async () => {
 test('admins can persist each order status and see it in the listing', async () => {
 	const user = {id: 'user', firstName: 'A', lastName: 'B', username: 'ab', email: 'a@example.com'};
 	const order = new Order(user);
+	order.shippingAddress = {fullName: 'Ada', line1: '1 Main', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'};
+	order.paymentMethod = 'E_TRANSFER';
 	assert.equal(order.status, 'Pending');
 	let savedStatus = order.status;
 	let flushes = 0;
@@ -44,11 +46,22 @@ test('admins can persist each order status and see it in the listing', async () 
 		await controller.updateStatus({id: order.id, status}, auth);
 		assert.equal(savedStatus, status);
 		assert.equal((await controller.getAll({}, auth))[0].status, status);
+		assert.deepEqual((await controller.getAll({}, auth))[0].shippingAddress, order.shippingAddress);
+		assert.equal((await controller.getAll({}, auth))[0].paymentMethod, 'E_TRANSFER');
 	}
 	assert.equal(flushes, 4);
 	await assert.rejects(controller.updateStatus({id: 'missing', status: 'Paid'}, auth));
 	await assert.rejects(controller.updateStatus({id: order.id, status: 'Invalid'}, auth));
 	assert.equal(flushes, 4);
+});
+
+test('admin listing returns null shipping and payment details for legacy orders', async () => {
+	const order = new Order({id: 'user', firstName: 'A', lastName: 'B', username: 'ab', email: 'a@example.com'});
+	const controller = new OrderController({order: new OrderRepository({find: async () => [order]}, Order)});
+	const auth = {userId: 'admin', email: 'admin@example.com', roles: ['Admin'], ipAddress: '127.0.0.1'};
+	const [result] = await controller.getAll({}, auth);
+	assert.equal(result.shippingAddress, null);
+	assert.equal(result.paymentMethod, null);
 });
 
 test('only authenticated admins can change order status', async () => {

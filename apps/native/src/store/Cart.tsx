@@ -1,6 +1,6 @@
-import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Link} from 'expo-router';
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -10,10 +10,27 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 import {useCart} from '~/store/CartContext';
 
+const emptyAddress = {fullName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: ''};
+const addressFields: {key: keyof typeof emptyAddress; label: string; required: boolean}[] = [
+	{key: 'fullName', label: 'Full name', required: true},
+	{key: 'line1', label: 'Address line 1', required: true},
+	{key: 'line2', label: 'Address line 2 (optional)', required: false},
+	{key: 'city', label: 'City', required: true},
+	{key: 'region', label: 'Province / state / region', required: true},
+	{key: 'postalCode', label: 'Postal / ZIP code', required: true},
+	{key: 'country', label: 'Country', required: true},
+];
+
 export function Cart() {
 	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string} | null>(null);
+	const [shippingAddress, setShippingAddress] = useState(emptyAddress);
+	const [paymentMethod, setPaymentMethod] = useState<'E_TRANSFER' | null>(null);
 	const checkoutPending = useRef(false);
 	const authentication = useAuthentication();
+	useEffect(() => {
+		setShippingAddress(emptyAddress);
+		setPaymentMethod(null);
+	}, [authentication?.userId]);
 	const isLoggedIn = useIsLoggedIn();
 	const {isOffline} = useIsOffline();
 	const {data: cart, loading: cartLoading, error: cartError, refetch: refetchCart} = useCart();
@@ -31,6 +48,8 @@ export function Cart() {
 	const canCheckout =
 		!isOffline &&
 		!busy &&
+		paymentMethod !== null &&
+		addressFields.every(field => !field.required || shippingAddress[field.key].trim().length > 0) &&
 		products !== null &&
 		cartItems.every(item => {
 			const product = products.find(currentProduct => currentProduct.id === item.productId);
@@ -40,7 +59,7 @@ export function Cart() {
 		if (!canCheckout || checkoutPending.current || !authentication?.userId) return;
 		checkoutPending.current = true;
 		try {
-			const order = await checkout({});
+			const order = await checkout({shippingAddress, paymentMethod});
 			if (order) {
 				setCompletedOrder({id: order.id, userId: authentication.userId});
 				await refetchCart();
@@ -208,7 +227,34 @@ export function Cart() {
 					</View>
 				);
 			})}
-			<Text style={styles.message}>Checkout creates an order. No payment is collected.</Text>
+			<View style={styles.checkoutSection}>
+				<Text style={styles.checkoutTitle}>Shipping address</Text>
+				{addressFields.map(field => (
+					<View key={field.key} style={styles.addressField}>
+						<Text style={styles.addressLabel}>{field.label}</Text>
+						<TextInput
+							style={styles.addressInput}
+							accessibilityLabel={field.label}
+							value={shippingAddress[field.key]}
+							onChangeText={value => setShippingAddress(current => ({...current, [field.key]: value}))}
+							editable={!busy}
+						/>
+					</View>
+				))}
+			</View>
+			<View style={styles.checkoutSection}>
+				<Text style={styles.checkoutTitle}>Payment option</Text>
+				<Pressable
+					accessibilityRole="radio"
+					accessibilityState={{checked: paymentMethod === 'E_TRANSFER'}}
+					onPress={() => setPaymentMethod('E_TRANSFER')}
+					disabled={busy}
+					style={styles.paymentOption}
+				>
+					<Text>{paymentMethod === 'E_TRANSFER' ? '◉' : '○'} E-transfer</Text>
+				</Pressable>
+				<Text style={styles.message}>No payment is collected at checkout.</Text>
+			</View>
 			<Pressable
 				onPress={() => void placeOrder()}
 				disabled={!canCheckout}
@@ -222,6 +268,21 @@ export function Cart() {
 }
 
 const styles = StyleSheet.create({
+	checkoutSection: {gap: 12, padding: 16, borderWidth: 1, borderColor: '#dee2e6', borderRadius: 8},
+	checkoutTitle: {fontSize: 18, fontWeight: '600'},
+	addressField: {gap: 6},
+	addressLabel: {fontSize: 15, fontWeight: '600', color: '#333'},
+	addressInput: {
+		borderWidth: 1,
+		borderColor: '#ccc',
+		borderRadius: 8,
+		backgroundColor: '#fff',
+		paddingHorizontal: 14,
+		paddingVertical: 12,
+		fontSize: 16,
+		color: '#000',
+	},
+	paymentOption: {paddingVertical: 8},
 	container: {
 		width: '100%',
 		maxWidth: 800,

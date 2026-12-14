@@ -41,7 +41,7 @@ export class CartController extends BaseController {
 
 	async checkout(params: Params<Route<'checkout'>>, auth?: AuthContext): Promise<Response<Route<'checkout'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
-		return this.repos.cart.checkout(userId, this.repos.product);
+		return this.repos.cart.checkout(userId, this.repos.product, params);
 	}
 
 	private toCartType(cart: Cart): CartType {
