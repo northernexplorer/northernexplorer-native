@@ -1,13 +1,14 @@
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {Redirect} from 'expo-router';
-import {Spinner} from '@northernexplorer/tools-web';
-import {RolesEnum} from '@northernexplorer/types';
+import {Redirect, useRouter} from 'expo-router';
+import {Column, Spinner, Table} from '@northernexplorer/tools-web';
+import {OrderType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
 export function AdminOrders() {
+	const router = useRouter();
 	const authentication = useAuthentication();
 	const isAdmin = Boolean(authentication?.roles?.includes(RolesEnum.Admin));
 	const {isOffline} = useIsOffline();
@@ -17,33 +18,32 @@ export function AdminOrders() {
 	if (!isAdmin) return <Redirect href="404" />;
 	if (loading && !data && !isOffline) return <Spinner />;
 
+	const columns: Column<OrderType>[] = [
+		{key: 'id', title: 'Order', flex: 3},
+		{key: 'createdAt', title: 'Date', flex: 2, render: order => <Text>{new Date(order.createdAt).toLocaleString()}</Text>},
+		{
+			key: 'purchaser',
+			title: 'Purchaser',
+			flex: 2,
+			render: order => (
+				<Text>
+					{order.purchaser.firstName} {order.purchaser.lastName} ({order.purchaser.username})
+				</Text>
+			),
+		},
+	];
+
 	return (
 		<View style={styles.container}>
 			{isOffline && <Text style={styles.message}>Offline. Orders may be out of date.</Text>}
 			{data ? (
-				data.length === 0 ? (
-					<Text>No orders found.</Text>
-				) : (
-					data.map(order => (
-						<View key={order.id} style={styles.order}>
-							<Text style={styles.heading}>Order {order.id}</Text>
-							<Text>{new Date(order.createdAt).toLocaleString()}</Text>
-							<Text>
-								{order.purchaser.firstName} {order.purchaser.lastName} ({order.purchaser.username})
-							</Text>
-							<Text>{order.purchaser.email}</Text>
-							{order.items.map(item => (
-								<View key={item.id} style={styles.item}>
-									<Text style={styles.heading}>{item.name}</Text>
-									<Text>{item.description}</Text>
-									<Text>
-										{item.quantity} × {item.currencyCode} {item.price}
-									</Text>
-								</View>
-							))}
-						</View>
-					))
-				)
+				<Table
+					data={data}
+					columns={columns}
+					keyExtractor={order => order.id}
+					emptyText="No orders found."
+					onRowPress={order => router.push(`/admin/orders/${order.id}`)}
+				/>
 			) : (
 				<TouchableOpacity onPress={refetch} accessibilityRole="button">
 					<Text style={styles.message}>Orders unavailable. Retry</Text>
@@ -55,8 +55,5 @@ export function AdminOrders() {
 
 const styles = StyleSheet.create({
 	container: {flex: 1, gap: 16},
-	order: {gap: 4, padding: 12, borderWidth: 1, borderColor: '#dee2e6', borderRadius: 6},
-	heading: {fontWeight: '600'},
-	item: {gap: 4, marginTop: 8},
 	message: {fontSize: 14, color: '#b45309'},
 });
