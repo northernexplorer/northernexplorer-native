@@ -22,7 +22,7 @@ export class CartController extends BaseController {
 		super(repos);
 	}
 
-	async get(_params: Params<Route<'get'>>, auth?: AuthContext): Promise<Response<Route<'get'>>> {
+	async get(params: Params<Route<'get'>>, auth?: AuthContext): Promise<Response<Route<'get'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 		const cart = await this.repos.user.getEntityManager().findOne(Cart, {user: userId}, {populate: ['items']});
 		if (!cart) throw new Error('Cart not found');
@@ -77,34 +77,32 @@ export class CartController extends BaseController {
 		});
 	}
 
-	async checkout(_params: Params<Route<'checkout'>>, auth?: AuthContext): Promise<Response<Route<'checkout'>>> {
+	async checkout(params: Params<Route<'checkout'>>, auth?: AuthContext): Promise<Response<Route<'checkout'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 		const em = this.repos.user.getEntityManager();
-		return em.transactional(async transaction => {
-			const cart = await transaction.findOne(Cart, {user: userId}, {populate: ['items'], lockMode: LockMode.PESSIMISTIC_WRITE});
-			if (!cart) throw new Error('Cart not found');
-			const items = [...cart.items.getItems()].sort((a, b) => a.product.id.localeCompare(b.product.id));
-			if (!items.length) throw new Error('Cart is empty');
+		const cart = await em.findOne(Cart, {user: userId}, {populate: ['items']});
+		if (!cart) throw new Error('Cart not found');
+		const items = [...cart.items.getItems()];
+		if (!items.length) throw new Error('Cart is empty');
 
-			const products: Product[] = [];
-			for (const item of items) {
-				const product = await transaction.findOne(Product, {id: item.product.id}, {lockMode: LockMode.PESSIMISTIC_WRITE});
-				if (!product || product.status !== StatusEnum.InStock) throw new Error('Product is unavailable');
-				if (item.quantity > product.inventoryCount) throw new Error('Requested quantity exceeds available stock');
-				products.push(product);
-			}
+		const products: Product[] = [];
+		for (const item of items) {
+			const product = await em.findOne(Product, {id: item.product.id});
+			if (!product || product.status !== StatusEnum.InStock) throw new Error('Product is unavailable');
+			if (item.quantity > product.inventoryCount) throw new Error('Requested quantity exceeds available stock');
+			products.push(product);
+		}
 
-			const order = new Order(cart.user);
-			transaction.persist(order);
-			for (const [index, item] of items.entries()) {
-				const product = products[index];
-				product.inventoryCount -= item.quantity;
-				transaction.persist(new OrderItem(order, product, item.quantity));
-				cart.items.remove(item);
-			}
-			await transaction.flush();
-			return {id: order.id};
-		});
+		const order = new Order(cart.user);
+		em.persist(order);
+		for (const [index, item] of items.entries()) {
+			const product = products[index];
+			product.inventoryCount -= item.quantity;
+			em.persist(new OrderItem(order, product, item.quantity));
+			cart.items.remove(item);
+		}
+		await em.flush();
+		return {id: order.id};
 	}
 
 	private async updateOwnedCart(

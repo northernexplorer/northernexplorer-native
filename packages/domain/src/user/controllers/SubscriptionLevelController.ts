@@ -11,7 +11,7 @@ export class SubscriptionLevelController extends BaseController {
 	}
 
 	async getSubscriptionLevels(
-		_params: Params<Route<'getSubscriptionLevels'>>,
+		params: Params<Route<'getSubscriptionLevels'>>,
 		auth?: AuthContext,
 	): Promise<Response<Route<'getSubscriptionLevels'>>> {
 		const includeDisabled = auth?.roles?.includes(RolesEnum.Admin) ?? false;

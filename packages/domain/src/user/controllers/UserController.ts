@@ -288,7 +288,7 @@ export class UserController extends BaseController {
 		};
 	}
 
-	async removeAvatar(_params: Params<Route<'removeAvatar'>>, auth?: AuthContext): Promise<Response<Route<'removeAvatar'>>> {
+	async removeAvatar(params: Params<Route<'removeAvatar'>>, auth?: AuthContext): Promise<Response<Route<'removeAvatar'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 		const user = await this.repos.user.getById(userId);
 

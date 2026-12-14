@@ -4,7 +4,6 @@ import {CartController} from './CartController.ts';
 import {Cart} from '../entities/Cart.ts';
 import {CartItem} from '../entities/CartItem.ts';
 import {Product} from '../entities/Product.ts';
-import {LockMode} from '@mikro-orm/core';
 
 const userId = 'c0a80101-0000-4000-8000-000000000001';
 const otherUserId = 'c0a80101-0000-4000-8000-000000000003';
@@ -34,6 +33,7 @@ function createController({carts = [], products = []} = {}) {
 	const entityManager = {
 		persisted: [],
 		lookups: [],
+		transactions: 0,
 		persist(entity) {
 			this.persisted.push(entity);
 		},
@@ -43,7 +43,10 @@ function createController({carts = [], products = []} = {}) {
 			if (entity.name === 'Product') return products.find(product => product.id === where.id) ?? null;
 			return null;
 		},
-		transactional: async callback => callback(entityManager),
+		transactional: async callback => {
+			entityManager.transactions++;
+			return callback(entityManager);
+		},
 		flush: async () => undefined,
 	};
 	const controller = new CartController({user: {getEntityManager: () => entityManager}});
@@ -118,6 +121,8 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	otherCart.items.add(new CartItem({cart: otherCart, product, quantity: 1}));
 	const controller = createController({carts: [cart, otherCart], products: [product]});
 	const result = await controller.checkout({}, auth());
+	assert.equal(controller.testEntityManager.transactions, 0);
+	assert.ok(controller.testEntityManager.lookups.every(lookup => !lookup.options?.lockMode));
 	assert.match(result.id, /^[0-9a-f-]{36}$/);
 	assert.equal(product.inventoryCount, 1);
 	assert.equal(cart.items.getItems().length, 0);
@@ -149,22 +154,15 @@ test('checkout rejects unauthenticated, empty, unavailable and insufficient cart
 	assert.equal(controller.testEntityManager.persisted.length, 0);
 });
 
-test('checkout locks products in a stable order and validates all before mutating', async () => {
+test('checkout validates all products before mutating', async () => {
 	const cart = makeCart(userId);
 	const first = makeProduct(productId, inStock, 3);
 	const second = makeProduct(unavailableProductId, unavailable, 3);
-	cart.items.add(new CartItem({cart, product: second, quantity: 1}));
 	cart.items.add(new CartItem({cart, product: first, quantity: 1}));
+	cart.items.add(new CartItem({cart, product: second, quantity: 1}));
 	const controller = createController({carts: [cart], products: [first, second]});
 	await assert.rejects(controller.checkout({}, auth()), /unavailable/i);
 	assert.equal(first.inventoryCount, 3);
 	assert.equal(cart.items.getItems().length, 2);
 	assert.equal(controller.testEntityManager.persisted.length, 0);
-	const lookups = controller.testEntityManager.lookups;
-	assert.equal(lookups[0].options.lockMode, LockMode.PESSIMISTIC_WRITE);
-	assert.deepEqual(
-		lookups.slice(1).map(lookup => lookup.where.id),
-		[productId, unavailableProductId],
-	);
-	assert.ok(lookups.slice(1).every(lookup => lookup.options.lockMode === LockMode.PESSIMISTIC_WRITE));
 });

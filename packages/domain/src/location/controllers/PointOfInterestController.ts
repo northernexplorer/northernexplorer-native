@@ -340,7 +340,7 @@ export class PointOfInterestController extends BaseController {
 	}
 
 	async getSavedPointOfInterestIds(
-		_params: Params<Route<'getSavedPointOfInterestIds'>>,
+		params: Params<Route<'getSavedPointOfInterestIds'>>,
 		auth?: AuthContext,
 	): Promise<Response<Route<'getSavedPointOfInterestIds'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
