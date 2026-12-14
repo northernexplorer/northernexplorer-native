@@ -13,4 +13,11 @@ export class OrderController extends BaseController {
 		this.permissionService.canAccessAdmin(auth);
 		return this.repos.order.getAll();
 	}
+
+	async updateStatus(params: Params<Route<'updateStatus'>>, auth?: AuthContext): Promise<Response<Route<'updateStatus'>>> {
+		this.permissionService.isLoggedIn(auth);
+		this.permissionService.canAccessAdmin(auth);
+		await this.repos.order.updateStatus(params.id, params.status);
+		return {success: true};
+	}
 }

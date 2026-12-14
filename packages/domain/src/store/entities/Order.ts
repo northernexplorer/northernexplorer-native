@@ -1,5 +1,6 @@
 import {Collection} from '@mikro-orm/core';
-import {Entity, ManyToOne, OneToMany, PrimaryKey, Property} from '@mikro-orm/decorators/legacy';
+import {Entity, Enum, ManyToOne, OneToMany, PrimaryKey, Property} from '@mikro-orm/decorators/legacy';
+import {OrderStatusEnum} from '@northernexplorer/types';
 import {v4} from 'uuid';
 import {User} from '../../user/entities/User';
 import {OrderItem} from './OrderItem';
@@ -14,6 +15,9 @@ export class Order {
 
 	@OneToMany(() => OrderItem, item => item.order)
 	items = new Collection<OrderItem>(this);
+
+	@Enum({items: () => OrderStatusEnum, default: OrderStatusEnum.Pending})
+	status: OrderStatusEnum = OrderStatusEnum.Pending;
 
 	@Property({type: 'datetime'})
 	createdAt = new Date();

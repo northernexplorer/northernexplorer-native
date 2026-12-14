@@ -21,6 +21,7 @@ export function AdminOrders() {
 	const columns: Column<OrderType>[] = [
 		{key: 'id', title: 'Order', flex: 3},
 		{key: 'createdAt', title: 'Date', flex: 2, render: order => <Text>{new Date(order.createdAt).toLocaleString()}</Text>},
+		{key: 'status', title: 'Status', flex: 1},
 		{
 			key: 'purchaser',
 			title: 'Purchaser',

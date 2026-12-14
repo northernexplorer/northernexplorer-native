@@ -144,6 +144,7 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(otherCart.items.getItems().length, 1);
 	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
 	assert.equal(order.user.id, userId);
+	assert.equal(order.status, 'Pending');
 	const item = controller.testEntityManager.persisted.find(entity => entity.order === order);
 	assert.equal(item.productId, productId);
 	assert.equal(item.name, 'Product');

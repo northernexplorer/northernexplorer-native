@@ -1,4 +1,4 @@
-import {OrderType} from '@northernexplorer/types';
+import {OrderStatusEnum, OrderType} from '@northernexplorer/types';
 import {BaseRepository} from '../../core/BaseRepository';
 import {Order} from '../entities/Order';
 
@@ -7,6 +7,7 @@ export class OrderRepository extends BaseRepository<Order> {
 		const orders = await this.find({}, {populate: ['user', 'items'], orderBy: {createdAt: 'desc', id: 'asc'}});
 		return orders.map(order => ({
 			id: order.id,
+			status: order.status,
 			createdAt: order.createdAt,
 			purchaser: {
 				id: order.user.id,
@@ -28,5 +29,13 @@ export class OrderRepository extends BaseRepository<Order> {
 					quantity: item.quantity,
 				})),
 		}));
+	}
+
+	async updateStatus(id: string, status: OrderStatusEnum): Promise<void> {
+		if (!Object.values(OrderStatusEnum).includes(status)) throw new Error('Invalid order status');
+		const order = await this.findOne({id});
+		if (!order) throw new Error('Order not found');
+		order.status = status;
+		await this.flush();
 	}
 }
