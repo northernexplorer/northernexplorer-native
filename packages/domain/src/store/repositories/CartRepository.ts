@@ -8,7 +8,6 @@ import {OrderItem} from '../entities/OrderItem';
 import {ProductRepository} from './ProductRepository';
 
 export class CartRepository extends BaseRepository<Cart> {
-
 	async getOwned(userId: string): Promise<Cart> {
 		const cart = await this.findOne({user: userId}, {populate: ['items']});
 		if (!cart) throw new Error('Cart not found');

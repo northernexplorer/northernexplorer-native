@@ -8,6 +8,7 @@
 
 - We only want tests for files in `packages/domain`.
 - Tests should always be placed beside the file they test.
+- Tests should only be added for controller functions and services.
 
 # Other
 - Never create new instances of the entityManager in controllers.
