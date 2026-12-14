@@ -23,19 +23,31 @@ export function AdminOrders() {
 			key: 'id',
 			title: 'Order',
 			flex: 3,
-			render: order => <Text>{order.purchaser.firstName} {order.purchaser.lastName}'s Order</Text>,
+			render: order => (
+				<Text>
+					{order.purchaser.firstName} {order.purchaser.lastName}'s Order
+				</Text>
+			),
 		},
 		{key: 'createdAt', title: 'Date', flex: 2, render: order => <Text>{new Date(order.createdAt).toLocaleString()}</Text>},
+		{
+			key: 'amount',
+			title: 'Amount',
+			flex: 2,
+			render: order => {
+				const totals = new Map<string, number>();
+				for (const item of order.items) {
+					totals.set(item.currencyCode, (totals.get(item.currencyCode) ?? 0) + Number(item.price) * item.quantity);
+				}
+				return <Text>{Array.from(totals, ([currency, total]) => `${currency} ${total.toFixed(2)}`).join(', ') || '—'}</Text>;
+			},
+		},
 		{key: 'status', title: 'Status', flex: 1},
 		{
 			key: 'purchaser',
-			title: 'Purchaser',
+			title: 'Email',
 			flex: 2,
-			render: order => (
-				<Text>
-					{order.purchaser.firstName} {order.purchaser.lastName} ({order.purchaser.username})
-				</Text>
-			),
+			render: order => <Text>{order.purchaser.email}</Text>,
 		},
 	];
 

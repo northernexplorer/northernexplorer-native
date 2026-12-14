@@ -23,6 +23,7 @@ export function Admin() {
 	const pendingImagesCount = data?.pendingImages ?? 0;
 	const pendingReportsCount = data?.pendingReports ?? 0;
 	const pendingSuggestionsCount = data?.pendingSuggestions ?? 0;
+	const incompleteOrdersCount = data?.incompleteOrders ?? 0;
 	const sections: {title: string; description: string; items: AdminDashboardItem[]}[] = [
 		{
 			title: 'Review queue',
@@ -118,6 +119,8 @@ export function Admin() {
 					name: 'View Orders',
 					description: 'Review store orders.',
 					icon: 'receipt-outline',
+					amount: incompleteOrdersCount,
+					urgent: incompleteOrdersCount > 0,
 					onPress: () => router.push('/admin/orders'),
 				},
 			],
