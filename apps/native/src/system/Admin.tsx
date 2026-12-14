@@ -105,6 +105,18 @@ export function Admin() {
 			],
 		},
 		{
+			title: 'Store',
+			description: 'Manage store products.',
+			items: [
+				{
+					name: 'Manage Products',
+					description: 'Create and edit store products.',
+					icon: 'bag-outline',
+					onPress: () => router.push('/admin/products'),
+				},
+			],
+		},
+		{
 			title: 'People & places',
 			description: 'Manage the people and geography in the directory.',
 			items: [
@@ -155,15 +167,15 @@ export function Admin() {
 	return (
 		<View style={styles.container}>
 			<View style={[styles.sections, width >= 1000 && styles.sectionsWide]}>
-				{sections.map(section => (
-					<AdminDashboardSection
-						key={section.title}
-						title={section.title}
-						description={section.description}
-						items={section.items}
-						style={width >= 1000 ? styles.sectionWide : undefined}
-					/>
-				))}
+				{(width >= 1000 ? [sections.filter((_, index) => index % 2 === 0), sections.filter((_, index) => index % 2 === 1)] : [sections]).map(
+					(column, index) => (
+						<View key={index} style={styles.column}>
+							{column.map(section => (
+								<AdminDashboardSection key={section.title} title={section.title} description={section.description} items={section.items} />
+							))}
+						</View>
+					),
+				)}
 			</View>
 		</View>
 	);
@@ -176,16 +188,14 @@ const styles = StyleSheet.create({
 		paddingBottom: 24,
 	},
 	sections: {
-		flexDirection: 'row',
-		flexWrap: 'wrap',
-		gap: 20,
+		gap: 12,
 	},
 	sectionsWide: {
+		flexDirection: 'row',
 		alignItems: 'flex-start',
 	},
-	sectionWide: {
-		flexBasis: '48%',
-		flexGrow: 1,
-		minWidth: 300,
+	column: {
+		flex: 1,
+		gap: 12,
 	},
 });

@@ -16,9 +16,19 @@ export type ProductType = {
 	inventoryCount: number;
 };
 
+export type ProductPayload = Omit<ProductType, 'id'>;
+
 export const ProductController = {
 	getAll: {
 		params: {} as Record<string, never>,
 		response: null as unknown as ProductType[],
+	},
+	create: {
+		params: {} as ProductPayload,
+		response: null as unknown as ProductType,
+	},
+	edit: {
+		params: {} as ProductPayload & {id: string},
+		response: null as unknown as ProductType,
 	},
 };
