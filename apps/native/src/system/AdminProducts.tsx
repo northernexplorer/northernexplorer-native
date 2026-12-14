@@ -36,9 +36,6 @@ export function AdminProducts() {
 
 	return (
 		<View style={styles.container}>
-			<TouchableOpacity style={styles.addButton} onPress={() => router.push('/admin/products/create')} accessibilityRole="button">
-				<Text style={styles.addButtonText}>Add Product</Text>
-			</TouchableOpacity>
 			{isOffline && <Text style={styles.message}>Offline. Products may be out of date.</Text>}
 			{data ? (
 				<Table
@@ -59,7 +56,5 @@ export function AdminProducts() {
 
 const styles = StyleSheet.create({
 	container: {flex: 1, gap: 16},
-	addButton: {alignSelf: 'flex-start', backgroundColor: '#0088cc', borderRadius: 8, paddingVertical: 10, paddingHorizontal: 18},
-	addButtonText: {color: '#fff', fontWeight: '600'},
 	message: {fontSize: 14, color: '#b45309'},
 });
