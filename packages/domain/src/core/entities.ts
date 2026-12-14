@@ -16,7 +16,7 @@ import {
 import {Article, ArticleCategory, Migration, Notification, Report} from '../system';
 import {WeatherCache, WeatherWarningCache} from '../environment';
 import {Avatar, Session, Subscription, SubscriptionLevel, User, UserService} from '../user';
-import {Cart, CartItem, Product} from '../store';
+import {Cart, CartItem, Order, OrderItem, Product} from '../store';
 
 export const entities = [
 	Avatar,
@@ -46,6 +46,8 @@ export const entities = [
 	Product,
 	Cart,
 	CartItem,
+	Order,
+	OrderItem,
 	WeatherCache,
 	WeatherWarningCache,
 ];

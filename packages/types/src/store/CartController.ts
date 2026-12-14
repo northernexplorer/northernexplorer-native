@@ -15,6 +15,9 @@ export type CartRemoveParams = {
 	productId: string;
 };
 
+export type CartCheckoutParams = Record<string, never>;
+export type CartCheckoutResponse = {id: string};
+
 export const CartController = {
 	get: {
 		params: {} as CartGetParams,
@@ -31,5 +34,9 @@ export const CartController = {
 	remove: {
 		params: {} as CartRemoveParams,
 		response: null as unknown as CartType,
+	},
+	checkout: {
+		params: {} as CartCheckoutParams,
+		response: null as unknown as CartCheckoutResponse,
 	},
 };

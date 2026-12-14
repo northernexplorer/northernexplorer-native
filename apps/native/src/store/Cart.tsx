@@ -1,5 +1,6 @@
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
+import {useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -9,27 +10,49 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 export function Cart() {
+	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string} | null>(null);
+	const checkoutPending = useRef(false);
 	const authentication = useAuthentication();
 	const isLoggedIn = useIsLoggedIn();
 	const {isOffline} = useIsOffline();
-	const {data: cart, loading: cartLoading, error: cartError, refetch: refetchCart} = useApiFetch(
-		'store',
-		'CartController',
-		'get',
-		{},
-		{skip: !isLoggedIn},
-	);
+	const {
+		data: cart,
+		loading: cartLoading,
+		error: cartError,
+		refetch: refetchCart,
+	} = useApiFetch('store', 'CartController', 'get', {}, {skip: !isLoggedIn});
 	const isCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
 	const cartItems = isCurrentCart && cart ? cart.items : [];
-	const {data: products, loading: productsLoading, refetch: refetchProducts} = useApiFetch(
-		'store',
-		'ProductController',
-		'getAll',
-		{},
-		{skip: cartItems.length === 0},
-	);
+	const {
+		data: products,
+		loading: productsLoading,
+		refetch: refetchProducts,
+	} = useApiFetch('store', 'ProductController', 'getAll', {}, {skip: cartItems.length === 0});
 	const {mutate: updateCartItem, loading: updatingCart} = useApiMutation('store', 'CartController', 'update');
 	const {mutate: removeCartItem, loading: removingCartItem} = useApiMutation('store', 'CartController', 'remove');
+	const {mutate: checkout, loading: checkingOut} = useApiMutation('store', 'CartController', 'checkout');
+	const busy = updatingCart || removingCartItem || checkingOut;
+	const canCheckout =
+		!isOffline &&
+		!busy &&
+		products !== null &&
+		cartItems.every(item => {
+			const product = products.find(currentProduct => currentProduct.id === item.productId);
+			return product && product.status === StatusEnum.InStock && product.inventoryCount >= item.quantity;
+		});
+	const placeOrder = async () => {
+		if (!canCheckout || checkoutPending.current || !authentication?.userId) return;
+		checkoutPending.current = true;
+		try {
+			const order = await checkout({});
+			if (order) {
+				setCompletedOrder({id: order.id, userId: authentication.userId});
+				await refetchCart();
+			}
+		} finally {
+			checkoutPending.current = false;
+		}
+	};
 	const updateQuantity = async (productId: string, quantity: number) => {
 		const result = await updateCartItem({productId, quantity});
 		if (result) await refetchCart();
@@ -46,6 +69,21 @@ export function Cart() {
 				<Link href="/user/login" asChild>
 					<Pressable style={styles.primaryLink} accessibilityRole="link">
 						<Text style={styles.primaryLinkText}>Sign in</Text>
+					</Pressable>
+				</Link>
+			</View>
+		);
+	}
+
+	if (completedOrder && completedOrder.userId === authentication?.userId) {
+		return (
+			<View style={styles.emptyState}>
+				<Text style={styles.emptyTitle}>Order created</Text>
+				<Text style={styles.message}>Order {completedOrder.id}</Text>
+				<Text style={styles.message}>No payment has been collected.</Text>
+				<Link href="/store" asChild>
+					<Pressable style={styles.primaryLink} accessibilityRole="link">
+						<Text style={styles.primaryLinkText}>Browse store</Text>
 					</Pressable>
 				</Link>
 			</View>
@@ -143,27 +181,27 @@ export function Cart() {
 								<View style={styles.quantityControls}>
 									<Pressable
 										onPress={() => void updateQuantity(item.productId, item.quantity - 1)}
-										disabled={item.quantity <= 1 || updatingCart || removingCartItem}
+										disabled={item.quantity <= 1 || busy}
 										accessibilityRole="button"
 										accessibilityLabel={`Decrease quantity of ${product?.name ?? 'product'}`}
-										style={StyleSheet.flatten([styles.quantityButton, (item.quantity <= 1 || updatingCart || removingCartItem) && styles.disabledControl])}
+										style={StyleSheet.flatten([styles.quantityButton, (item.quantity <= 1 || busy) && styles.disabledControl])}
 									>
 										<Text style={styles.quantityButtonText}>−</Text>
 									</Pressable>
 									<Text style={styles.quantityText}>Quantity: {item.quantity}</Text>
 									<Pressable
 										onPress={() => void updateQuantity(item.productId, item.quantity + 1)}
-										disabled={!canIncrease || updatingCart || removingCartItem}
+										disabled={!canIncrease || busy}
 										accessibilityRole="button"
 										accessibilityLabel={`Increase quantity of ${product?.name ?? 'product'}`}
-										style={StyleSheet.flatten([styles.quantityButton, (!canIncrease || updatingCart || removingCartItem) && styles.disabledControl])}
+										style={StyleSheet.flatten([styles.quantityButton, (!canIncrease || busy) && styles.disabledControl])}
 									>
 										<Text style={styles.quantityButtonText}>+</Text>
 									</Pressable>
 								</View>
 								<Pressable
 									onPress={() => void removeItem(item.productId)}
-									disabled={updatingCart || removingCartItem}
+									disabled={busy}
 									accessibilityRole="button"
 									accessibilityLabel={`Remove ${product?.name ?? 'product'} from cart`}
 								>
@@ -174,6 +212,15 @@ export function Cart() {
 					</View>
 				);
 			})}
+			<Text style={styles.message}>Checkout creates an order. No payment is collected.</Text>
+			<Pressable
+				onPress={() => void placeOrder()}
+				disabled={!canCheckout}
+				accessibilityRole="button"
+				style={StyleSheet.flatten([styles.primaryLink, !canCheckout && styles.disabledControl])}
+			>
+				<Text style={styles.primaryLinkText}>{checkingOut ? 'Creating order…' : 'Checkout'}</Text>
+			</Pressable>
 		</ScrollView>
 	);
 }

@@ -7,6 +7,8 @@ import {PermissionService} from '../../user/services/PermisionService';
 import {Cart} from '../entities/Cart';
 import {CartItem} from '../entities/CartItem';
 import {Product} from '../entities/Product';
+import {Order} from '../entities/Order';
+import {OrderItem} from '../entities/OrderItem';
 
 type Route<M extends keyof ROUTES['store']['CartController']> = RouteDefinition<'store', 'CartController'>[M];
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -72,6 +74,36 @@ export class CartController extends BaseController {
 			const item = cart.items.getItems().find(cartItem => cartItem.product.id === params.productId);
 			if (!item) throw new Error('Cart item not found');
 			cart.items.remove(item);
+		});
+	}
+
+	async checkout(_params: Params<Route<'checkout'>>, auth?: AuthContext): Promise<Response<Route<'checkout'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const em = this.repos.user.getEntityManager();
+		return em.transactional(async transaction => {
+			const cart = await transaction.findOne(Cart, {user: userId}, {populate: ['items'], lockMode: LockMode.PESSIMISTIC_WRITE});
+			if (!cart) throw new Error('Cart not found');
+			const items = [...cart.items.getItems()].sort((a, b) => a.product.id.localeCompare(b.product.id));
+			if (!items.length) throw new Error('Cart is empty');
+
+			const products: Product[] = [];
+			for (const item of items) {
+				const product = await transaction.findOne(Product, {id: item.product.id}, {lockMode: LockMode.PESSIMISTIC_WRITE});
+				if (!product || product.status !== StatusEnum.InStock) throw new Error('Product is unavailable');
+				if (item.quantity > product.inventoryCount) throw new Error('Requested quantity exceeds available stock');
+				products.push(product);
+			}
+
+			const order = new Order(cart.user);
+			transaction.persist(order);
+			for (const [index, item] of items.entries()) {
+				const product = products[index];
+				product.inventoryCount -= item.quantity;
+				transaction.persist(new OrderItem(order, product, item.quantity));
+				cart.items.remove(item);
+			}
+			await transaction.flush();
+			return {id: order.id};
 		});
 	}
 
