@@ -106,13 +106,19 @@ export function Admin() {
 		},
 		{
 			title: 'Store',
-			description: 'Manage store products.',
+			description: 'Manage store products and orders.',
 			items: [
 				{
 					name: 'Manage Products',
 					description: 'Create and edit store products.',
 					icon: 'bag-outline',
 					onPress: () => router.push('/admin/products'),
+				},
+				{
+					name: 'View Orders',
+					description: 'Review store orders.',
+					icon: 'receipt-outline',
+					onPress: () => router.push('/admin/orders'),
 				},
 			],
 		},
@@ -171,7 +177,12 @@ export function Admin() {
 					(column, index) => (
 						<View key={index} style={styles.column}>
 							{column.map(section => (
-								<AdminDashboardSection key={section.title} title={section.title} description={section.description} items={section.items} />
+								<AdminDashboardSection
+									key={section.title}
+									title={section.title}
+									description={section.description}
+									items={section.items}
+								/>
 							))}
 						</View>
 					),

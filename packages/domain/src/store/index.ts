@@ -1,5 +1,6 @@
 export {ProductController} from './controllers/ProductController';
 export {CartController} from './controllers/CartController';
+export {OrderController} from './controllers/OrderController';
 
 export {Product} from './entities/Product';
 export {Cart} from './entities/Cart';
