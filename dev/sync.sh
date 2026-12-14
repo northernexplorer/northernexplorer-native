@@ -43,13 +43,39 @@ PRODUCTION_POSTGRESQL_URL="postgresql://${PRODUCTION_DB_USER}:${PRODUCTION_DB_PA
 
 SKIP_PULL=0
 SKIP_RESTORE=0
+FORWARD=0
 
 for arg in "$@"; do
     case "$arg" in
         --skip-pull) SKIP_PULL=1 ;;
         --skip-restore) SKIP_RESTORE=1 ;;
+        --forward) FORWARD=1 ;;
     esac
 done
+
+if [ "$FORWARD" -eq 1 ]; then
+    if ! kubectl config use-context do-tor1-k8s-1-36-0-do-2-tor1-1782742309248; then
+        echo "${RED}ERROR: Failed to select Kubernetes context.${NC}"
+        exit 1
+    fi
+
+    FORWARD_LOG=$(mktemp /tmp/sync-forward.XXXXXX) || exit 1
+    kubectl port-forward -n northern-explorer svc/postgres 15432:5432 --address 0.0.0.0 >"$FORWARD_LOG" 2>&1 &
+    FORWARD_PID=$!
+    trap 'kill "$FORWARD_PID" 2>/dev/null; wait "$FORWARD_PID" 2>/dev/null; rm -f "$FORWARD_LOG"' 0
+    trap 'exit 1' HUP INT TERM
+
+    FORWARD_WAIT=0
+    until grep -q 'Forwarding from ' "$FORWARD_LOG"; do
+        if ! kill -0 "$FORWARD_PID" 2>/dev/null || [ "$FORWARD_WAIT" -ge 30 ]; then
+            echo "${RED}ERROR: Kubernetes port-forward failed to start.${NC}"
+            cat "$FORWARD_LOG"
+            exit 1
+        fi
+        sleep 1
+        FORWARD_WAIT=$((FORWARD_WAIT + 1))
+    done
+fi
 
 echo "${GREEN}This will sync the production DB with your local system.${NC}"
 
