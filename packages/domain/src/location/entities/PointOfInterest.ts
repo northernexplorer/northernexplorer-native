@@ -6,7 +6,6 @@ import {
 	PointOfInterestTypeEnum,
 	EntranceCostEnum,
 	SiteConditionEnum,
-	ReviewRatingEnum,
 	SiteDifficultyEnum,
 	RejectionReasonEnum,
 } from '@northernexplorer/types';
@@ -97,8 +96,8 @@ export class PointOfInterest {
 	@Enum({type: () => SiteConditionEnum, items: () => SiteConditionEnum, array: true, nullable: true})
 	conditions?: SiteConditionEnum[];
 
-	@Enum({items: () => ReviewRatingEnum, nullable: true})
-	rating?: ReviewRatingEnum;
+	@Property({type: 'double', nullable: true})
+	rating?: number;
 
 	@Enum({items: () => SiteDifficultyEnum, nullable: true})
 	difficulty?: SiteDifficultyEnum;
@@ -148,7 +147,7 @@ export class PointOfInterest {
 		this.conditions = conditions;
 	}
 
-	updateRating(rating?: ReviewRatingEnum) {
+	updateRating(rating?: number) {
 		this.rating = rating;
 	}
 

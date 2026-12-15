@@ -1,7 +1,7 @@
 import {GenericResponseType} from '../GenericResponseType';
 import {RegionType} from './RegionController';
 import {CountryType} from './CountryController';
-import {EntranceCostEnum, ReviewRatingEnum, ReviewSummary, SiteConditionEnum, SiteDifficultyEnum} from './ReviewController';
+import {EntranceCostEnum, ReviewSummary, SiteConditionEnum, SiteDifficultyEnum} from './ReviewController';
 import {OrganizationType} from './OrganizationController';
 import {ImageHeaderType, ImageType} from './ImageController';
 
@@ -47,7 +47,7 @@ export type PointOfInterestType = {
 	organization: OrganizationType;
 	entranceCost?: EntranceCostEnum;
 	conditions?: SiteConditionEnum[];
-	rating?: ReviewRatingEnum;
+	rating?: number;
 	difficulty?: SiteDifficultyEnum;
 	images?: ImageType[];
 	rejectionReason?: RejectionReasonEnum;
@@ -64,7 +64,7 @@ export type PointOfInterestSummary = {
 	region: RegionType;
 	entranceCost?: EntranceCostEnum;
 	conditions?: SiteConditionEnum[];
-	rating?: ReviewRatingEnum;
+	rating?: number;
 	difficulty?: SiteDifficultyEnum;
 };
 
@@ -95,7 +95,7 @@ export type PointOfInterestListItemType = {
 		lat: number;
 		lon: number;
 		difficulty: SiteDifficultyEnum | undefined;
-		rating: ReviewRatingEnum | undefined;
+		rating: number | undefined;
 	};
 	image: ImageHeaderType;
 	user: string;

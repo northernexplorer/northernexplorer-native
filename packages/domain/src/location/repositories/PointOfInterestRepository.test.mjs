@@ -77,3 +77,15 @@ test('clears calculated values when there are no approved reviews', async () => 
 	assert.equal(pointOfInterest.conditions, undefined);
 	assert.ok(pointOfInterest.updatedAt instanceof Date);
 });
+
+test('rounds approved review averages to the nearest half star', async () => {
+	const pointOfInterest = createPointOfInterest([
+		createReview({rating: 5, conditions: []}),
+		createReview({rating: 4, conditions: []}),
+		createReview({rating: 1, conditions: [], status: ReviewStatusEnum.Pending}),
+	]);
+
+	await repository.updateSystemGeneratedDetails(pointOfInterest);
+
+	assert.equal(pointOfInterest.rating, 4.5);
+});
