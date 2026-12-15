@@ -9,6 +9,7 @@ export type ProductInput = {
 	imageUrl?: string | null;
 	status?: StatusEnum;
 	inventoryCount?: number;
+	weight?: number;
 };
 
 @Entity()
@@ -34,6 +35,9 @@ export class Product {
 	@Property({type: 'integer', default: 0})
 	inventoryCount: number;
 
+	@Property({type: 'double', default: 0})
+	weight: number;
+
 	constructor(data: ProductInput) {
 		this.name = data.name;
 		this.description = data.description;
@@ -41,5 +45,6 @@ export class Product {
 		this.imageUrl = data.imageUrl ?? null;
 		this.status = data.status ?? StatusEnum.ComingSoon;
 		this.inventoryCount = data.inventoryCount ?? 0;
+		this.weight = data.weight ?? 0;
 	}
 }

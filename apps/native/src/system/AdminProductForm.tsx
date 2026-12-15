@@ -10,12 +10,13 @@ import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
-type Fields = 'name' | 'description' | 'price' | 'imageUrl' | 'status' | 'inventoryCount';
+type Fields = 'name' | 'description' | 'price' | 'weight' | 'imageUrl' | 'status' | 'inventoryCount';
 type Values = Record<Fields, string>;
 const emptyValues: Values = {
 	name: '',
 	description: '',
 	price: '',
+	weight: '',
 	imageUrl: '',
 	status: StatusEnum.ComingSoon,
 	inventoryCount: '0',
@@ -53,6 +54,7 @@ function AdminProductForm({editing}: {editing: boolean}) {
 			name: product.name,
 			description: product.description,
 			price: product.price,
+			weight: String(product.weight),
 			imageUrl: product.imageUrl ?? '',
 			status: product.status,
 			inventoryCount: String(product.inventoryCount),
@@ -78,6 +80,7 @@ function AdminProductForm({editing}: {editing: boolean}) {
 		if (!values.name.trim()) nextErrors.name = 'Name is required.';
 		if (!values.description.trim()) nextErrors.description = 'Description is required.';
 		if (!/^\d+(\.\d+)?$/.test(values.price.trim())) nextErrors.price = 'Enter a non-negative price.';
+		if (!/^\d+(\.\d+)?$/.test(values.weight.trim())) nextErrors.weight = 'Enter a non-negative weight.';
 		if (!/^\d+$/.test(values.inventoryCount.trim()) || Number(values.inventoryCount) > 2147483647)
 			nextErrors.inventoryCount = 'Enter a whole number between 0 and 2147483647.';
 		if (!statusOptions.some(option => option.value === values.status)) nextErrors.status = 'Select a status.';
@@ -89,6 +92,7 @@ function AdminProductForm({editing}: {editing: boolean}) {
 			name: values.name.trim(),
 			description: values.description.trim(),
 			price: values.price.trim(),
+			weight: values.weight.trim(),
 			imageUrl: values.imageUrl.trim() || null,
 			status: values.status as StatusEnum,
 			inventoryCount: Number(values.inventoryCount),
@@ -137,6 +141,15 @@ function AdminProductForm({editing}: {editing: boolean}) {
 						value={values.price}
 						updateField={updateField}
 						error={errors.price}
+						loading={saving}
+					/>
+					<FormField
+						fieldName="weight"
+						label="Weight (g)"
+						placeholder="0"
+						value={values.weight}
+						updateField={updateField}
+						error={errors.weight}
 						loading={saving}
 					/>
 					<FormField

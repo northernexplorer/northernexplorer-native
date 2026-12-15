@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {ProductController} from './ProductController.ts';
+import {ProductRepository} from '../repositories/ProductRepository.ts';
 
 const admin = {userId: 'admin', email: 'admin@example.com', roles: ['Admin'], ipAddress: '127.0.0.1'};
 const payload = {
@@ -10,6 +11,7 @@ const payload = {
 	imageUrl: null,
 	status: 'In Stock',
 	inventoryCount: 0,
+	weight: 125.5,
 };
 
 function setup(existing) {
@@ -39,6 +41,7 @@ test('admin creates and edits a product preserving decimal precision', async () 
 	const {controller, persisted, stats} = setup();
 	const created = await controller.create(payload, admin);
 	assert.deepEqual(created, {...payload, id: persisted[0].id});
+	assert.equal(persisted[0].weight, 125.5);
 	assert.equal(stats().flushes, 1);
 	const edit = setup(persisted[0]);
 	const changed = {
@@ -46,9 +49,11 @@ test('admin creates and edits a product preserving decimal precision', async () 
 		name: 'Updated',
 		price: '12345678901234567890.01',
 		inventoryCount: 2147483647,
+		weight: 0,
 		imageUrl: 'https://example.com/image.png',
 	};
 	assert.deepEqual(await edit.controller.edit({id: created.id, ...changed}, admin), {id: created.id, ...changed});
+	assert.equal(persisted[0].weight, 0);
 	assert.equal(edit.stats().flushes, 1);
 	assert.equal(edit.persisted.length, 0);
 });
@@ -79,6 +84,7 @@ test('returns the public product listing from its repository', async () => {
 			imageUrl: null,
 			status: 'Coming Soon',
 			inventoryCount: 0,
+			weight: 42.25,
 		},
 	];
 	let calls = 0;
@@ -99,4 +105,17 @@ test('returns an empty array for an empty catalog', async () => {
 	const controller = new ProductController({product: {getAll: async () => []}});
 
 	assert.deepEqual(await controller.getAll(), []);
+});
+
+test('listing requests the persisted weight field', async () => {
+	let fields;
+	const repository = Object.create(ProductRepository.prototype);
+	repository.find = async (_filter, options) => {
+		fields = options.fields;
+		return [{...payload, id: 'product-1'}];
+	};
+	const controller = new ProductController({product: repository});
+
+	assert.equal((await controller.getAll())[0].weight, 125.5);
+	assert.ok(fields.includes('weight'));
 });

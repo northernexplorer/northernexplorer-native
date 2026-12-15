@@ -13,6 +13,8 @@ export type ProductType = {
 	imageUrl: string | null;
 	status: StatusEnum;
 	inventoryCount: number;
+	/** Weight in grams; 0 indicates an unknown weight. */
+	weight: number;
 };
 
 export type ProductPayload = Omit<ProductType, 'id'>;

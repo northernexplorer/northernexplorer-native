@@ -26,6 +26,7 @@ export class ProductController extends BaseController {
 			imageUrl: product.imageUrl,
 			status: product.status,
 			inventoryCount: product.inventoryCount,
+			weight: product.weight,
 		};
 	}
 
@@ -39,9 +40,9 @@ export class ProductController extends BaseController {
 
 	async edit(params: Params<Route<'edit'>>, auth?: AuthContext): Promise<Response<Route<'edit'>>> {
 		this.permissionService.canAccessAdmin(auth);
-		const {id, name, description, price, imageUrl, status, inventoryCount} = params;
+		const {id, name, description, price, imageUrl, status, inventoryCount, weight} = params;
 		const product = await this.repos.product.findOneOrFail({id});
-		Object.assign(product, {name, description, price, imageUrl, status, inventoryCount});
+		Object.assign(product, {name, description, price, imageUrl, status, inventoryCount, weight});
 		await this.flush();
 		return this.format(product);
 	}
