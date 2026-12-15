@@ -51,13 +51,17 @@ test('case variants collide at the unique constraint', async () => {
 	const codes = new Set();
 	let pending;
 	const controller = new DiscountCodeController({
-		user: {getEntityManager: () => ({
-			persist: entity => { pending = entity; },
-			flush: async () => {
-				if (codes.has(pending.code)) throw new Error('unique constraint');
-				codes.add(pending.code);
-			},
-		})},
+		user: {
+			getEntityManager: () => ({
+				persist: entity => {
+					pending = entity;
+				},
+				flush: async () => {
+					if (codes.has(pending.code)) throw new Error('unique constraint');
+					codes.add(pending.code);
+				},
+			}),
+		},
 	});
 	await controller.create({...payload, code: 'save10'}, admin);
 	await assert.rejects(controller.create({...payload, code: 'SaVe10'}, admin), /unique constraint/);
