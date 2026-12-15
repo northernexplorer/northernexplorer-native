@@ -1,11 +1,20 @@
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
 import {Redirect, useRouter} from 'expo-router';
 import {Column, Spinner, Table} from '@northernexplorer/tools-web';
-import {OrderType, RolesEnum} from '@northernexplorer/types';
+import {OrderStatusEnum, OrderType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+
+const statusIcons: Record<OrderStatusEnum, {name: keyof typeof Ionicons.glyphMap; color: string}> = {
+	[OrderStatusEnum.Pending]: {name: 'time-outline', color: '#b45309'},
+	[OrderStatusEnum.Paid]: {name: 'cash-outline', color: '#2563eb'},
+	[OrderStatusEnum.Shipped]: {name: 'car-outline', color: '#2563eb'},
+	[OrderStatusEnum.Delivered]: {name: 'checkmark-circle-outline', color: '#15803d'},
+	[OrderStatusEnum.Canceled]: {name: 'close-circle-outline', color: '#6b7280'},
+};
 
 export function AdminOrders() {
 	const router = useRouter();
@@ -19,6 +28,14 @@ export function AdminOrders() {
 	if (loading && !data && !isOffline) return <Spinner />;
 
 	const columns: Column<OrderType>[] = [
+		{
+			key: 'statusIcon',
+			width: 28,
+			render: order => {
+				const icon = statusIcons[order.status];
+				return <Ionicons name={icon.name} size={18} color={icon.color} accessibilityLabel={order.status} />;
+			},
+		},
 		{
 			key: 'id',
 			title: 'Order',
