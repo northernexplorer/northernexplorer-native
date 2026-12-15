@@ -21,6 +21,18 @@ export default [
 					message: 'Do not instantiate a new object directly inside this.persist(...).',
 				},
 			],
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: 'react',
+							importNames: ['default'],
+							message: 'Do not import default React. Import named hooks, types, or APIs from "react" instead.',
+						},
+					],
+				},
+			],
 		},
 	},
 	// Target pure JS/MJS scripts for Prettier
