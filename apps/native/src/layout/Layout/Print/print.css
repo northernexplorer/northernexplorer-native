@@ -7,6 +7,11 @@
 		display: none !important;
 	}
 
+	[style*='background-image'] {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
 	html,
 	body,
 	#root,
