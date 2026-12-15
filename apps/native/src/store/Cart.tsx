@@ -284,7 +284,7 @@ export function Cart() {
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text>Subtotal: {pricing ? formatPrice(pricing.subtotal) : 'Price unavailable'}</Text>
-				{typeof pricing?.discount === 'number' && <Text>Discount: −{formatPrice(pricing.discount)}</Text>}
+				{Boolean(discountCode) && pricing && <Text>Discount: −{formatPrice(pricing.discount)}</Text>}
 				<Text>Shipping: {pricing ? formatPrice(pricing.shipping) : 'Price unavailable'}</Text>
 				<Text>GST: {pricing ? formatPrice(pricing.gst) : 'Price unavailable'}</Text>
 				<Text style={styles.checkoutTitle}>Total: {pricing ? formatPrice(pricing.total) : 'Price unavailable'}</Text>

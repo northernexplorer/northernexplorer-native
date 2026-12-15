@@ -67,7 +67,7 @@ export function OrderDetails() {
 					{order.pricing && (
 						<ProfileSection title="Order total">
 							<Text style={styles.text}>Subtotal: CAD {order.pricing.subtotal.toFixed(2)}</Text>
-							{typeof order.pricing.discount === 'number' && (
+							{Boolean(order.discountCode) && typeof order.pricing.discount === 'number' && (
 								<Text style={styles.text}>
 									Discount{order.discountCode ? ` (${order.discountCode})` : ''}: −CAD {order.pricing.discount.toFixed(2)}
 								</Text>
