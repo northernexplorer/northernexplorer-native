@@ -14,6 +14,7 @@ import {Offline} from '~/layout/Layout/components/Offline';
 import {Update} from '~/layout/Layout/components/Update';
 import {NotificationProvider} from '~/system/NotificationContext';
 import {BrowserTitleProvider} from '~/layout/Layout/components/useBrowserTitle';
+import './Print';
 
 interface Props {
 	Content: ComponentType;
