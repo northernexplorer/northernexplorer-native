@@ -3,6 +3,7 @@ export enum OrderStatusEnum {
 	Paid = 'Paid',
 	Shipped = 'Shipped',
 	Complete = 'Complete',
+	Canceled = 'Canceled',
 }
 
 export type ShippingAddress = {

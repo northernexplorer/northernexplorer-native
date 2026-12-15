@@ -12,6 +12,7 @@ import {m20261214b} from './m20261214b';
 import {m20261214c} from './m20261214c';
 import {m20261214d} from './m20261214d';
 import {m20261215} from './m20261215';
+import {m20261215b} from './m20261215b';
 
 export const m202612: Record<string, string[]> = {
 	m20261201,
@@ -28,4 +29,5 @@ export const m202612: Record<string, string[]> = {
 	m20261214c,
 	m20261214d,
 	m20261215,
+	m20261215b,
 };

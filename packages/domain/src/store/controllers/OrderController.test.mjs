@@ -42,17 +42,17 @@ test('admins can persist each order status and see it in the listing', async () 
 	};
 	const controller = new OrderController({order: new OrderRepository(em, Order)});
 	const auth = {userId: 'admin', email: 'admin@example.com', roles: ['Admin'], ipAddress: '127.0.0.1'};
-	for (const status of ['Paid', 'Shipped', 'Complete', 'Pending']) {
+	for (const status of ['Paid', 'Shipped', 'Complete', 'Canceled', 'Pending']) {
 		await controller.updateStatus({id: order.id, status}, auth);
 		assert.equal(savedStatus, status);
 		assert.equal((await controller.getAll({}, auth))[0].status, status);
 		assert.deepEqual((await controller.getAll({}, auth))[0].shippingAddress, order.shippingAddress);
 		assert.equal((await controller.getAll({}, auth))[0].paymentMethod, 'E_TRANSFER');
 	}
-	assert.equal(flushes, 4);
+	assert.equal(flushes, 5);
 	await assert.rejects(controller.updateStatus({id: 'missing', status: 'Paid'}, auth));
 	await assert.rejects(controller.updateStatus({id: order.id, status: 'Invalid'}, auth));
-	assert.equal(flushes, 4);
+	assert.equal(flushes, 5);
 });
 
 test('admin listing returns null shipping and payment details for legacy orders', async () => {
