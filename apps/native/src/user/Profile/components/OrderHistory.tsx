@@ -1,11 +1,13 @@
 import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Spinner} from '@northernexplorer/tools-web';
+import {useRouter} from 'expo-router';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {ProfileSection} from '~/user/Profile/components/ProfileSection';
 
 export function OrderHistory() {
+	const router = useRouter();
 	const {isOffline} = useIsOffline();
 	const {data: orders, loading, refetch} = useApiFetch('store', 'OrderController', 'getMine', {});
 
@@ -22,7 +24,13 @@ export function OrderHistory() {
 				<Text style={styles.secondary}>You have no orders yet.</Text>
 			) : (
 				orders.map(order => (
-					<View key={order.id} style={styles.order}>
+					<Pressable
+						key={order.id}
+						style={styles.order}
+						accessibilityRole="link"
+						accessibilityLabel={`View order ${order.id}`}
+						onPress={() => router.push(`/user/${order.purchaser.username}/orders/${order.id}`)}
+					>
 						<View style={styles.row}>
 							<Text style={styles.title}>{new Date(order.createdAt).toLocaleDateString()}</Text>
 							<Text style={styles.status}>{order.status}</Text>
@@ -37,7 +45,8 @@ export function OrderHistory() {
 							</View>
 						))}
 						{order.pricing && <Text style={styles.total}>Total: CAD {order.pricing.total.toFixed(2)}</Text>}
-					</View>
+						<Text style={styles.link}>View order details</Text>
+					</Pressable>
 				))
 			)}
 		</ProfileSection>
