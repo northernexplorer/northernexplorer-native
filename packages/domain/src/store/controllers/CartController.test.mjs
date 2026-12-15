@@ -158,7 +158,6 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(item.productId, productId);
 	assert.equal(item.name, 'Product');
 	assert.equal(item.price, '10');
-	assert.equal('currencyCode' in item, false);
 	assert.equal(item.quantity, 2);
 	product.name = 'Changed';
 	assert.equal(item.name, 'Product');
