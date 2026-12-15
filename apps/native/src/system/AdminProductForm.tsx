@@ -10,13 +10,12 @@ import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
-type Fields = 'name' | 'description' | 'price' | 'currencyCode' | 'imageUrl' | 'status' | 'inventoryCount';
+type Fields = 'name' | 'description' | 'price' | 'imageUrl' | 'status' | 'inventoryCount';
 type Values = Record<Fields, string>;
 const emptyValues: Values = {
 	name: '',
 	description: '',
 	price: '',
-	currencyCode: '',
 	imageUrl: '',
 	status: StatusEnum.ComingSoon,
 	inventoryCount: '0',
@@ -54,7 +53,6 @@ function AdminProductForm({editing}: {editing: boolean}) {
 			name: product.name,
 			description: product.description,
 			price: product.price,
-			currencyCode: product.currencyCode,
 			imageUrl: product.imageUrl ?? '',
 			status: product.status,
 			inventoryCount: String(product.inventoryCount),
@@ -80,7 +78,6 @@ function AdminProductForm({editing}: {editing: boolean}) {
 		if (!values.name.trim()) nextErrors.name = 'Name is required.';
 		if (!values.description.trim()) nextErrors.description = 'Description is required.';
 		if (!/^\d+(\.\d+)?$/.test(values.price.trim())) nextErrors.price = 'Enter a non-negative price.';
-		if (!/^[A-Z]{3}$/.test(values.currencyCode.trim())) nextErrors.currencyCode = 'Enter a three-letter uppercase currency code.';
 		if (!/^\d+$/.test(values.inventoryCount.trim()) || Number(values.inventoryCount) > 2147483647)
 			nextErrors.inventoryCount = 'Enter a whole number between 0 and 2147483647.';
 		if (!statusOptions.some(option => option.value === values.status)) nextErrors.status = 'Select a status.';
@@ -92,7 +89,6 @@ function AdminProductForm({editing}: {editing: boolean}) {
 			name: values.name.trim(),
 			description: values.description.trim(),
 			price: values.price.trim(),
-			currencyCode: values.currencyCode.trim(),
 			imageUrl: values.imageUrl.trim() || null,
 			status: values.status as StatusEnum,
 			inventoryCount: Number(values.inventoryCount),
@@ -136,20 +132,11 @@ function AdminProductForm({editing}: {editing: boolean}) {
 					/>
 					<FormField
 						fieldName="price"
-						label="Price"
+						label="Price (CAD)"
 						placeholder="0.00"
 						value={values.price}
 						updateField={updateField}
 						error={errors.price}
-						loading={saving}
-					/>
-					<FormField
-						fieldName="currencyCode"
-						label="Currency Code"
-						placeholder="USD"
-						value={values.currencyCode}
-						updateField={updateField}
-						error={errors.currencyCode}
 						loading={saving}
 					/>
 					<FormField

@@ -23,7 +23,6 @@ export type OrderItemType = {
 	name: string;
 	description: string;
 	price: string;
-	currencyCode: string;
 	imageUrl: string | null;
 	quantity: number;
 };

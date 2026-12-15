@@ -26,7 +26,6 @@ export class OrderRepository extends BaseRepository<Order> {
 					name: item.name,
 					description: item.description,
 					price: item.price,
-					currencyCode: item.currencyCode,
 					imageUrl: item.imageUrl,
 					quantity: item.quantity,
 				})),

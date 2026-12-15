@@ -32,14 +32,11 @@ export function AdminOrders() {
 		{key: 'createdAt', title: 'Date', flex: 2, render: order => <Text>{new Date(order.createdAt).toLocaleString()}</Text>},
 		{
 			key: 'amount',
-			title: 'Amount',
+			title: 'Subtotal',
 			flex: 2,
 			render: order => {
-				const totals = new Map<string, number>();
-				for (const item of order.items) {
-					totals.set(item.currencyCode, (totals.get(item.currencyCode) ?? 0) + Number(item.price) * item.quantity);
-				}
-				return <Text>{Array.from(totals, ([currency, total]) => `${currency} ${total.toFixed(2)}`).join(', ') || '—'}</Text>;
+				const total = order.items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+				return <Text>{order.items.length ? `CAD ${total.toFixed(2)}` : '—'}</Text>;
 			},
 		},
 		{key: 'status', title: 'Status', flex: 1},

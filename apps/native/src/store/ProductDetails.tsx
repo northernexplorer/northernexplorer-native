@@ -74,11 +74,7 @@ export function ProductDetails() {
 					<Text style={styles.productDescription}>{product.description}</Text>
 					<Text style={styles.productStatus}>Status: {product.status}</Text>
 					{product.status === StatusEnum.InStock && <Text style={styles.inventoryCount}>Items in stock: {product.inventoryCount}</Text>}
-					{product.status !== StatusEnum.ComingSoon && (
-						<Text style={styles.productPrice}>
-							{product.currencyCode} {product.price}
-						</Text>
-					)}
+					{product.status !== StatusEnum.ComingSoon && <Text style={styles.productPrice}>CAD {product.price}</Text>}
 				</View>
 			</View>
 			<View style={styles.actions}>

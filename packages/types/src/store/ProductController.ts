@@ -10,7 +10,6 @@ export type ProductType = {
 	name: string;
 	description: string;
 	price: string;
-	currencyCode: string;
 	imageUrl: string | null;
 	status: StatusEnum;
 	inventoryCount: number;

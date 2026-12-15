@@ -10,16 +10,16 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 import {useCart} from '~/store/CartState';
 
-const emptyAddress = {fullName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: ''};
+const emptyAddress = {fullName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: 'Canada'};
 const addressFields: {key: keyof typeof emptyAddress; label: string; required: boolean}[] = [
 	{key: 'fullName', label: 'Full name', required: true},
 	{key: 'line1', label: 'Address line 1', required: true},
 	{key: 'line2', label: 'Address line 2 (optional)', required: false},
 	{key: 'city', label: 'City', required: true},
-	{key: 'region', label: 'Province / state / region', required: true},
-	{key: 'postalCode', label: 'Postal / ZIP code', required: true},
-	{key: 'country', label: 'Country', required: true},
+	{key: 'region', label: 'Province / territory', required: true},
+	{key: 'postalCode', label: 'Postal code', required: true},
 ];
+const postalCodePattern = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-NPRSTV-Z]\d$/i;
 
 export function Cart() {
 	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string} | null>(null);
@@ -50,6 +50,7 @@ export function Cart() {
 		!busy &&
 		paymentMethod !== null &&
 		addressFields.every(field => !field.required || shippingAddress[field.key].trim().length > 0) &&
+		postalCodePattern.test(shippingAddress.postalCode.trim()) &&
 		products !== null &&
 		cartItems.every(item => {
 			const product = products.find(currentProduct => currentProduct.id === item.productId);
@@ -134,6 +135,17 @@ export function Cart() {
 		);
 	}
 
+	let subtotalCents = 0;
+	const pricesAvailable = cartItems.every(item => {
+		const product = products?.find(currentProduct => currentProduct.id === item.productId);
+		if (!product) return false;
+		subtotalCents += Math.round(Number(product.price) * 100) * item.quantity;
+		return true;
+	});
+	const shippingCents = 1000;
+	const gstCents = Math.round((subtotalCents + shippingCents) * 0.05);
+	const formatPrice = (cents: number) => `CAD ${(cents / 100).toFixed(2)}`;
+
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
 			{products === null && (
@@ -179,7 +191,7 @@ export function Cart() {
 						)}
 						<View style={styles.itemDetails}>
 							<Text style={styles.productName}>{product?.name ?? `Product ${item.productId}`}</Text>
-							<Text style={styles.productPrice}>{product ? `${product.currencyCode} ${product.price} each` : 'Price unavailable'}</Text>
+							<Text style={styles.productPrice}>{product ? `CAD ${product.price} each` : 'Price unavailable'}</Text>
 							<Text
 								style={[
 									styles.availability,
@@ -228,6 +240,14 @@ export function Cart() {
 				);
 			})}
 			<View style={styles.checkoutSection}>
+				<Text>Subtotal: {pricesAvailable ? formatPrice(subtotalCents) : 'Price unavailable'}</Text>
+				<Text>Shipping: {formatPrice(shippingCents)}</Text>
+				<Text>GST (5%): {pricesAvailable ? formatPrice(gstCents) : 'Price unavailable'}</Text>
+				<Text style={styles.checkoutTitle}>
+					Total: {pricesAvailable ? formatPrice(subtotalCents + shippingCents + gstCents) : 'Price unavailable'}
+				</Text>
+			</View>
+			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Shipping address</Text>
 				{addressFields.map(field => (
 					<View key={field.key} style={styles.addressField}>
@@ -241,6 +261,10 @@ export function Cart() {
 						/>
 					</View>
 				))}
+				{shippingAddress.postalCode.length > 0 && !postalCodePattern.test(shippingAddress.postalCode.trim()) && (
+					<Text>Enter a valid Canadian postal code.</Text>
+				)}
+				<Text style={styles.addressLabel}>Country: Canada</Text>
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Payment option</Text>

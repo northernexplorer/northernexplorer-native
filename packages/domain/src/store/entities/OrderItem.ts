@@ -23,9 +23,6 @@ export class OrderItem {
 	@Property({type: 'numeric'})
 	price: string;
 
-	@Property({type: 'string', length: 3})
-	currencyCode: string;
-
 	@Property({type: 'text', nullable: true})
 	imageUrl: string | null;
 
@@ -38,7 +35,6 @@ export class OrderItem {
 		this.name = product.name;
 		this.description = product.description;
 		this.price = product.price;
-		this.currencyCode = product.currencyCode;
 		this.imageUrl = product.imageUrl;
 		this.quantity = quantity;
 	}

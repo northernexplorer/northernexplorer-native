@@ -24,11 +24,7 @@ export function AdminProducts() {
 			key: 'price',
 			title: 'Price',
 			flex: 2,
-			render: product => (
-				<Text>
-					{product.currencyCode} {product.price}
-				</Text>
-			),
+			render: product => <Text>CAD {product.price}</Text>,
 		},
 		{key: 'status', title: 'Status', flex: 2},
 		{key: 'inventoryCount', title: 'Stock', flex: 1, render: product => <Text>{product.inventoryCount}</Text>},

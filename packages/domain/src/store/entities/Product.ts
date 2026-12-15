@@ -6,7 +6,6 @@ export type ProductInput = {
 	name: string;
 	description: string;
 	price: string;
-	currencyCode: string;
 	imageUrl?: string | null;
 	status?: StatusEnum;
 	inventoryCount?: number;
@@ -26,9 +25,6 @@ export class Product {
 	@Property({type: 'numeric'})
 	price: string;
 
-	@Property({type: 'string', length: 3})
-	currencyCode: string;
-
 	@Property({type: 'text', nullable: true})
 	imageUrl: string | null;
 
@@ -42,7 +38,6 @@ export class Product {
 		this.name = data.name;
 		this.description = data.description;
 		this.price = data.price;
-		this.currencyCode = data.currencyCode;
 		this.imageUrl = data.imageUrl ?? null;
 		this.status = data.status ?? StatusEnum.ComingSoon;
 		this.inventoryCount = data.inventoryCount ?? 0;

@@ -102,7 +102,7 @@ export function AdminOrderDetails() {
 										<Text style={styles.secondary}>{item.description}</Text>
 									</View>
 									<Text style={styles.itemPrice}>
-										{item.quantity} × {item.currencyCode} {item.price}
+										{item.quantity} × CAD {item.price}
 									</Text>
 								</View>
 							))}
