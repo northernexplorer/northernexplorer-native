@@ -1,4 +1,3 @@
-import React from 'react';
 import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect} from 'expo-router';
 import {formatTime} from '@northernexplorer/tools-web';

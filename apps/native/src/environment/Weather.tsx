@@ -1,4 +1,3 @@
-import React from 'react';
 import {View, Text, StyleSheet, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {Spinner} from '@northernexplorer/tools-web';

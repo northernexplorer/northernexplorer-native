@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState, type ChangeEvent, type CSSProperties, type ReactNode} from 'react';
 import {
 	ActivityIndicator,
 	Alert,
@@ -26,8 +26,8 @@ interface Props<T extends string> {
 	maxImages?: number;
 	error?: string;
 	loading?: boolean;
-	renderOverlay?: (item: UploadImageFileInput, index: number) => React.ReactNode;
-	renderTrigger?: (props: {isPicking: boolean; isDragOver: boolean}) => React.ReactNode;
+	renderOverlay?: (item: UploadImageFileInput, index: number) => ReactNode;
+	renderTrigger?: (props: {isPicking: boolean; isDragOver: boolean}) => ReactNode;
 	buttonText?: string;
 	buttonStyle?: StyleProp<ViewStyle>;
 	buttonTextStyle?: StyleProp<TextStyle>;
@@ -139,7 +139,7 @@ export function ImageUpload<T extends string>({
 		updateField(fieldName, updated);
 	};
 
-	const handleWebFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+	const handleWebFileInput = (e: ChangeEvent<HTMLInputElement>) => {
 		setIsDragOver(false);
 		const files = Array.from(e.target.files || []).filter(file => file.type.startsWith('image/'));
 		if (files.length === 0) return;
@@ -267,7 +267,7 @@ export function ImageUpload<T extends string>({
 	);
 }
 
-const webInputStyle: React.CSSProperties = {
+const webInputStyle: CSSProperties = {
 	position: 'absolute',
 	top: 0,
 	left: 0,

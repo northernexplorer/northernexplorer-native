@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import {useMemo, useState} from 'react';
 import {View, Text, StyleSheet, Pressable} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {WeatherWarningType} from '@northernexplorer/types';

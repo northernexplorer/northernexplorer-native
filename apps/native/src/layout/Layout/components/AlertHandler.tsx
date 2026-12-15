@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useState, ReactNode} from 'react';
 import {StyleSheet, View, Text, TouchableOpacity, Modal} from 'react-native';
 import {router} from 'expo-router';
 import {useDispatch} from 'react-redux';
@@ -25,7 +25,7 @@ const ALERT_CONFIG = {
 	},
 } as const;
 
-export function AlertHandler({children}: {children: React.ReactNode}) {
+export function AlertHandler({children}: {children: ReactNode}) {
 	const [activeAlert, setActiveAlert] = useState<AlertState>({message: null, type: 'error'});
 	const [isVisible, setIsVisible] = useState(false);
 	const [modalKey, setModalKey] = useState(0);

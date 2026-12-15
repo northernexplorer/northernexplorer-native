@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {Pressable, Text, ScrollView} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
 import {FormField} from '@northernexplorer/tools-web';
