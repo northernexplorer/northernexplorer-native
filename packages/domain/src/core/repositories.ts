@@ -56,7 +56,7 @@ import {
 	ReportRepository,
 } from '../system';
 import {SubscriptionFeature} from '../user/entities/SubscriptionFeature';
-import {Cart, CartRepository, Order, OrderRepository, Product, ProductRepository} from '../store';
+import {Cart, CartRepository, DiscountCode, DiscountCodeRepository, Order, OrderRepository, Product, ProductRepository} from '../store';
 
 export type Repositories = ReturnType<typeof repositories>;
 
@@ -89,6 +89,7 @@ export function repositories(em: EntityManager) {
 		userService: new UserServiceRepository(em, UserService),
 		weather: new WeatherRepository(em, WeatherCache),
 		product: new ProductRepository(em, Product),
+		discountCode: new DiscountCodeRepository(em, DiscountCode),
 		order: new OrderRepository(em, Order),
 		cart: new CartRepository(em, Cart),
 	};

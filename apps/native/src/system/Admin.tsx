@@ -107,13 +107,19 @@ export function Admin() {
 		},
 		{
 			title: 'Store',
-			description: 'Manage store products and orders.',
+			description: 'Manage store products, discount codes and orders.',
 			items: [
 				{
 					name: 'Manage Products',
 					description: 'Create and edit store products.',
 					icon: 'bag-outline',
 					onPress: () => router.push('/admin/products'),
+				},
+				{
+					name: 'Manage Discount Codes',
+					description: 'View and create discount codes.',
+					icon: 'pricetag-outline',
+					onPress: () => router.push('/admin/discount-codes'),
 				},
 				{
 					name: 'View Orders',
