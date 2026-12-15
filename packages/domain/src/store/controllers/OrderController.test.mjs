@@ -2,7 +2,64 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {OrderController} from './OrderController.ts';
 import {Order} from '../entities/Order.ts';
+import {OrderItem} from '../entities/OrderItem.ts';
 import {OrderRepository} from '../repositories/OrderRepository.ts';
+
+test('order history requires authentication before querying', async () => {
+	let calls = 0;
+	const controller = new OrderController({order: {getForUser: async () => calls++}});
+	const auth = {userId: 'user', email: 'user@example.com', roles: [], ipAddress: '127.0.0.1'};
+	for (const invalid of [undefined, {...auth, userId: undefined}, {...auth, email: undefined}]) {
+		await assert.rejects(controller.getMine({}, invalid));
+	}
+	assert.equal(calls, 0);
+});
+
+test('order history filters by authenticated user and returns order snapshots', async () => {
+	const user = id => ({id, firstName: 'A', lastName: 'B', username: id, email: `${id}@example.com`});
+	const first = new Order(user('first'));
+	first.status = 'Shipped';
+	first.shippingAddress = {fullName: 'Ada', line1: '1 Main', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'};
+	first.paymentMethod = 'E_TRANSFER';
+	first.pricing = {subtotal: 20, shipping: 10, gst: 1.5, total: 31.5, totalWeightGrams: 1000, shippingRate: 10, gstRate: 0.05};
+	const item = new OrderItem(first, {id: 'product', name: 'Map', description: 'Paper map', price: '20.00', imageUrl: null}, 2);
+	first.items.getItems = () => [item];
+	const second = new Order(user('second'));
+	const queries = [];
+	const em = {
+		find: async (entity, where, options) => {
+			queries.push({where, options});
+			return [first, second].filter(order => order.user.id === where.user?.id);
+		},
+	};
+	const controller = new OrderController({order: new OrderRepository(em, Order)});
+	const auth = id => ({userId: id, email: `${id}@example.com`, roles: [], ipAddress: '127.0.0.1'});
+	const [result] = await controller.getMine({userId: 'second'}, auth('first'));
+	assert.deepEqual(result, {
+		id: first.id,
+		status: 'Shipped',
+		createdAt: first.createdAt,
+		shippingAddress: first.shippingAddress,
+		paymentMethod: 'E_TRANSFER',
+		pricing: first.pricing,
+		discountCode: null,
+		discountKind: null,
+		discountTarget: null,
+		discountValue: null,
+		purchaser: user('first'),
+		items: [{id: item.id, productId: 'product', name: 'Map', description: 'Paper map', price: '20.00', imageUrl: null, quantity: 2}],
+	});
+	assert.deepEqual(
+		(await controller.getMine({}, auth('second'))).map(order => order.id),
+		[second.id],
+	);
+	assert.deepEqual(await controller.getMine({}, {...auth('nobody'), roles: ['Admin']}), []);
+	assert.deepEqual(
+		queries.map(query => query.where),
+		[{user: {id: 'first'}}, {user: {id: 'second'}}, {user: {id: 'nobody'}}],
+	);
+	assert.deepEqual(queries[0].options, {populate: ['user', 'items'], orderBy: {createdAt: 'desc', id: 'asc'}});
+});
 
 test('only authenticated admins can list orders', async () => {
 	let calls = 0;

@@ -47,6 +47,10 @@ export type OrderType = {
 };
 
 export const OrderController = {
+	getMine: {
+		params: {} as Record<string, never>,
+		response: null as unknown as OrderType[],
+	},
 	getAll: {
 		params: {} as Record<string, never>,
 		response: null as unknown as OrderType[],

@@ -8,6 +8,11 @@ type Route<M extends keyof ROUTES['store']['OrderController']> = RouteDefinition
 export class OrderController extends BaseController {
 	private permissionService = new PermissionService();
 
+	async getMine(params: Params<Route<'getMine'>>, auth?: AuthContext): Promise<Response<Route<'getMine'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		return this.repos.order.getForUser(userId);
+	}
+
 	async getAll(params: Params<Route<'getAll'>>, auth?: AuthContext): Promise<Response<Route<'getAll'>>> {
 		this.permissionService.isLoggedIn(auth);
 		this.permissionService.canAccessAdmin(auth);

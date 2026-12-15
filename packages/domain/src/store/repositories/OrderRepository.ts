@@ -5,7 +5,16 @@ import {Order} from '../entities/Order';
 export class OrderRepository extends BaseRepository<Order> {
 	async getAll(): Promise<OrderType[]> {
 		const orders = await this.find({}, {populate: ['user', 'items'], orderBy: {createdAt: 'desc', id: 'asc'}});
-		return orders.map(order => ({
+		return orders.map(order => this.toOrderType(order));
+	}
+
+	async getForUser(userId: string): Promise<OrderType[]> {
+		const orders = await this.find({user: {id: userId}}, {populate: ['user', 'items'], orderBy: {createdAt: 'desc', id: 'asc'}});
+		return orders.map(order => this.toOrderType(order));
+	}
+
+	private toOrderType(order: Order): OrderType {
+		return {
 			id: order.id,
 			status: order.status,
 			createdAt: order.createdAt,
@@ -34,7 +43,7 @@ export class OrderRepository extends BaseRepository<Order> {
 					imageUrl: item.imageUrl,
 					quantity: item.quantity,
 				})),
-		}));
+		};
 	}
 
 	async updateStatus(id: string, status: OrderStatusEnum): Promise<void> {
