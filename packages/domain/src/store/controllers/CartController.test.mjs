@@ -92,7 +92,9 @@ test('discounts are authenticated, validated, quoted and snapshotted at checkout
 	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
 	await assert.rejects(controller.applyDiscount({code: 'SAVE'}, undefined), /logged in/);
 	await assert.rejects(controller.removeDiscount({}, undefined), /logged in/);
-	await assert.rejects(controller.applyDiscount({code: 'BAD'}, auth()), /discount/i);
+	await assert.rejects(controller.applyDiscount({code: 'BAD'}, auth()), {
+		message: 'We couldn’t find that discount code. Please check and try again.',
+	});
 	await controller.applyDiscount({code: 'SAVE'}, auth());
 	const quote = await controller.get({}, auth());
 	assert.equal(quote.discountCode, 'SAVE');
@@ -216,7 +218,16 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(order.status, 'Pending');
 	assert.deepEqual(order.shippingAddress, checkoutParams.shippingAddress);
 	assert.equal(order.paymentMethod, 'E_TRANSFER');
-	assert.deepEqual(order.pricing, {subtotal: 20, shipping: 20, discount: 0, gst: 2, total: 42, totalWeightGrams: 1200, shippingRate: 10, gstRate: 0.05});
+	assert.deepEqual(order.pricing, {
+		subtotal: 20,
+		shipping: 20,
+		discount: 0,
+		gst: 2,
+		total: 42,
+		totalWeightGrams: 1200,
+		shippingRate: 10,
+		gstRate: 0.05,
+	});
 	assert.deepEqual(
 		[order.subtotal, order.shipping, order.gst, order.total, order.totalWeightGrams, order.shippingRate, order.gstRate],
 		[20, 20, 2, 42, 1200, 10, 0.05],
@@ -257,7 +268,16 @@ test('cart pricing uses latest effective rates and rounds totals', async () => {
 	rates.push({type: 'shipping', rate: 3, effectiveDate: new Date('2021-01-01')});
 	const result = await controller.checkout(checkoutParams, auth());
 	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
-	assert.deepEqual(order.pricing, {subtotal: 20.1, shipping: 6, discount: 0, gst: 1.31, total: 27.41, totalWeightGrams: 1200, shippingRate: 3, gstRate: 0.05});
+	assert.deepEqual(order.pricing, {
+		subtotal: 20.1,
+		shipping: 6,
+		discount: 0,
+		gst: 1.31,
+		total: 27.41,
+		totalWeightGrams: 1200,
+		shippingRate: 3,
+		gstRate: 0.05,
+	});
 });
 
 test('unavailable pricing leaves cart accessible while checkout rejects without changes', async () => {

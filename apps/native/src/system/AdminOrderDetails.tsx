@@ -111,6 +111,9 @@ export function AdminOrderDetails() {
 							<View style={styles.card}>
 								<Text style={styles.sectionTitle}>Order total</Text>
 								<Text style={styles.secondary}>Subtotal: CAD {order.pricing.subtotal.toFixed(2)}</Text>
+								{typeof order.pricing.discount === 'number' && (
+									<Text style={styles.secondary}>Discount: −CAD {order.pricing.discount.toFixed(2)}</Text>
+								)}
 								<Text style={styles.secondary}>Shipping: CAD {order.pricing.shipping.toFixed(2)}</Text>
 								<Text style={styles.secondary}>GST: CAD {order.pricing.gst.toFixed(2)}</Text>
 								<Text style={styles.itemName}>Total: CAD {order.pricing.total.toFixed(2)}</Text>

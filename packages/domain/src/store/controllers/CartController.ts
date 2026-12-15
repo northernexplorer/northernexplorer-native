@@ -68,7 +68,7 @@ export class CartController extends BaseController {
 	async applyDiscount(params: Params<Route<'applyDiscount'>>, auth?: AuthContext): Promise<Response<Route<'applyDiscount'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 		const discount = await this.repos.discountCode.findOne({code: params.code.trim()});
-		if (!discount) throw new Error('Invalid discount code');
+		if (!discount) throw new Error('We couldn’t find that discount code. Please check and try again.');
 		return this.toCartType(await this.repos.cart.setDiscount(userId, discount));
 	}
 
