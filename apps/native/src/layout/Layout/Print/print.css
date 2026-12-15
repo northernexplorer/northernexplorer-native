@@ -1,5 +1,8 @@
 @media print {
-	#site-footer {
+	#site-footer,
+	#site-sidebar,
+	#site-sidebar-overlay,
+	#site-sidebar-button {
 		display: none !important;
 	}
 }

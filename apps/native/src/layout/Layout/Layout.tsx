@@ -182,6 +182,7 @@ export function Layout({
 									{/* Standard Sidebar Column */}
 									{(!isMobileFullPage || home) && (
 										<View
+											nativeID="site-sidebar"
 											style={[
 												styles.sidebar,
 												isMobileView ? styles.sidebarMobile : styles.sidebarDesktop,
@@ -201,8 +202,9 @@ export function Layout({
 							{isMobileFullPage && sidebar && sidebar.length > 0 && (
 								<>
 									{isSidebarVisible && (
-										<View
-											style={{
+											<View
+												nativeID="site-sidebar-overlay"
+													style={{
 												position: 'absolute',
 												bottom: floatingMenuBottom,
 												left: 16,
@@ -228,6 +230,7 @@ export function Layout({
 									)}
 
 									<Pressable
+										nativeID="site-sidebar-button"
 										onPress={() => setIsSidebarVisible(prev => !prev)}
 										style={{
 											position: 'absolute',
