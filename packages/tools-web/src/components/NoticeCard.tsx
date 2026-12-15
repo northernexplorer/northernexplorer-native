@@ -1,6 +1,5 @@
 import {Text, View, StyleSheet} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import React from 'react';
 
 export function NoticeCard({title, subtitle}: {title: string; subtitle: string}) {
 	return (

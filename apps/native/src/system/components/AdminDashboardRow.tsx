@@ -1,11 +1,11 @@
-import React from 'react';
+import {ComponentProps} from 'react';
 import {Ionicons} from '@expo/vector-icons';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 
 export type AdminDashboardItem = {
 	name: string;
 	description: string;
-	icon: React.ComponentProps<typeof Ionicons>['name'];
+	icon: ComponentProps<typeof Ionicons>['name'];
 	amount?: number | string;
 	urgent?: boolean;
 	onPress: () => void;

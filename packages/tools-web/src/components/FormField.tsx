@@ -1,5 +1,5 @@
 import {Text, TextInput, TouchableOpacity, TextInputProps, View, StyleSheet} from 'react-native';
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {Ionicons} from '@expo/vector-icons';
 
 interface Props<T extends string> extends Omit<TextInputProps, 'onChangeText' | 'value'> {

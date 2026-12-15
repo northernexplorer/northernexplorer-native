@@ -1,6 +1,5 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {Link} from 'expo-router';
-import React from 'react';
 import {formatDate, Spinner} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';

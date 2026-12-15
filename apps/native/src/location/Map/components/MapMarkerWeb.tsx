@@ -1,4 +1,4 @@
-import React, {Dispatch, SetStateAction} from 'react';
+import {Dispatch, SetStateAction, CSSProperties} from 'react';
 import {Marker} from 'react-map-gl/maplibre';
 import {ImageHeaderType, PointOfInterestType, SiteDifficultyEnum} from '@northernexplorer/types';
 import {getImageUrl} from '@northernexplorer/tools-web';
@@ -96,7 +96,7 @@ export function MapMarkerWeb({
 	);
 }
 
-const styles: Record<string, React.CSSProperties> = {
+const styles: Record<string, CSSProperties> = {
 	markerContainer: {
 		position: 'relative',
 	},

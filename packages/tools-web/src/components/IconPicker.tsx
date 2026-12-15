@@ -1,4 +1,3 @@
-import React from 'react';
 import {Ionicons} from '@expo/vector-icons';
 import {Pressable, StyleSheet, View} from 'react-native';
 

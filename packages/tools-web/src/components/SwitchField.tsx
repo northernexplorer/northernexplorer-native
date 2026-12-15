@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleSheet, Switch, Text, View, ViewStyle} from 'react-native';
 
 interface Props<T extends string> {

@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useLocalSearchParams, useRouter, Link} from 'expo-router';
 import {MaterialCommunityIcons, Ionicons} from '@expo/vector-icons';

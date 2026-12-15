@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {Ionicons} from '@expo/vector-icons';
 import {Href, useRouter} from 'expo-router';
 import {Modal, Pressable, ScrollView, Text, View} from 'react-native';

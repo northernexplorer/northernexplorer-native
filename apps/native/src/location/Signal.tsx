@@ -1,4 +1,4 @@
-import React, {ComponentProps, useEffect, useState} from 'react';
+import {ComponentProps, useEffect, useState} from 'react';
 import {View, Text, StyleSheet, Platform, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import NetInfo, {NetInfoStateType, NetInfoState} from '@react-native-community/netinfo';

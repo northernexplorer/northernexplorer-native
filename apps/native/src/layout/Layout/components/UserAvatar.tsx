@@ -1,5 +1,5 @@
 import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React from 'react';
+import {useCallback} from 'react';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {getImageUrl} from '@northernexplorer/tools-web';
 import {AvatarDetails} from '@northernexplorer/types';
@@ -74,8 +74,8 @@ export function UserAvatar(props: Props) {
 	const dispatch = useAppDispatch();
 	const cacheKey = normalizeUsername(username);
 	const cachedAvatar = useAppSelector(state => state.avatar.byUsername[cacheKey]);
-	const onRequestStart = React.useCallback(() => store.getState().avatar.byUsername[cacheKey]?.revision ?? 0, [cacheKey]);
-	const onSuccess = React.useCallback(
+	const onRequestStart = useCallback(() => store.getState().avatar.byUsername[cacheKey]?.revision ?? 0, [cacheKey]);
+	const onSuccess = useCallback(
 		(details: AvatarDetails, expectedRevision: number) => dispatch(cacheAvatarDetails({username, details, expectedRevision})),
 		[dispatch, username],
 	);

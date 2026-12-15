@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {Spinner} from '@northernexplorer/tools-web';

@@ -1,4 +1,3 @@
-import React from 'react';
 import {View, Text, StyleSheet, Platform, Linking, Pressable} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 

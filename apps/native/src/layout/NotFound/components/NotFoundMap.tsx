@@ -1,4 +1,4 @@
-import React, {useRef} from 'react';
+import {useRef} from 'react';
 import {View, Text, StyleSheet, Pressable} from 'react-native';
 import {Map as NativeMap, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';

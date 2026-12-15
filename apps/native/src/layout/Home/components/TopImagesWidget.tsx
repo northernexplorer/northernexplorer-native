@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {ImageType} from '@northernexplorer/types';
 import {getImageUrl, ImageView} from '@northernexplorer/tools-web';

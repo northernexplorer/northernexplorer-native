@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import {useMemo, useState} from 'react';
 import {Platform, Pressable, StyleSheet, Text, View, LayoutChangeEvent, DimensionValue, TouchableOpacity} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
