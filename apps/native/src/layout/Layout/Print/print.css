@@ -6,4 +6,24 @@
 	#site-sidebar-button {
 		display: none !important;
 	}
+
+	html,
+	body,
+	#root,
+	#site-layout,
+	#site-layout-inner,
+	#site-layout-body,
+	#site-content-scroll,
+	#site-content-scroll > div,
+	#site-content-row,
+	#site-content-main,
+	#site-content-background,
+	#site-content-wrapper,
+	#site-content {
+		display: block !important;
+		height: auto !important;
+		min-height: 0 !important;
+		max-height: none !important;
+		overflow: visible !important;
+	}
 }
