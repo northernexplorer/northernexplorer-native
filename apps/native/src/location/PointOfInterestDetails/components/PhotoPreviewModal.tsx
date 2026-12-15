@@ -1,4 +1,4 @@
-import React, {ComponentRef, useEffect, useRef, useState} from 'react';
+import {ComponentRef, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, GestureResponderEvent, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Feather, Ionicons} from '@expo/vector-icons';

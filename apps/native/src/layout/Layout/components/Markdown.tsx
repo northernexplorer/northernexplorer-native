@@ -1,5 +1,5 @@
 import {EnrichedMarkdownText, LinkPressEvent, MarkdownStyle} from 'react-native-enriched-markdown';
-import React, {useMemo} from 'react';
+import {useMemo} from 'react';
 import {Linking} from 'react-native';
 
 function normalizeUnderlineTags(text: string): string {

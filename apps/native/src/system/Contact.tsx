@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {View, Text, TextInput, Pressable, ScrollView} from 'react-native';
 import {FormField, TextAreaField, CaptchaField} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';

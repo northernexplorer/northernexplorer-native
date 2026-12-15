@@ -1,4 +1,4 @@
-import React, {useRef} from 'react';
+import {useRef, ComponentProps} from 'react';
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
 import {Map as NativeMap, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
 import {Ionicons} from '@expo/vector-icons';
@@ -27,7 +27,7 @@ export function CoordinateMap({lat, lon, onSelectCoordinates, disabled}: Props) 
 	const initialLon = isValidCoord ? lon : (userCoords?.lon ?? DEFAULT_LON);
 	const initialZoom = isValidCoord ? 12 : userCoords?.lat ? 9 : 3.5;
 
-	const handlePress: React.ComponentProps<typeof NativeMap>['onPress'] = event => {
+	const handlePress: ComponentProps<typeof NativeMap>['onPress'] = event => {
 		if (disabled) return;
 		const [selectedLon, selectedLat] = event.nativeEvent.lngLat;
 		if (!isNaN(selectedLat) && !isNaN(selectedLon)) {

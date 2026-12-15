@@ -1,7 +1,7 @@
 import {Link, usePathname} from 'expo-router';
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import React, {ComponentProps} from 'react';
+import {ComponentProps} from 'react';
 import {styles} from '~/layout/Layout/styles';
 
 interface Props {

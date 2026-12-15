@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleProp, StyleSheet, Text, View, ViewStyle} from 'react-native';
 import {AdminDashboardItem, AdminDashboardRow} from '~/system/components/AdminDashboardRow';
 

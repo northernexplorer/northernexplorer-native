@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {Href, useLocalSearchParams, useRouter} from 'expo-router';
 import {Pagination, Spinner} from '@northernexplorer/tools-web';

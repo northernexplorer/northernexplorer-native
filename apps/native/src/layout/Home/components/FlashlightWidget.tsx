@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import {useState, useEffect} from 'react';
 import {View, Text, Platform, Pressable} from 'react-native';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {MaterialCommunityIcons} from '@expo/vector-icons';

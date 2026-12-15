@@ -1,4 +1,4 @@
-import React, {ComponentProps, useEffect, useState} from 'react';
+import {ComponentProps, useEffect, useState} from 'react';
 import {Text, Pressable, Platform} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import * as Location from 'expo-location';

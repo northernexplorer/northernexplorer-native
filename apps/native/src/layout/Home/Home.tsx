@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import {useEffect} from 'react';
 import {View, ActivityIndicator, Text, ScrollView, useWindowDimensions} from 'react-native';
 import {WeatherWidget} from './components/WeatherWidget';
 import {WeatherWarningsWidget} from './components/WeatherWarningsWidget';
