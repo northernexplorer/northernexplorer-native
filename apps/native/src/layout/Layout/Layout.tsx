@@ -205,9 +205,9 @@ export function Layout({
 							{isMobileFullPage && sidebar && sidebar.length > 0 && (
 								<>
 									{isSidebarVisible && (
-											<View
-												nativeID="site-sidebar-overlay"
-													style={{
+										<View
+											nativeID="site-sidebar-overlay"
+											style={{
 												position: 'absolute',
 												bottom: floatingMenuBottom,
 												left: 16,
