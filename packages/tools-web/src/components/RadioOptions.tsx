@@ -19,7 +19,12 @@ export function RadioOptions<T extends string>({options, value, onChange, disabl
 					accessibilityState={{checked: value === option.value, disabled}}
 					onPress={() => onChange(option.value)}
 					disabled={disabled}
-					style={({pressed}) => [styles.option, value === option.value && styles.selected, pressed && styles.interactive, disabled && styles.disabled]}
+					style={({pressed}) => [
+						styles.option,
+						value === option.value && styles.selected,
+						pressed && styles.interactive,
+						disabled && styles.disabled,
+					]}
 				>
 					<View style={[styles.radio, value === option.value && styles.radioSelected]}>
 						{value === option.value && <View style={styles.dot} />}
@@ -33,7 +38,17 @@ export function RadioOptions<T extends string>({options, value, onChange, disabl
 
 const styles = StyleSheet.create({
 	group: {gap: 8},
-	option: {flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1, borderColor: '#aaa', borderRadius: 8, backgroundColor: '#fff', cursor: 'pointer'},
+	option: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 12,
+		padding: 14,
+		borderWidth: 1,
+		borderColor: '#aaa',
+		borderRadius: 8,
+		backgroundColor: '#fff',
+		cursor: 'pointer',
+	},
 	selected: {borderColor: '#0088cc', backgroundColor: 'rgba(0, 136, 204, 0.08)'},
 	interactive: {borderColor: '#0088cc', backgroundColor: 'rgba(0, 136, 204, 0.08)'},
 	disabled: {opacity: 0.5, cursor: 'default'},

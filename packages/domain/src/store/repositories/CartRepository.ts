@@ -7,8 +7,8 @@ import {Order} from '../entities/Order';
 import {OrderItem} from '../entities/OrderItem';
 import {RateRepository} from '../../system/repositories/RateRepository';
 import {CheckoutPricingService} from '../services/CheckoutPricingService';
-import {ProductRepository} from './ProductRepository';
 import {DiscountCode} from '../entities/DiscountCode';
+import {ProductRepository} from './ProductRepository';
 
 export class CartRepository extends BaseRepository<Cart> {
 	async getOwned(userId: string): Promise<Cart> {

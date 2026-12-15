@@ -20,7 +20,6 @@ export function Store() {
 	const hasCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
 	const columnCount = Math.max(1, Math.min(3, Math.floor((listWidth + 16) / 236)));
 	const cardWidth = listWidth > 0 ? (listWidth - 16 * (columnCount - 1)) / columnCount : '100%';
-	const cartItemCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 	const addProduct = async (productId: string) => {
 		const result = await addToCart({productId});
 		if (result) await refetchCart();
