@@ -1,6 +1,6 @@
 import {Collection} from '@mikro-orm/core';
 import {Entity, Enum, ManyToOne, OneToMany, PrimaryKey, Property} from '@mikro-orm/decorators/legacy';
-import {OrderStatusEnum, PaymentMethod, ShippingAddress} from '@northernexplorer/types';
+import {CheckoutPricing, OrderStatusEnum, PaymentMethod, ShippingAddress} from '@northernexplorer/types';
 import {v4} from 'uuid';
 import {User} from '../../user/entities/User';
 import {OrderItem} from './OrderItem';
@@ -27,6 +27,52 @@ export class Order {
 
 	@Property({type: 'string', nullable: true})
 	paymentMethod: PaymentMethod | null = null;
+
+	@Property({type: 'double', nullable: true})
+	subtotal: number | null = null;
+
+	@Property({type: 'double', nullable: true})
+	shipping: number | null = null;
+
+	@Property({type: 'double', nullable: true})
+	gst: number | null = null;
+
+	@Property({type: 'double', nullable: true})
+	total: number | null = null;
+
+	@Property({type: 'double', nullable: true})
+	totalWeightGrams: number | null = null;
+
+	@Property({type: 'double', nullable: true})
+	shippingRate: number | null = null;
+
+	@Property({type: 'double', nullable: true})
+	gstRate: number | null = null;
+
+	get pricing(): CheckoutPricing | null {
+		const {subtotal, shipping, gst, total, totalWeightGrams, shippingRate, gstRate} = this;
+		if (
+			subtotal === null ||
+			shipping === null ||
+			gst === null ||
+			total === null ||
+			totalWeightGrams === null ||
+			shippingRate === null ||
+			gstRate === null
+		)
+			return null;
+		return {subtotal, shipping, gst, total, totalWeightGrams, shippingRate, gstRate};
+	}
+
+	set pricing(pricing: CheckoutPricing | null) {
+		this.subtotal = pricing?.subtotal ?? null;
+		this.shipping = pricing?.shipping ?? null;
+		this.gst = pricing?.gst ?? null;
+		this.total = pricing?.total ?? null;
+		this.totalWeightGrams = pricing?.totalWeightGrams ?? null;
+		this.shippingRate = pricing?.shippingRate ?? null;
+		this.gstRate = pricing?.gstRate ?? null;
+	}
 
 	constructor(user: User) {
 		this.user = user;

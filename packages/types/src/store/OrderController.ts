@@ -1,3 +1,5 @@
+import {CheckoutPricing} from './Cart';
+
 export enum OrderStatusEnum {
 	Pending = 'Pending',
 	Paid = 'Paid',
@@ -34,6 +36,7 @@ export type OrderType = {
 	createdAt: Date;
 	shippingAddress: ShippingAddress | null;
 	paymentMethod: PaymentMethod | null;
+	pricing: CheckoutPricing | null;
 	purchaser: {id: string; firstName: string; lastName: string; username: string; email: string};
 	items: OrderItemType[];
 };

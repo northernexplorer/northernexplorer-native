@@ -5,6 +5,8 @@ import {CartItem} from '../entities/CartItem';
 import {Product} from '../entities/Product';
 import {Order} from '../entities/Order';
 import {OrderItem} from '../entities/OrderItem';
+import {RateRepository} from '../../system/repositories/RateRepository';
+import {CheckoutPricingService} from '../services/CheckoutPricingService';
 import {ProductRepository} from './ProductRepository';
 
 export class CartRepository extends BaseRepository<Cart> {
@@ -51,7 +53,7 @@ export class CartRepository extends BaseRepository<Cart> {
 		});
 	}
 
-	async checkout(userId: string, productRepository: ProductRepository, params: CartCheckoutParams): Promise<{id: string}> {
+	async checkout(userId: string, productRepository: ProductRepository, rates: RateRepository, params: CartCheckoutParams): Promise<{id: string}> {
 		const cart = await this.getOwned(userId);
 		const items = [...cart.items.getItems()];
 		if (!items.length) throw new Error('Cart is empty');
@@ -62,7 +64,12 @@ export class CartRepository extends BaseRepository<Cart> {
 			if (item.quantity > product.inventoryCount) throw new Error('Requested quantity exceeds available stock');
 			products.push(product);
 		}
+		const pricing = await new CheckoutPricingService().calculate(
+			items.map((item, index) => ({product: products[index], quantity: item.quantity})),
+			rates,
+		);
 		const order = new Order(cart.user);
+		order.pricing = pricing;
 		order.shippingAddress = {...params.shippingAddress};
 		order.paymentMethod = params.paymentMethod;
 		this.persist(order);

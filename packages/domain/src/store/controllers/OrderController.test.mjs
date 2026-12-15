@@ -29,6 +29,7 @@ test('admins can persist each order status and see it in the listing', async () 
 	const order = new Order(user);
 	order.shippingAddress = {fullName: 'Ada', line1: '1 Main', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'};
 	order.paymentMethod = 'E_TRANSFER';
+	order.pricing = {subtotal: 20, shipping: 10, gst: 1.5, total: 31.5, totalWeightGrams: 1000, shippingRate: 10, gstRate: 0.05};
 	assert.equal(order.status, 'Pending');
 	let savedStatus = order.status;
 	let flushes = 0;
@@ -48,6 +49,7 @@ test('admins can persist each order status and see it in the listing', async () 
 		assert.equal((await controller.getAll({}, auth))[0].status, status);
 		assert.deepEqual((await controller.getAll({}, auth))[0].shippingAddress, order.shippingAddress);
 		assert.equal((await controller.getAll({}, auth))[0].paymentMethod, 'E_TRANSFER');
+		assert.deepEqual((await controller.getAll({}, auth))[0].pricing, order.pricing);
 	}
 	assert.equal(flushes, 5);
 	await assert.rejects(controller.updateStatus({id: 'missing', status: 'Paid'}, auth));
@@ -63,6 +65,7 @@ test('admin listing returns null shipping and payment details for legacy orders'
 	const [result] = await controller.getAll({}, auth);
 	assert.equal(result.shippingAddress, null);
 	assert.equal(result.paymentMethod, null);
+	assert.equal(result.pricing, null);
 });
 
 test('only authenticated admins can change order status', async () => {

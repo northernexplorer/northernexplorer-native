@@ -3,6 +3,8 @@ import {BaseController} from '../../core/BaseController';
 import {AuthContext} from '../../core/types';
 import {PermissionService} from '../../user/services/PermisionService';
 import {Cart} from '../entities/Cart';
+import {Product} from '../entities/Product';
+import {CheckoutPricingError, CheckoutPricingService} from '../services/CheckoutPricingService';
 
 type Route<M extends keyof ROUTES['store']['CartController']> = RouteDefinition<'store', 'CartController'>[M];
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -12,10 +14,25 @@ const isUuid = (value: string) => uuidPattern.test(value);
 
 export class CartController extends BaseController {
 	private permissionService = new PermissionService();
+	private pricingService = new CheckoutPricingService();
 
 	async get(params: Params<Route<'get'>>, auth?: AuthContext): Promise<Response<Route<'get'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
-		return this.toCartType(await this.repos.cart.getOwned(userId));
+		const cart = await this.repos.cart.getOwned(userId);
+		const items = await Promise.all(
+			cart.items.getItems().map(async item => {
+				const product = await this.repos.product.findOne({id: item.product.id});
+				return {product, quantity: item.quantity};
+			}),
+		);
+		const result = {...this.toCartType(cart), pricing: null};
+		if (!items.length || !items.every((item): item is {product: Product; quantity: number} => !!item.product)) return result;
+		try {
+			return {...result, pricing: await this.pricingService.calculate(items, this.repos.rate)};
+		} catch (error) {
+			if (error instanceof CheckoutPricingError) return result;
+			throw error;
+		}
 	}
 
 	async add(params: Params<Route<'add'>>, auth?: AuthContext): Promise<Response<Route<'add'>>> {
@@ -45,7 +62,7 @@ export class CartController extends BaseController {
 		const {country, postalCode} = params.shippingAddress;
 		if (!/^(CA|Canada)$/i.test(country.trim())) throw new Error('Checkout is available only in Canada');
 		if (!postalCodePattern.test(postalCode.trim())) throw new Error('Invalid Canadian postal code');
-		return this.repos.cart.checkout(userId, this.repos.product, params);
+		return this.repos.cart.checkout(userId, this.repos.product, this.repos.rate, params);
 	}
 
 	private toCartType(cart: Cart): CartType {

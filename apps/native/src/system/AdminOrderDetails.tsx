@@ -107,6 +107,15 @@ export function AdminOrderDetails() {
 								</View>
 							))}
 						</View>
+						{order.pricing && (
+							<View style={styles.card}>
+								<Text style={styles.sectionTitle}>Order total</Text>
+								<Text style={styles.secondary}>Subtotal: CAD {order.pricing.subtotal.toFixed(2)}</Text>
+								<Text style={styles.secondary}>Shipping: CAD {order.pricing.shipping.toFixed(2)}</Text>
+								<Text style={styles.secondary}>GST: CAD {order.pricing.gst.toFixed(2)}</Text>
+								<Text style={styles.itemName}>Total: CAD {order.pricing.total.toFixed(2)}</Text>
+							</View>
+						)}
 						<TouchableOpacity
 							style={[styles.saveButton, (isOffline || saving) && styles.saveButtonDisabled]}
 							disabled={isOffline || saving}

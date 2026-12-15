@@ -1,4 +1,4 @@
-import {CartItemType, CartType} from './Cart';
+import {CartGetResponse, CartType} from './Cart';
 import {PaymentMethod, ShippingAddress} from './OrderController';
 
 export type CartGetParams = Record<string, never>;
@@ -22,7 +22,7 @@ export type CartCheckoutResponse = {id: string};
 export const CartController = {
 	get: {
 		params: {} as CartGetParams,
-		response: null as unknown as CartType,
+		response: null as unknown as CartGetResponse,
 	},
 	add: {
 		params: {} as CartAddParams,

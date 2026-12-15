@@ -36,6 +36,7 @@ export function Cart() {
 	const {data: cart, loading: cartLoading, error: cartError, refetch: refetchCart} = useCart();
 	const isCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
 	const cartItems = isCurrentCart && cart ? cart.items : [];
+	const pricing = isCurrentCart ? cart?.pricing : null;
 	const {
 		data: products,
 		loading: productsLoading,
@@ -48,6 +49,7 @@ export function Cart() {
 	const canCheckout =
 		!isOffline &&
 		!busy &&
+		Boolean(pricing) &&
 		paymentMethod !== null &&
 		addressFields.every(field => !field.required || shippingAddress[field.key].trim().length > 0) &&
 		postalCodePattern.test(shippingAddress.postalCode.trim()) &&
@@ -135,16 +137,7 @@ export function Cart() {
 		);
 	}
 
-	let subtotalCents = 0;
-	const pricesAvailable = cartItems.every(item => {
-		const product = products?.find(currentProduct => currentProduct.id === item.productId);
-		if (!product) return false;
-		subtotalCents += Math.round(Number(product.price) * 100) * item.quantity;
-		return true;
-	});
-	const shippingCents = 1000;
-	const gstCents = Math.round((subtotalCents + shippingCents) * 0.05);
-	const formatPrice = (cents: number) => `CAD ${(cents / 100).toFixed(2)}`;
+	const formatPrice = (amount: number) => `CAD ${amount.toFixed(2)}`;
 
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
@@ -240,12 +233,10 @@ export function Cart() {
 				);
 			})}
 			<View style={styles.checkoutSection}>
-				<Text>Subtotal: {pricesAvailable ? formatPrice(subtotalCents) : 'Price unavailable'}</Text>
-				<Text>Shipping: {formatPrice(shippingCents)}</Text>
-				<Text>GST (5%): {pricesAvailable ? formatPrice(gstCents) : 'Price unavailable'}</Text>
-				<Text style={styles.checkoutTitle}>
-					Total: {pricesAvailable ? formatPrice(subtotalCents + shippingCents + gstCents) : 'Price unavailable'}
-				</Text>
+				<Text>Subtotal: {pricing ? formatPrice(pricing.subtotal) : 'Price unavailable'}</Text>
+				<Text>Shipping: {pricing ? formatPrice(pricing.shipping) : 'Price unavailable'}</Text>
+				<Text>GST: {pricing ? formatPrice(pricing.gst) : 'Price unavailable'}</Text>
+				<Text style={styles.checkoutTitle}>Total: {pricing ? formatPrice(pricing.total) : 'Price unavailable'}</Text>
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Shipping address</Text>
