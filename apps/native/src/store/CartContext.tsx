@@ -5,7 +5,7 @@ import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 function useCartFetch() {
 	const isLoggedIn = useIsLoggedIn();
-	return useApiFetch('store', 'CartController', 'get', {}, {skip: !isLoggedIn});
+	return useApiFetch('store', 'CartController', 'get', {}, {skip: !__DEV__ || !isLoggedIn});
 }
 
 export type CartState = ReturnType<typeof useCartFetch>;
