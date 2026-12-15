@@ -14,36 +14,70 @@ NC='\033[0m'
 source "$DIR/dev/lib/yaklib.sh"
 
 show_help () {
-  printf "${LCYAN}Yakuake Script${NC}\n\n"
-  printf "Usage:  yak.sh [COMMAND]\n\n"
-	printf "A helper script for opening dev environments in yakuake\n\n"
+  printf "${LCYAN}Development Environment${NC}\n\n"
+  printf "Usage:  dev/start.sh [COMMAND]\n\n"
+	printf "Build packages and open development environments in Yakuake\n\n"
 	printf "Commands:\n"
-	printf "  default     Runs everything\n"
-	printf "  --close             Close all tabs starting with the word Northern Explorer\n"
-	printf "  --exit             Close all tabs starting with the word Northern Explorer\n"
-	printf "  --core              Build/run core packages: server, web\n"
+	printf "  default             Build/watch packages and run all apps\n"
+	printf "  --close             Close all tabs starting with NE\n"
+	printf "  --exit              Close all tabs starting with NE\n"
+	printf "  --core              Build/watch packages and run server and web\n"
 	printf "\n"
 }
 
+packages () {
+  local package tid quoted_package
+  local -a terminals=()
+
+  for package in "$DIR"/packages/*; do
+    [ -f "$package/tsconfig.json" ] || continue
+    (cd "$DIR" && yarn exec tsc --project "$package") || return 1
+  done
+
+  for package in "$DIR"/packages/*; do
+    [ -f "$package/tsconfig.json" ] || continue
+    printf -v quoted_package '%q' "$package"
+    if [ ${#terminals[@]} -eq 0 ]; then
+      tid=$(newTabWithNamePath "NE - Packages" "$DIR")
+    else
+      tid=$(splitTerminalTopBottom "${terminals[(${#terminals[@]} - 1) / 2]}" "$DIR")
+    fi
+    terminals+=("$tid")
+    runCommand "$tid" "nvm use && yarn exec tsc --project $quoted_package --watch --preserveWatchOutput"
+  done
+}
+
 all () {
-  core
+  packages || return 1
+  core_apps
   app
 }
 
 core () {
+  packages || return 1
+  core_apps
+}
+
+core_apps () {
   local tid
 
-  tid=$(newTabWithNamePath "Northern Explorer - Web" "$DIR")
+  tid=$(newTabWithNamePath "NE - Web" "$DIR")
   runCommand "$tid" "nvm use && yarn start.web"
 
-  tid=$(newTabWithNamePath "Northern Explorer - Server" "$DIR")
+  tid=$(newTabWithNamePath "NE - Server" "$DIR")
   runCommand "$tid" "nvm use && yarn start.server"
 }
 
 app () {
   local tid
 
-  tid=$(newTabWithNamePath "Northern Explorer - Android" "$DIR")
+  tid=$(newTabWithNamePath "NE - Migrate" "$DIR")
+  runCommand "$tid" "nvm use && yarn start.migrate"
+
+  tid=$(newTabWithNamePath "NE - Image Processor" "$DIR")
+  runCommand "$tid" "nvm use && yarn start.image-processor"
+
+  tid=$(newTabWithNamePath "NE - Android" "$DIR")
   runCommand "$tid" "nvm use && EXPO_NO_METRO=true yarn start.android"
 }
 
@@ -51,14 +85,14 @@ close () {
   local sessions
   getByUsername sessions
   for el in "${sessions[@]}"; do
-    closeTabIfNameMatches "$el" "^Northern Explorer.*"
+    closeTabIfNameMatches "$el" "^NE.*"
   done
 }
 
 case "$1" in
   "--core")
     core
-    exit 0;
+    exit $?;
   ;;
   "--close")
     close
