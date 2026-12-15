@@ -54,7 +54,7 @@ export class StatusController extends BaseController {
 		const pendingImages = await this.repos.image.count({status: ImageStatusEnum.Pending});
 		const pendingReports = await this.repos.report.count({status: ReportStatusEnum.Pending});
 		const pendingSuggestions = await this.repos.pointOfInterestSuggestion.count({status: SuggestionStatusEnum.Pending});
-		const incompleteOrders = await this.repos.order.count({status: {$ne: OrderStatusEnum.Complete}});
+		const incompleteOrders = await this.repos.order.count({status: {$ne: OrderStatusEnum.Delivered}});
 		const countries = await this.repos.country.count({});
 		const regions = await this.repos.region.count({});
 		const organizations = await this.repos.organization.count({});
