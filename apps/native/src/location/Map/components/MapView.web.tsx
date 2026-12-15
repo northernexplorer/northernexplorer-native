@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {useDispatch} from 'react-redux';
 import MapGL, {Layer, Marker, Source, useControl, MapRef} from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';

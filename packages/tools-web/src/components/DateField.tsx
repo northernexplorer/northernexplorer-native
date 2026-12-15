@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import {useState, useEffect} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet, Modal, Pressable} from 'react-native';
 import {DropdownField} from './DropdownField';
 

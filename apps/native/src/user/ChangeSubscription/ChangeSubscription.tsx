@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
 import Purchases from 'react-native-purchases';

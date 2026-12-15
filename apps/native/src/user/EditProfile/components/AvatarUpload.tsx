@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {AvatarHeaderType, FileUpload, UploadImageFileInput} from '@northernexplorer/types';

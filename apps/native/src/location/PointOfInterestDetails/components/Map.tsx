@@ -1,4 +1,3 @@
-import React from 'react';
 import {Pressable, StyleSheet} from 'react-native';
 import {Map as NativeMap, Camera} from '@maplibre/maplibre-react-native';
 import {PointOfInterestType} from '@northernexplorer/types';

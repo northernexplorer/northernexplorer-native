@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState, type ComponentType, type ReactNode} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {FormField} from './FormField';
@@ -26,8 +26,8 @@ export interface CoordinateFieldProps<TLat extends string = string, TLon extends
 	loading?: boolean;
 	disabled?: boolean;
 	initialMode?: 'manual' | 'map';
-	renderMap?: (props: CoordinateMapProps) => React.ReactNode;
-	mapComponent?: React.ComponentType<CoordinateMapProps>;
+	renderMap?: (props: CoordinateMapProps) => ReactNode;
+	mapComponent?: ComponentType<CoordinateMapProps>;
 }
 
 export function CoordinateField<TLat extends string = string, TLon extends string = string>({

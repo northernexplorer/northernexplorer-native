@@ -1,4 +1,4 @@
-import React, {useRef, useState, useCallback} from 'react';
+import {useRef, useState, useCallback, type ComponentRef, type ReactNode} from 'react';
 import {
 	View,
 	Text,
@@ -22,7 +22,7 @@ export interface FormattedTextAreaProps<T extends string> {
 	loading?: boolean;
 	numberOfLines?: number;
 	minHeight?: number;
-	renderPreview?: (content: string) => React.ReactNode;
+	renderPreview?: (content: string) => ReactNode;
 	helperText?: string;
 }
 
@@ -41,7 +41,7 @@ export function FormattedTextAreaField<T extends string>({
 }: FormattedTextAreaProps<T>) {
 	const [activeTab, setActiveTab] = useState<'write' | 'preview'>('write');
 	const [selection, setSelection] = useState<{start: number; end: number}>({start: 0, end: 0});
-	const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+	const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
 	const handleSelectionChange = useCallback((e: NativeSyntheticEvent<TextInputSelectionChangeEvent['nativeEvent']>) => {
 		setSelection(e.nativeEvent.selection);

@@ -1,4 +1,4 @@
-import React, {useState, useMemo, useRef, useEffect} from 'react';
+import {useState, useMemo, useRef, useEffect, Dispatch, SetStateAction} from 'react';
 import {useDispatch} from 'react-redux';
 import {useLocalSearchParams} from 'expo-router';
 import {BBox, Point, Feature} from 'geojson';
@@ -29,9 +29,9 @@ export interface MapViewProps {
 	clusters: SuperclusterItem[];
 	supercluster: Supercluster<PointOfInterestProperties, Point> | null | undefined;
 	selectedSite: PointOfInterestType | null;
-	setSelectedSite: React.Dispatch<React.SetStateAction<PointOfInterestType | null>>;
+	setSelectedSite: Dispatch<SetStateAction<PointOfInterestType | null>>;
 	userMarker: boolean;
-	setUserMarker: React.Dispatch<React.SetStateAction<boolean>>;
+	setUserMarker: Dispatch<SetStateAction<boolean>>;
 	coords: {lat: number; lon: number} | null;
 	initialLat: number;
 	initialLon: number;

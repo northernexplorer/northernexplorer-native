@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {View, Text, Pressable, Switch, ScrollView} from 'react-native';
 import {Link, Redirect} from 'expo-router';
 import {useDispatch} from 'react-redux';

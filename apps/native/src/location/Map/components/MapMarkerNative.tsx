@@ -1,4 +1,4 @@
-import React, {Dispatch, SetStateAction} from 'react';
+import {Dispatch, SetStateAction} from 'react';
 import {Image, StyleSheet, Text, View} from 'react-native';
 import {Marker} from '@maplibre/maplibre-react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';

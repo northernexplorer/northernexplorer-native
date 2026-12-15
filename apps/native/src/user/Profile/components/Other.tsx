@@ -1,5 +1,4 @@
 import {Pressable, Text} from 'react-native';
-import React from 'react';
 import {router} from 'expo-router';
 import {useDispatch} from 'react-redux';
 import styles from '~/user/styles';

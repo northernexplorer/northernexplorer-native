@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import {useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {AdminArticleCategoryType, RolesEnum} from '@northernexplorer/types';

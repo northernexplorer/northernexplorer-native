@@ -1,4 +1,4 @@
-import React from 'react';
+import type {SyntheticEvent} from 'react';
 import {Image, ImageProps, ImageStyle, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
 
 export interface ImageViewProps extends Omit<ImageProps, 'style'> {
@@ -18,7 +18,7 @@ export function ImageView({style, imageStyle, source, resizeMode = 'cover', ...p
 			style={[styles.container, style]}
 			// Suppresses right-click context menu on Web
 			// @ts-expect-error - onContextMenu is supported in React Native Web DOM nodes
-			onContextMenu={(e: React.SyntheticEvent) => e.preventDefault()}
+			onContextMenu={(e: SyntheticEvent) => e.preventDefault()}
 		>
 			<Image
 				source={source}

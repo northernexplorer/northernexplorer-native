@@ -1,4 +1,4 @@
-import React, {ComponentProps, useState} from 'react';
+import {ComponentProps, useState} from 'react';
 import {Modal, Pressable, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {SafeAreaView} from 'react-native-safe-area-context';

@@ -1,4 +1,4 @@
-import React, {useCallback, useRef} from 'react';
+import {useCallback, useRef} from 'react';
 import {Text, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {useFocusEffect} from 'expo-router';
