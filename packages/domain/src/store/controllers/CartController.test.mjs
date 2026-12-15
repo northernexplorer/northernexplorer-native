@@ -95,7 +95,7 @@ test('discounts are authenticated, validated, quoted and snapshotted at checkout
 	await assert.rejects(controller.applyDiscount({code: 'BAD'}, auth()), {
 		message: 'We couldn’t find that discount code. Please check and try again.',
 	});
-	await controller.applyDiscount({code: 'SAVE'}, auth());
+	await controller.applyDiscount({code: '  sAvE  '}, auth());
 	const quote = await controller.get({}, auth());
 	assert.equal(quote.discountCode, 'SAVE');
 	assert.equal(quote.pricing.discount, 5);

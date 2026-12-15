@@ -38,6 +38,31 @@ test('admin creates and lists percentage and fixed discount codes', async () => 
 	assert.deepEqual(stats(), {flushes: 3, lists: 1});
 });
 
+test('creation normalizes lowercase and mixed-case codes before persistence', async () => {
+	const {controller, persisted} = setup();
+	for (const code of ['save10', 'sAvE10']) {
+		const result = await controller.create({...payload, code}, admin);
+		assert.equal(result.code, 'SAVE10');
+		assert.equal(persisted.at(-1).code, 'SAVE10');
+	}
+});
+
+test('case variants collide at the unique constraint', async () => {
+	const codes = new Set();
+	let pending;
+	const controller = new DiscountCodeController({
+		user: {getEntityManager: () => ({
+			persist: entity => { pending = entity; },
+			flush: async () => {
+				if (codes.has(pending.code)) throw new Error('unique constraint');
+				codes.add(pending.code);
+			},
+		})},
+	});
+	await controller.create({...payload, code: 'save10'}, admin);
+	await assert.rejects(controller.create({...payload, code: 'SaVe10'}, admin), /unique constraint/);
+});
+
 test('both endpoints reject non-admin callers before accessing data', async () => {
 	for (const auth of [undefined, {...admin, roles: []}, {...admin, userId: undefined}]) {
 		const {controller, persisted, stats} = setup();

@@ -267,7 +267,7 @@ export function Cart() {
 							style={styles.addressInput}
 							accessibilityLabel="Discount code"
 							value={discountInput}
-							onChangeText={setDiscountInput}
+							onChangeText={value => setDiscountInput(value.toUpperCase())}
 							editable={!isOffline && !busy}
 							autoCapitalize="characters"
 						/>

@@ -31,7 +31,7 @@ export function AdminDiscountCodeCreate() {
 	if (!isAdmin) return <Redirect href="404" />;
 
 	const updateField = (field: Fields, value: string) => {
-		setValues(previous => ({...previous, [field]: value}));
+		setValues(previous => ({...previous, [field]: field === 'code' ? value.toUpperCase() : value}));
 		setErrors(previous => ({...previous, [field]: undefined}));
 	};
 
@@ -71,6 +71,7 @@ export function AdminDiscountCodeCreate() {
 					placeholder="Enter a code"
 					value={values.code}
 					updateField={updateField}
+					autoCapitalize="characters"
 					error={errors.code}
 					loading={loading}
 				/>
