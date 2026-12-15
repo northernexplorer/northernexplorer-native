@@ -80,7 +80,8 @@ function AdminProductForm({editing}: {editing: boolean}) {
 		if (!values.name.trim()) nextErrors.name = 'Name is required.';
 		if (!values.description.trim()) nextErrors.description = 'Description is required.';
 		if (!/^\d+(\.\d+)?$/.test(values.price.trim())) nextErrors.price = 'Enter a non-negative price.';
-		if (!/^\d+(\.\d+)?$/.test(values.weight.trim())) nextErrors.weight = 'Enter a non-negative weight.';
+		if (!/^\d+(\.\d+)?$/.test(values.weight.trim()) || !Number.isFinite(Number(values.weight)))
+			nextErrors.weight = 'Enter a non-negative weight.';
 		if (!/^\d+$/.test(values.inventoryCount.trim()) || Number(values.inventoryCount) > 2147483647)
 			nextErrors.inventoryCount = 'Enter a whole number between 0 and 2147483647.';
 		if (!statusOptions.some(option => option.value === values.status)) nextErrors.status = 'Select a status.';
@@ -92,7 +93,7 @@ function AdminProductForm({editing}: {editing: boolean}) {
 			name: values.name.trim(),
 			description: values.description.trim(),
 			price: values.price.trim(),
-			weight: values.weight.trim(),
+			weight: Number(values.weight),
 			imageUrl: values.imageUrl.trim() || null,
 			status: values.status as StatusEnum,
 			inventoryCount: Number(values.inventoryCount),

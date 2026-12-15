@@ -21,6 +21,7 @@ export function RadioOptions<T extends string>({options, value, onChange, disabl
 					disabled={disabled}
 					style={({pressed}) => [
 						styles.option,
+						!disabled && styles.clickable,
 						value === option.value && styles.selected,
 						pressed && styles.interactive,
 						disabled && styles.disabled,
@@ -47,11 +48,11 @@ const styles = StyleSheet.create({
 		borderColor: '#aaa',
 		borderRadius: 8,
 		backgroundColor: '#fff',
-		cursor: 'pointer',
 	},
+	clickable: {cursor: 'pointer'},
 	selected: {borderColor: '#0088cc', backgroundColor: 'rgba(0, 136, 204, 0.08)'},
 	interactive: {borderColor: '#0088cc', backgroundColor: 'rgba(0, 136, 204, 0.08)'},
-	disabled: {opacity: 0.5, cursor: 'default'},
+	disabled: {opacity: 0.5},
 	radio: {width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#666', alignItems: 'center', justifyContent: 'center'},
 	radioSelected: {borderColor: '#0088cc'},
 	dot: {width: 10, height: 10, borderRadius: 5, backgroundColor: '#0088cc'},
