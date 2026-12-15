@@ -164,6 +164,12 @@ export function Admin() {
 			description: 'Tools for troubleshooting and operations.',
 			items: [
 				{
+					name: 'Manage Rates',
+					description: 'View and add system rates.',
+					icon: 'pricetag-outline',
+					onPress: () => router.push('/admin/rates'),
+				},
+				{
 					name: 'Debug Information',
 					description: 'Inspect diagnostic information.',
 					icon: 'bug-outline',

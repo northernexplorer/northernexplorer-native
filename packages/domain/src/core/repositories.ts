@@ -50,6 +50,8 @@ import {
 	ArticleRepository,
 	Notification,
 	NotificationRepository,
+	Rate,
+	RateRepository,
 	Report,
 	ReportRepository,
 } from '../system';
@@ -72,6 +74,7 @@ export function repositories(em: EntityManager) {
 		pointOfInterestList: new PointOfInterestListRepository(em, PointOfInterestList),
 		region: new RegionRepository(em, Region),
 		report: new ReportRepository(em, Report),
+		rate: new RateRepository(em, Rate),
 		notification: new NotificationRepository(em, Notification),
 		review: new ReviewRepository(em, Review),
 		reviewReply: new ReviewReplyRepository(em, ReviewReply),
