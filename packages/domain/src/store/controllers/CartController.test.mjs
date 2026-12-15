@@ -19,7 +19,7 @@ const checkoutParams = {
 };
 
 function makeProduct(id, status = inStock, inventoryCount = 2) {
-	const product = new Product({name: 'Product', description: '', price: '10', currencyCode: 'CAD', status, inventoryCount});
+	const product = new Product({name: 'Product', description: '', price: '10', status, inventoryCount});
 	product.id = id;
 	return product;
 }
@@ -158,7 +158,7 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(item.productId, productId);
 	assert.equal(item.name, 'Product');
 	assert.equal(item.price, '10');
-	assert.equal(item.currencyCode, 'CAD');
+	assert.equal('currencyCode' in item, false);
 	assert.equal(item.quantity, 2);
 	product.name = 'Changed';
 	assert.equal(item.name, 'Product');
@@ -189,5 +189,21 @@ test('checkout validates all products before mutating', async () => {
 	await assert.rejects(controller.checkout(checkoutParams, auth()), /unavailable/i);
 	assert.equal(first.inventoryCount, 3);
 	assert.equal(cart.items.getItems().length, 2);
+	assert.equal(controller.testEntityManager.persisted.length, 0);
+});
+
+test('checkout rejects non-Canadian addresses and ZIP codes before changing the cart', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId);
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	const controller = createController({carts: [cart], products: [product]});
+	for (const address of [
+		{...checkoutParams.shippingAddress, country: 'US'},
+		{...checkoutParams.shippingAddress, postalCode: '90210'},
+	]) {
+		await assert.rejects(controller.checkout({...checkoutParams, shippingAddress: address}, auth()), /Canada|postal code/);
+	}
+	assert.equal(cart.items.getItems().length, 1);
+	assert.equal(product.inventoryCount, 2);
 	assert.equal(controller.testEntityManager.persisted.length, 0);
 });
