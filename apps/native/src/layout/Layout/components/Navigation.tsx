@@ -26,7 +26,7 @@ const MENU_ITEMS: MenuItem[] = [
 	{label: 'Dashboard', route: '/', icon: 'grid-outline'},
 	{label: 'Search', route: '/search', icon: 'search-outline'},
 	{label: 'Map', route: '/map', icon: 'map'},
-	{label: 'Store', route: '/store', icon: 'storefront-outline'},
+	...(__DEV__ ? [{label: 'Store', route: '/store', icon: 'storefront-outline' as const}] : []),
 	{label: 'Admin', route: '/admin', icon: 'shield-checkmark', role: RolesEnum.Admin},
 ];
 
@@ -93,7 +93,7 @@ export function Navigation() {
 						<MenuBranding setIsMenuOpen={setIsMenuOpen} isDrawer={false} />
 						<View style={styles.mobileNavActions}>
 							{isLoggedIn && <MenuItemNotification />}
-							<MenuItemCart />
+							{__DEV__ && <MenuItemCart />}
 							<MenuItemUser />
 						</View>
 					</>
@@ -105,7 +105,7 @@ export function Navigation() {
 							{renderLinks(false)}
 							<View style={styles.desktopLinks}>
 								{isLoggedIn && <MenuItemNotification />}
-								<MenuItemCart />
+								{__DEV__ && <MenuItemCart />}
 								<MenuItemUser />
 							</View>
 						</View>

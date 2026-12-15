@@ -1,5 +1,5 @@
 import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
-import {Link, useLocalSearchParams} from 'expo-router';
+import {Link, Redirect, useLocalSearchParams} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
 import {Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -27,6 +27,7 @@ export function ProductDetails() {
 		if (result) await refetchCart();
 	};
 
+	if (!__DEV__) return <Redirect href="/404" />;
 	if (loading && !product) return <Spinner />;
 
 	if (data === null) {

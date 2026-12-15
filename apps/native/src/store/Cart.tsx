@@ -1,5 +1,5 @@
 import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
-import {Link} from 'expo-router';
+import {Link, Redirect} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
 import {RadioOptions, Spinner} from '@northernexplorer/tools-web';
@@ -95,6 +95,7 @@ export function Cart() {
 		await refetchCart();
 	};
 
+	if (!__DEV__) return <Redirect href="/404" />;
 	if (!isLoggedIn) {
 		return (
 			<View style={styles.emptyState}>
