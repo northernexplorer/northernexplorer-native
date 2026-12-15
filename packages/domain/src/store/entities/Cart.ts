@@ -1,8 +1,9 @@
-import {Entity, OneToMany, OneToOne, PrimaryKey} from '@mikro-orm/decorators/legacy';
+import {Entity, ManyToOne, OneToMany, OneToOne, PrimaryKey} from '@mikro-orm/decorators/legacy';
 import {Collection} from '@mikro-orm/core';
 import {v4} from 'uuid';
 import {User} from '../../user/entities/User';
 import {CartItem} from './CartItem';
+import {DiscountCode} from './DiscountCode';
 
 @Entity()
 export class Cart {
@@ -14,6 +15,9 @@ export class Cart {
 
 	@OneToMany(() => CartItem, item => item.cart, {orphanRemoval: true})
 	items = new Collection<CartItem>(this);
+
+	@ManyToOne(() => DiscountCode, {nullable: true, deleteRule: 'set null'})
+	discountCode: DiscountCode | null = null;
 
 	constructor(data: {user: User}) {
 		this.user = data.user;

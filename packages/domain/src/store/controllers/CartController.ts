@@ -28,7 +28,7 @@ export class CartController extends BaseController {
 		const result = {...this.toCartType(cart), pricing: null};
 		if (!items.length || !items.every((item): item is {product: Product; quantity: number} => !!item.product)) return result;
 		try {
-			return {...result, pricing: await this.pricingService.calculate(items, this.repos.rate)};
+			return {...result, pricing: await this.pricingService.calculate(items, this.repos.rate, cart.discountCode)};
 		} catch (error) {
 			if (error instanceof CheckoutPricingError) return result;
 			throw error;
@@ -65,9 +65,21 @@ export class CartController extends BaseController {
 		return this.repos.cart.checkout(userId, this.repos.product, this.repos.rate, params);
 	}
 
+	async applyDiscount(params: Params<Route<'applyDiscount'>>, auth?: AuthContext): Promise<Response<Route<'applyDiscount'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		const discount = await this.repos.discountCode.findOne({code: params.code.trim()});
+		if (!discount) throw new Error('Invalid discount code');
+		return this.toCartType(await this.repos.cart.setDiscount(userId, discount));
+	}
+
+	async removeDiscount(params: Params<Route<'removeDiscount'>>, auth?: AuthContext): Promise<Response<Route<'removeDiscount'>>> {
+		const {userId} = this.permissionService.isLoggedIn(auth);
+		return this.toCartType(await this.repos.cart.setDiscount(userId, null));
+	}
+
 	private toCartType(cart: Cart): CartType {
 		const items: CartItemType[] = cart.items.getItems().map(item => ({productId: item.product.id, quantity: item.quantity}));
-		return {userId: cart.user.id, items};
+		return {userId: cart.user.id, items, discountCode: cart.discountCode?.code ?? null};
 	}
 
 	private validateProductId(productId: string): void {

@@ -1,6 +1,6 @@
 import {Collection} from '@mikro-orm/core';
 import {Entity, Enum, ManyToOne, OneToMany, PrimaryKey, Property} from '@mikro-orm/decorators/legacy';
-import {CheckoutPricing, OrderStatusEnum, PaymentMethod, ShippingAddress} from '@northernexplorer/types';
+import {CheckoutPricing, DiscountKind, DiscountTarget, OrderStatusEnum, PaymentMethod, ShippingAddress} from '@northernexplorer/types';
 import {v4} from 'uuid';
 import {User} from '../../user/entities/User';
 import {OrderItem} from './OrderItem';
@@ -34,6 +34,21 @@ export class Order {
 	@Property({type: 'double', nullable: true})
 	shipping: number | null = null;
 
+	@Property({type: 'double', default: 0})
+	discount: number = 0;
+
+	@Property({type: 'text', nullable: true})
+	discountCode: string | null = null;
+
+	@Property({type: 'text', nullable: true})
+	discountKind: DiscountKind | null = null;
+
+	@Property({type: 'text', nullable: true})
+	discountTarget: DiscountTarget | null = null;
+
+	@Property({type: 'double', nullable: true})
+	discountValue: number | null = null;
+
 	@Property({type: 'double', nullable: true})
 	gst: number | null = null;
 
@@ -50,7 +65,7 @@ export class Order {
 	gstRate: number | null = null;
 
 	get pricing(): CheckoutPricing | null {
-		const {subtotal, shipping, gst, total, totalWeightGrams, shippingRate, gstRate} = this;
+		const {subtotal, shipping, discount, gst, total, totalWeightGrams, shippingRate, gstRate} = this;
 		if (
 			subtotal === null ||
 			shipping === null ||
@@ -61,12 +76,13 @@ export class Order {
 			gstRate === null
 		)
 			return null;
-		return {subtotal, shipping, gst, total, totalWeightGrams, shippingRate, gstRate};
+		return {subtotal, shipping, discount, gst, total, totalWeightGrams, shippingRate, gstRate};
 	}
 
 	set pricing(pricing: CheckoutPricing | null) {
 		this.subtotal = pricing?.subtotal ?? null;
 		this.shipping = pricing?.shipping ?? null;
+		this.discount = pricing?.discount ?? 0;
 		this.gst = pricing?.gst ?? null;
 		this.total = pricing?.total ?? null;
 		this.totalWeightGrams = pricing?.totalWeightGrams ?? null;

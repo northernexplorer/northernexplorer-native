@@ -8,6 +8,8 @@ import {CartRepository} from '../repositories/CartRepository.ts';
 import {ProductRepository} from '../repositories/ProductRepository.ts';
 import {RateRepository} from '../../system/repositories/RateRepository.ts';
 import {Rate} from '../../system/entities/Rate.ts';
+import {DiscountCode} from '../entities/DiscountCode.ts';
+import {DiscountCodeRepository} from '../repositories/DiscountCodeRepository.ts';
 
 const userId = 'c0a80101-0000-4000-8000-000000000001';
 const otherUserId = 'c0a80101-0000-4000-8000-000000000003';
@@ -40,6 +42,7 @@ function makeCart(id) {
 function createController({
 	carts = [],
 	products = [],
+	discounts = [],
 	rates = [
 		{type: 'GST', rate: 0.05, effectiveDate: new Date('2026-01-01')},
 		{type: 'shipping', rate: 10, effectiveDate: new Date('2026-01-01')},
@@ -56,6 +59,7 @@ function createController({
 			entityManager.lookups.push({entity: entity.name, where, options});
 			if (entity.name === 'Cart') return carts.find(cart => cart.user.id === where.user) ?? null;
 			if (entity.name === 'Product') return products.find(product => product.id === where.id) ?? null;
+			if (entity.name === 'DiscountCode') return discounts.find(discount => discount.code === where.code) ?? null;
 			if (entity.name === 'Rate')
 				return (
 					rates
@@ -72,12 +76,53 @@ function createController({
 		cart: new CartRepository(entityManager, Cart),
 		product: new ProductRepository(entityManager, Product),
 		rate: new RateRepository(entityManager, Rate),
+		discountCode: new DiscountCodeRepository(entityManager, DiscountCode),
 	});
 	controller.testEntityManager = entityManager;
 	return controller;
 }
 
 const auth = (id = userId) => ({userId: id, email: `${id}@example.com`, ipAddress: ''});
+
+test('discounts are authenticated, validated, quoted and snapshotted at checkout', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId);
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	const discount = new DiscountCode({code: 'SAVE', kind: 'percentage', target: 'product', value: 50});
+	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
+	await assert.rejects(controller.applyDiscount({code: 'SAVE'}, undefined), /logged in/);
+	await assert.rejects(controller.removeDiscount({}, undefined), /logged in/);
+	await assert.rejects(controller.applyDiscount({code: 'BAD'}, auth()), /discount/i);
+	await controller.applyDiscount({code: 'SAVE'}, auth());
+	const quote = await controller.get({}, auth());
+	assert.equal(quote.discountCode, 'SAVE');
+	assert.equal(quote.pricing.discount, 5);
+	assert.equal(quote.pricing.gst, 0.75);
+	assert.equal(quote.pricing.total, 15.75);
+	const {id} = await controller.checkout(checkoutParams, auth());
+	const order = controller.testEntityManager.persisted.find(entity => entity.id === id);
+	assert.equal(order.discountCode, 'SAVE');
+	assert.equal(order.discountKind, 'percentage');
+	assert.equal(order.discountTarget, 'product');
+	assert.equal(order.discountValue, 50);
+	assert.equal(order.pricing.discount, 5);
+	assert.equal((await controller.get({}, auth())).discountCode, null);
+});
+
+test('fixed shipping discounts are capped and removable on an empty cart', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId);
+	const discount = new DiscountCode({code: 'SHIP', kind: 'fixed', target: 'shipping', value: 100});
+	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
+	await controller.applyDiscount({code: 'SHIP'}, auth());
+	assert.equal((await controller.get({}, auth())).pricing, null);
+	await controller.add({productId}, auth());
+	const quote = await controller.get({}, auth());
+	assert.equal(quote.pricing.discount, 10);
+	assert.equal(quote.pricing.total, 10.5);
+	await controller.removeDiscount({}, auth());
+	assert.equal((await controller.get({}, auth())).pricing.discount, 0);
+});
 
 test('requires authentication to read or mutate a cart', async () => {
 	const controller = createController({carts: [makeCart(userId)], products: [makeProduct(productId)]});
@@ -93,7 +138,7 @@ test('reads and updates only the authenticated user cart', async () => {
 	const controller = createController({carts: [userCart, otherCart], products: [product]});
 
 	const result = await controller.get({}, auth());
-	assert.deepEqual(result, {userId, items: [], pricing: null});
+	assert.deepEqual(result, {userId, items: [], discountCode: null, pricing: null});
 
 	await controller.add({productId}, auth());
 	assert.equal(userCart.items.getItems().length, 1);
@@ -171,7 +216,7 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(order.status, 'Pending');
 	assert.deepEqual(order.shippingAddress, checkoutParams.shippingAddress);
 	assert.equal(order.paymentMethod, 'E_TRANSFER');
-	assert.deepEqual(order.pricing, {subtotal: 20, shipping: 20, gst: 2, total: 42, totalWeightGrams: 1200, shippingRate: 10, gstRate: 0.05});
+	assert.deepEqual(order.pricing, {subtotal: 20, shipping: 20, discount: 0, gst: 2, total: 42, totalWeightGrams: 1200, shippingRate: 10, gstRate: 0.05});
 	assert.deepEqual(
 		[order.subtotal, order.shipping, order.gst, order.total, order.totalWeightGrams, order.shippingRate, order.gstRate],
 		[20, 20, 2, 42, 1200, 10, 0.05],
@@ -202,6 +247,7 @@ test('cart pricing uses latest effective rates and rounds totals', async () => {
 	assert.deepEqual((await controller.get({}, auth())).pricing, {
 		subtotal: 20.1,
 		shipping: 4.5,
+		discount: 0,
 		gst: 1.23,
 		total: 25.83,
 		totalWeightGrams: 1200,
@@ -211,7 +257,7 @@ test('cart pricing uses latest effective rates and rounds totals', async () => {
 	rates.push({type: 'shipping', rate: 3, effectiveDate: new Date('2021-01-01')});
 	const result = await controller.checkout(checkoutParams, auth());
 	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
-	assert.deepEqual(order.pricing, {subtotal: 20.1, shipping: 6, gst: 1.31, total: 27.41, totalWeightGrams: 1200, shippingRate: 3, gstRate: 0.05});
+	assert.deepEqual(order.pricing, {subtotal: 20.1, shipping: 6, discount: 0, gst: 1.31, total: 27.41, totalWeightGrams: 1200, shippingRate: 3, gstRate: 0.05});
 });
 
 test('unavailable pricing leaves cart accessible while checkout rejects without changes', async () => {
@@ -219,7 +265,7 @@ test('unavailable pricing leaves cart accessible while checkout rejects without 
 	const product = makeProduct(productId);
 	cart.items.add(new CartItem({cart, product, quantity: 2}));
 	const missing = createController({carts: [cart], products: [product], rates: []});
-	assert.deepEqual(await missing.get({}, auth()), {userId, items: [{productId, quantity: 2}], pricing: null});
+	assert.deepEqual(await missing.get({}, auth()), {userId, items: [{productId, quantity: 2}], discountCode: null, pricing: null});
 	await assert.rejects(missing.checkout(checkoutParams, auth()), /rate/i);
 	const invalidRate = createController({
 		carts: [cart],
@@ -240,7 +286,7 @@ test('unavailable pricing leaves cart accessible while checkout rejects without 
 	assert.equal(cart.items.getItems().length, 1);
 	await invalid.update({productId, quantity: 1}, auth());
 	await invalid.remove({productId}, auth());
-	assert.deepEqual(await invalid.get({}, auth()), {userId, items: [], pricing: null});
+	assert.deepEqual(await invalid.get({}, auth()), {userId, items: [], discountCode: null, pricing: null});
 });
 
 test('removed products leave cart accessible and removable but cannot be checked out', async () => {
@@ -248,11 +294,11 @@ test('removed products leave cart accessible and removable but cannot be checked
 	const product = makeProduct(productId);
 	cart.items.add(new CartItem({cart, product, quantity: 2}));
 	const controller = createController({carts: [cart]});
-	assert.deepEqual(await controller.get({}, auth()), {userId, items: [{productId, quantity: 2}], pricing: null});
+	assert.deepEqual(await controller.get({}, auth()), {userId, items: [{productId, quantity: 2}], discountCode: null, pricing: null});
 	await assert.rejects(controller.checkout(checkoutParams, auth()), /unavailable/i);
 	await controller.update({productId, quantity: 1}, auth());
 	await controller.remove({productId}, auth());
-	assert.deepEqual(await controller.get({}, auth()), {userId, items: [], pricing: null});
+	assert.deepEqual(await controller.get({}, auth()), {userId, items: [], discountCode: null, pricing: null});
 });
 
 test('cart read propagates product and rate infrastructure errors', async () => {

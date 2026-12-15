@@ -36,6 +36,14 @@ export const CartController = {
 		params: {} as CartRemoveParams,
 		response: null as unknown as CartType,
 	},
+	applyDiscount: {
+		params: {} as {code: string},
+		response: null as unknown as CartType,
+	},
+	removeDiscount: {
+		params: {} as Record<string, never>,
+		response: null as unknown as CartType,
+	},
 	checkout: {
 		params: {} as CartCheckoutParams,
 		response: null as unknown as CartCheckoutResponse,

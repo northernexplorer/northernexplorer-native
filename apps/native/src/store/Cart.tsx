@@ -1,7 +1,7 @@
 import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
-import {StatusEnum} from '@northernexplorer/types';
+import {CheckoutPricing, StatusEnum} from '@northernexplorer/types';
 import {RadioOptions, Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -21,22 +21,32 @@ const addressFields: {key: keyof typeof emptyAddress; label: string; required: b
 ];
 const postalCodePattern = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-NPRSTV-Z]\d$/i;
 
+// The shared API contract will include these routes when the backend discount work lands.
+const useDiscountMutation = useApiMutation as unknown as <P extends {code: string} | Record<string, never>>(
+	category: 'store',
+	controller: 'CartController',
+	method: 'applyDiscount' | 'removeDiscount',
+) => {mutate: (params: P) => Promise<unknown>; loading: boolean};
+
 export function Cart() {
 	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string} | null>(null);
 	const [shippingAddress, setShippingAddress] = useState(emptyAddress);
 	const [paymentMethod, setPaymentMethod] = useState<'E_TRANSFER' | null>(null);
+	const [discountInput, setDiscountInput] = useState('');
 	const checkoutPending = useRef(false);
 	const authentication = useAuthentication();
 	useEffect(() => {
 		setShippingAddress(emptyAddress);
 		setPaymentMethod(null);
+		setDiscountInput('');
 	}, [authentication?.userId]);
 	const isLoggedIn = useIsLoggedIn();
 	const {isOffline} = useIsOffline();
 	const {data: cart, loading: cartLoading, error: cartError, refetch: refetchCart} = useCart();
 	const isCurrentCart = Boolean(cart && cart.userId === authentication?.userId);
 	const cartItems = isCurrentCart && cart ? cart.items : [];
-	const pricing = isCurrentCart ? cart?.pricing : null;
+	const pricing = isCurrentCart && cart ? (cart.pricing as (CheckoutPricing & {discount?: number}) | null) : null;
+	const discountCode = isCurrentCart && cart ? (cart as typeof cart & {discountCode?: string | null}).discountCode : null;
 	const {
 		data: products,
 		loading: productsLoading,
@@ -45,7 +55,13 @@ export function Cart() {
 	const {mutate: updateCartItem, loading: updatingCart} = useApiMutation('store', 'CartController', 'update');
 	const {mutate: removeCartItem, loading: removingCartItem} = useApiMutation('store', 'CartController', 'remove');
 	const {mutate: checkout, loading: checkingOut} = useApiMutation('store', 'CartController', 'checkout');
-	const busy = updatingCart || removingCartItem || checkingOut;
+	const {mutate: applyDiscount, loading: applyingDiscount} = useDiscountMutation<{code: string}>('store', 'CartController', 'applyDiscount');
+	const {mutate: removeDiscount, loading: removingDiscount} = useDiscountMutation<Record<string, never>>(
+		'store',
+		'CartController',
+		'removeDiscount',
+	);
+	const busy = updatingCart || removingCartItem || checkingOut || applyingDiscount || removingDiscount;
 	const canCheckout =
 		!isOffline &&
 		!busy &&
@@ -78,6 +94,16 @@ export function Cart() {
 	const removeItem = async (productId: string) => {
 		const result = await removeCartItem({productId});
 		if (result) await refetchCart();
+	};
+	const submitDiscount = async () => {
+		if (isOffline || busy || !discountInput.trim()) return;
+		await applyDiscount({code: discountInput.trim()});
+		await refetchCart();
+	};
+	const clearDiscount = async () => {
+		if (isOffline || busy) return;
+		await removeDiscount({});
+		await refetchCart();
 	};
 
 	if (!isLoggedIn) {
@@ -233,7 +259,43 @@ export function Cart() {
 				);
 			})}
 			<View style={styles.checkoutSection}>
+				<Text style={styles.checkoutTitle}>Discount code</Text>
+				{discountCode ? (
+					<>
+						<Text>Applied: {discountCode}</Text>
+						<Pressable
+							onPress={() => void clearDiscount()}
+							disabled={isOffline || busy}
+							accessibilityRole="button"
+							style={(isOffline || busy) && styles.disabledControl}
+						>
+							<Text style={styles.removeText}>{removingDiscount ? 'Removing…' : 'Remove discount'}</Text>
+						</Pressable>
+					</>
+				) : (
+					<>
+						<TextInput
+							style={styles.addressInput}
+							accessibilityLabel="Discount code"
+							value={discountInput}
+							onChangeText={setDiscountInput}
+							editable={!isOffline && !busy}
+							autoCapitalize="characters"
+						/>
+						<Pressable
+							onPress={() => void submitDiscount()}
+							disabled={isOffline || busy || !discountInput.trim()}
+							accessibilityRole="button"
+							style={StyleSheet.flatten([styles.primaryLink, (isOffline || busy || !discountInput.trim()) && styles.disabledControl])}
+						>
+							<Text style={styles.primaryLinkText}>{applyingDiscount ? 'Applying…' : 'Apply discount'}</Text>
+						</Pressable>
+					</>
+				)}
+			</View>
+			<View style={styles.checkoutSection}>
 				<Text>Subtotal: {pricing ? formatPrice(pricing.subtotal) : 'Price unavailable'}</Text>
+				{typeof pricing?.discount === 'number' && <Text>Discount: −{formatPrice(pricing.discount)}</Text>}
 				<Text>Shipping: {pricing ? formatPrice(pricing.shipping) : 'Price unavailable'}</Text>
 				<Text>GST: {pricing ? formatPrice(pricing.gst) : 'Price unavailable'}</Text>
 				<Text style={styles.checkoutTitle}>Total: {pricing ? formatPrice(pricing.total) : 'Price unavailable'}</Text>

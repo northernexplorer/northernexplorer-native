@@ -1,4 +1,5 @@
 import {CheckoutPricing} from './Cart';
+import {DiscountKind, DiscountTarget} from './DiscountCodeController';
 
 export enum OrderStatusEnum {
 	Pending = 'Pending',
@@ -37,6 +38,10 @@ export type OrderType = {
 	shippingAddress: ShippingAddress | null;
 	paymentMethod: PaymentMethod | null;
 	pricing: CheckoutPricing | null;
+	discountCode: string | null;
+	discountKind: DiscountKind | null;
+	discountTarget: DiscountTarget | null;
+	discountValue: number | null;
 	purchaser: {id: string; firstName: string; lastName: string; username: string; email: string};
 	items: OrderItemType[];
 };

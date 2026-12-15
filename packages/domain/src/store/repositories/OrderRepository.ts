@@ -12,6 +12,10 @@ export class OrderRepository extends BaseRepository<Order> {
 			shippingAddress: order.shippingAddress,
 			paymentMethod: order.paymentMethod,
 			pricing: order.pricing,
+			discountCode: order.discountCode,
+			discountKind: order.discountKind,
+			discountTarget: order.discountTarget,
+			discountValue: order.discountValue,
 			purchaser: {
 				id: order.user.id,
 				firstName: order.user.firstName,

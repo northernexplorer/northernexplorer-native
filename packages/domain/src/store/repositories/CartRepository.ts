@@ -8,10 +8,11 @@ import {OrderItem} from '../entities/OrderItem';
 import {RateRepository} from '../../system/repositories/RateRepository';
 import {CheckoutPricingService} from '../services/CheckoutPricingService';
 import {ProductRepository} from './ProductRepository';
+import {DiscountCode} from '../entities/DiscountCode';
 
 export class CartRepository extends BaseRepository<Cart> {
 	async getOwned(userId: string): Promise<Cart> {
-		const cart = await this.findOne({user: userId}, {populate: ['items']});
+		const cart = await this.findOne({user: userId}, {populate: ['items', 'discountCode']});
 		if (!cart) throw new Error('Cart not found');
 		return cart;
 	}
@@ -53,6 +54,12 @@ export class CartRepository extends BaseRepository<Cart> {
 		});
 	}
 
+	async setDiscount(userId: string, discount: DiscountCode | null): Promise<Cart> {
+		return this.updateOwned(userId, cart => {
+			cart.discountCode = discount;
+		});
+	}
+
 	async checkout(userId: string, productRepository: ProductRepository, rates: RateRepository, params: CartCheckoutParams): Promise<{id: string}> {
 		const cart = await this.getOwned(userId);
 		const items = [...cart.items.getItems()];
@@ -67,9 +74,15 @@ export class CartRepository extends BaseRepository<Cart> {
 		const pricing = await new CheckoutPricingService().calculate(
 			items.map((item, index) => ({product: products[index], quantity: item.quantity})),
 			rates,
+			cart.discountCode,
 		);
 		const order = new Order(cart.user);
 		order.pricing = pricing;
+		order.discountCode = cart.discountCode?.code ?? null;
+		order.discountKind = cart.discountCode?.kind ?? null;
+		order.discountTarget = cart.discountCode?.target ?? null;
+		order.discountValue = cart.discountCode?.value ?? null;
+		cart.discountCode = null;
 		order.shippingAddress = {...params.shippingAddress};
 		order.paymentMethod = params.paymentMethod;
 		this.persist(order);
