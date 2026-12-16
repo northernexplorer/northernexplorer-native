@@ -577,7 +577,7 @@ export class PointOfInterestRepository extends BaseRepository<PointOfInterest> {
 
 		// Calculate average rating
 		const totalRating = approvedReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0);
-		pointOfInterest.rating = Math.round(totalRating / approvedReviews.length);
+		pointOfInterest.rating = Math.round((totalRating / approvedReviews.length) * 2) / 2;
 
 		// Find mode for difficulty & entrance cost
 		pointOfInterest.difficulty = this.getMode(approvedReviews.map(r => r.difficulty));
