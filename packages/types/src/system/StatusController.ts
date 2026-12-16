@@ -14,6 +14,7 @@ export const StatusController = {
 			pendingImages: number;
 			pendingReports: number;
 			pendingSuggestions?: number;
+			incompleteOrders: number;
 			countries?: number;
 			regions?: number;
 			organizations?: number;

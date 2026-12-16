@@ -88,7 +88,7 @@ export class ArticleController extends BaseController {
 		return this.formatAdminArticle(article);
 	}
 
-	async getAdminCategories(_params: Params<Route<'getAdminCategories'>>, auth?: AuthContext): Promise<Response<Route<'getAdminCategories'>>> {
+	async getAdminCategories(params: Params<Route<'getAdminCategories'>>, auth?: AuthContext): Promise<Response<Route<'getAdminCategories'>>> {
 		this.permissionService.canAccessAdmin(auth);
 		return this.repos.article.getAdminCategories();
 	}

@@ -14,6 +14,10 @@ export abstract class BaseRepository<T extends object> extends EntityRepository<
 		return this;
 	}
 
+	async flush(): Promise<void> {
+		await this.getEntityManager().flush();
+	}
+
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	async execute<R = Record<string, any>[]>(query: string, params: any[] = []): Promise<R> {
 		return this.getEntityManager().getConnection().execute<R>(query, params);

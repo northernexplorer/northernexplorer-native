@@ -8,6 +8,7 @@ import styles from '~/user/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {ProfileDetails} from '~/user/Profile/components/ProfileDetails';
 import {ProfileTimeline} from '~/user/Profile/components/ProfileTimeline';
+import {OrderHistory} from '~/user/Profile/components/OrderHistory';
 import {Subscription} from '~/user/Profile/components/Subscription';
 import {Security} from '~/user/Profile/components/Security';
 import {Other} from '~/user/Profile/components/Other';
@@ -17,7 +18,7 @@ import {getSubscriptionColors} from '~/user/subscriptionColors';
 
 type RouteParams = {
 	username: string;
-	tab?: 'timeline' | 'details' | 'favorite' | 'subscription' | 'security' | 'other';
+	tab?: 'timeline' | 'details' | 'favorite' | 'subscription' | 'security' | 'other' | 'orders';
 };
 
 type ProfileTab = NonNullable<RouteParams['tab']>;
@@ -39,6 +40,7 @@ export function Profile() {
 		...(isOwner
 			? [
 					{key: 'favorite' as const, label: 'Lists'},
+					{key: 'orders' as const, label: 'Orders'},
 					{key: 'security' as const, label: 'Security'},
 					{key: 'other' as const, label: 'Other'},
 				]
@@ -46,7 +48,7 @@ export function Profile() {
 	];
 	const activeTab: ProfileTab = tabs.some(availableTab => availableTab.key === tab) ? tab : 'timeline';
 
-	const switchTab = (newTab: 'timeline' | 'details' | 'favorite' | 'subscription' | 'security' | 'other') => {
+	const switchTab = (newTab: ProfileTab) => {
 		router.setParams({username, tab: newTab});
 	};
 
@@ -96,6 +98,7 @@ export function Profile() {
 			{activeTab === 'timeline' && <ProfileTimeline username={username} />}
 			{activeTab === 'details' && canViewDetails && <ProfileDetails username={username} />}
 			{activeTab === 'favorite' && isOwner && <FavoritePointsOfInterest />}
+			{activeTab === 'orders' && isOwner && <OrderHistory key={authentication.userId} />}
 			{activeTab === 'subscription' && canViewSubscription && <Subscription username={username} />}
 			{activeTab === 'security' && isOwner && <Security username={username} />}
 			{activeTab === 'other' && isOwner && <Other username={username} />}
