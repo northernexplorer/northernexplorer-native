@@ -3,6 +3,7 @@ import {FileUpload, ImageType, PointOfInterestSummary} from '../location';
 
 export enum RolesEnum {
 	Admin = 'Admin',
+	FeaturePreview = 'FeaturePreview',
 }
 
 export enum GenderEnum {
