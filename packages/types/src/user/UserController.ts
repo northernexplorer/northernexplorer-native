@@ -3,6 +3,7 @@ import {FileUpload, ImageType, PointOfInterestSummary} from '../location';
 
 export enum RolesEnum {
 	Admin = 'Admin',
+	FeaturePreview = 'FeaturePreview',
 }
 
 export enum GenderEnum {
@@ -72,6 +73,8 @@ export type EditProfileParams = {
 	userId: string;
 	birthday: Date;
 	gender: GenderEnum;
+	isActive?: boolean;
+	createdAt?: Date | string;
 };
 type ChangePasswordParams = {
 	username: string;
@@ -205,6 +208,10 @@ export const UserController = {
 	},
 	deleteUser: {
 		params: {} as DeleteUserParams,
+		response: {} as GenericResponseType,
+	},
+	setRoles: {
+		params: {} as {userId: string; roles: RolesEnum[]},
 		response: {} as GenericResponseType,
 	},
 	getAll: {

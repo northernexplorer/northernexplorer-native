@@ -8,21 +8,17 @@ import {ProfileSection} from '~/user/Profile/components/ProfileSection';
 export function OrderHistory() {
 	const router = useRouter();
 	const {isOffline} = useIsOffline();
-	const {data: orders, loading, refetch} = useApiFetch('store', 'OrderController', 'getMine', {});
+	const {data: orders, loading} = useApiFetch('store', 'OrderController', 'getMine', {});
 
 	if (loading && !orders && !isOffline) return <Spinner />;
 
 	return (
 		<ProfileSection title="Order history">
 			{isOffline && <Text style={styles.secondary}>Offline. Orders may be out of date.</Text>}
-			{!orders ? (
-				<Pressable onPress={refetch} accessibilityRole="button" disabled={isOffline}>
-					<Text style={styles.link}>Retry</Text>
-				</Pressable>
-			) : orders.length === 0 ? (
+			{(!orders || orders.length) === 0 ? (
 				<Text style={styles.secondary}>You have no orders yet.</Text>
 			) : (
-				orders.map(order => (
+				orders?.map(order => (
 					<Pressable
 						key={order.id}
 						style={styles.order}

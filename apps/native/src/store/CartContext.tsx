@@ -1,11 +1,13 @@
 import {PropsWithChildren} from 'react';
 import {CartContext} from './CartState';
+import {useFeaturePreview} from './FeaturePreviewGuard';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 
 function useCartFetch() {
 	const isLoggedIn = useIsLoggedIn();
-	return useApiFetch('store', 'CartController', 'get', {}, {skip: !__DEV__ || !isLoggedIn});
+	const hasFeaturePreview = useFeaturePreview();
+	return useApiFetch('store', 'CartController', 'get', {}, {skip: !hasFeaturePreview || !isLoggedIn});
 }
 
 export type CartState = ReturnType<typeof useCartFetch>;

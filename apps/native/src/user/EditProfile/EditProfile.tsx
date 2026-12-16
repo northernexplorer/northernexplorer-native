@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, Text} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
 import {DateField, DropdownField, FormField, Spinner} from '@northernexplorer/tools-web';
-import {GenderEnum} from '@northernexplorer/types';
+import {GenderEnum, RolesEnum} from '@northernexplorer/types';
 import {AvatarUpload} from './components/AvatarUpload';
 import styles from '~/user/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -22,6 +22,8 @@ interface ProfileFormFields {
 	userId: string;
 	birthday: Date;
 	gender: GenderEnum;
+	isActive: boolean;
+	createdAt: Date;
 }
 
 type FormKeys = keyof ProfileFormFields;
@@ -36,6 +38,8 @@ export function EditProfile() {
 	const authentication = useAuthentication();
 
 	const {username} = useLocalSearchParams<RouteParams>();
+	const isOwner = authentication?.username === username;
+	const isAdmin = authentication?.roles?.includes(RolesEnum.Admin) ?? false;
 
 	const [errors, setErrors] = useState<Partial<Record<FormKeys, string>>>({});
 	const [submissionError, setSubmissionError] = useState<string | null>(null);
@@ -54,6 +58,8 @@ export function EditProfile() {
 		userId: '',
 		birthday: new Date(),
 		gender: GenderEnum.MALE,
+		isActive: true,
+		createdAt: new Date(),
 	});
 
 	useEffect(() => {
@@ -66,11 +72,14 @@ export function EditProfile() {
 				userId: data.id,
 				birthday: new Date(data.birthday),
 				gender: data.gender,
+				isActive: data.isActive,
+				createdAt: new Date(data.createdAt),
 			});
 		}
 	}, [data]);
 
 	if (!authentication) return <Redirect href="/user/login" />;
+	if (!isOwner && !isAdmin) return <Redirect href="404" />;
 	if (loading || !data) return <Spinner />;
 
 	const updateField = (key: FormKeys, value: unknown) => {
@@ -103,10 +112,12 @@ export function EditProfile() {
 	};
 
 	const handleSubmit = async () => {
-		const response = await mutate(formData);
+		const {isActive, createdAt, ...profileFields} = formData;
+		const params = isAdmin ? {...profileFields, isActive, createdAt} : profileFields;
+		const response = await mutate(params);
 
 		if (response?.success) {
-			router.replace(`/user/${formData.username}`);
+			router.replace({pathname: '/user/[username]', params: {username: formData.username, tab: 'details'}});
 		}
 	};
 
@@ -114,7 +125,7 @@ export function EditProfile() {
 		<ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
 			{submissionError && <Text style={[styles.errorText, {textAlign: 'center', marginVertical: 10}]}>{submissionError}</Text>}
 
-			<AvatarUpload username={username} initialAvatar={data.avatar} />
+			{isOwner && <AvatarUpload username={username} initialAvatar={data.avatar} />}
 
 			<FormField
 				fieldName="firstName"
@@ -174,6 +185,29 @@ export function EditProfile() {
 				error={errors.gender}
 				loading={mutationLoading}
 			/>
+
+			{isAdmin && (
+				<>
+					<DropdownField
+						fieldName="isActive"
+						label="Status"
+						value={formData.isActive}
+						options={[
+							{label: 'Active', value: true},
+							{label: 'Inactive', value: false},
+						]}
+						updateField={updateField}
+						loading={mutationLoading}
+					/>
+					<DateField
+						fieldName="createdAt"
+						label="Registered On"
+						value={formData.createdAt}
+						updateField={updateField}
+						loading={mutationLoading}
+					/>
+				</>
+			)}
 
 			<Pressable style={[styles.button, mutationLoading && {opacity: 0.6}]} onPress={validateForm} disabled={mutationLoading}>
 				<Text style={styles.buttonText}>{mutationLoading ? 'Saving Changes...' : 'Save Changes'}</Text>
