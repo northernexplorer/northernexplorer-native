@@ -10,7 +10,9 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 export function AddNewPointOfInterestFavorite({pointOfInterestId}: {pointOfInterestId: string}) {
 	const authentication = useAuthentication();
 	const {data: lists, refetch: refetchLists} = useApiFetch(
-		'location', 'PointOfInterestController', 'getPointOfInterestLists',
+		'location',
+		'PointOfInterestController',
+		'getPointOfInterestLists',
 		authentication?.userId ? {pointOfInterestId} : null,
 	);
 	const isInAnyList = Boolean(lists?.some(list => list.containsPointOfInterest));
@@ -20,7 +22,13 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: {pointOfInter
 			<Pressable
 				onPress={() => {
 					const pickerForm: ComponentType = () => (
-						<PointOfInterestListPickerForm pointOfInterestId={pointOfInterestId} formComponent={pickerForm} onMembershipSaved={() => {void refetchLists();}} />
+						<PointOfInterestListPickerForm
+							pointOfInterestId={pointOfInterestId}
+							formComponent={pickerForm}
+							onMembershipSaved={() => {
+								void refetchLists();
+							}}
+						/>
 					);
 					formStore.showForm(pickerForm);
 				}}

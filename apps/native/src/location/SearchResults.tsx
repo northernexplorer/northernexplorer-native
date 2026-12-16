@@ -77,7 +77,16 @@ export function SearchResults({query, page, filters, onPageChange, onRetry}: Sea
 
 const styles = StyleSheet.create({
 	list: {gap: 12},
-	messageCard: {backgroundColor: '#ffffff', borderRadius: 14, borderWidth: 1, borderColor: '#e2e8f0', padding: 32, alignItems: 'center', justifyContent: 'center', gap: 8},
+	messageCard: {
+		backgroundColor: '#ffffff',
+		borderRadius: 14,
+		borderWidth: 1,
+		borderColor: '#e2e8f0',
+		padding: 32,
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: 8,
+	},
 	messageTitle: {color: '#0f172a', fontSize: 16, fontWeight: '700', marginTop: 4},
 	messageSubtitle: {color: '#64748b', fontSize: 13, textAlign: 'center', maxWidth: 360, lineHeight: 18},
 	retryButton: {marginTop: 8, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 8, backgroundColor: '#0284c7'},

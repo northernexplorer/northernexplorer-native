@@ -4,7 +4,9 @@ export function DebugInfoRow({label, value}: {label: string; value: string}) {
 	return (
 		<View style={styles.infoRow}>
 			<Text style={styles.labelText}>{label}</Text>
-			<Text selectable style={styles.valueText}>{value}</Text>
+			<Text selectable style={styles.valueText}>
+				{value}
+			</Text>
 		</View>
 	);
 }
