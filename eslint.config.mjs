@@ -25,6 +25,9 @@ export default [
 		plugins: {
 			react: reactPlugin,
 		},
+		settings: {
+			react: {version: 'detect'},
+		},
 		rules: {
 			'no-restricted-syntax': [
 				'error',
