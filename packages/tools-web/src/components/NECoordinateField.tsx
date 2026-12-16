@@ -1,7 +1,7 @@
 import {useState, type ComponentType, type ReactNode} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {FormField} from './FormField';
+import {NEFormField} from './FormField';
 
 export interface CoordinateMapProps {
 	lat?: number | null;
@@ -30,7 +30,7 @@ export interface CoordinateFieldProps<TLat extends string = string, TLon extends
 	mapComponent?: ComponentType<CoordinateMapProps>;
 }
 
-export function CoordinateField<TLat extends string = string, TLon extends string = string>({
+export function NECoordinateField<TLat extends string = string, TLon extends string = string>({
 	latFieldName = 'lat' as TLat,
 	lonFieldName = 'lon' as TLon,
 	latValue = '',
@@ -106,7 +106,7 @@ export function CoordinateField<TLat extends string = string, TLon extends strin
 			{mode === 'manual' || !showMapToggle ? (
 				<View style={styles.inputsRow}>
 					<View style={styles.halfWidth}>
-						<FormField
+						<NEFormField
 							fieldName={latFieldName}
 							label={latLabel}
 							placeholder={latPlaceholder}
@@ -117,7 +117,7 @@ export function CoordinateField<TLat extends string = string, TLon extends strin
 						/>
 					</View>
 					<View style={styles.halfWidth}>
-						<FormField
+						<NEFormField
 							fieldName={lonFieldName}
 							label={lonLabel}
 							placeholder={lonPlaceholder}

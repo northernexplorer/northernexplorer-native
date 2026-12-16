@@ -1,6 +1,6 @@
 import {View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Platform} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {FormField} from './FormField';
+import {NEFormField} from './FormField';
 
 export interface CaptchaFieldProps<T extends string = 'captchaAnswer'> {
 	fieldName?: T;
@@ -16,7 +16,7 @@ export interface CaptchaFieldProps<T extends string = 'captchaAnswer'> {
 	refreshing?: boolean;
 }
 
-export function CaptchaField<T extends string = 'captchaAnswer'>({
+export function NECaptchaField<T extends string = 'captchaAnswer'>({
 	fieldName = 'captchaAnswer' as T,
 	label = 'Security Verification',
 	placeholder = 'Enter the code above',
@@ -93,7 +93,7 @@ export function CaptchaField<T extends string = 'captchaAnswer'>({
 				)}
 			</View>
 
-			<FormField
+			<NEFormField
 				fieldName={fieldName}
 				placeholder={placeholder}
 				value={value}

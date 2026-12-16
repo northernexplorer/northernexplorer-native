@@ -34,7 +34,7 @@ type Props<T extends string, V> = SingleProps<T, V> | MultiProps<T, V>;
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
-export function DropdownField<T extends string, V>(props: Props<T, V>) {
+export function NEDropdownField<T extends string, V>(props: Props<T, V>) {
 	const {fieldName, label, options, error, loading, disabled, isMultiSelect, darkMode = false, isSearchable = false, searchPlaceholder} = props;
 	const [isOpen, setIsOpen] = useState(false);
 	const [searchQuery, setSearchQuery] = useState('');

@@ -28,7 +28,7 @@ export type SliderFieldProps<V = unknown> = {
 
 const THUMB_SIZE = 20;
 
-export function SliderField<V = unknown>({
+export function NESliderField<V = unknown>({
 	label,
 	minimumValue,
 	maximumValue,

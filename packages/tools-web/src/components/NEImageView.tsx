@@ -12,7 +12,7 @@ export interface ImageViewProps extends Omit<ImageProps, 'style'> {
  * Reusable Image component that prevents right-clicking, image dragging,
  * and long-press saving across Web, iOS, and Android.
  */
-export function ImageView({style, imageStyle, source, resizeMode = 'cover', ...props}: ImageViewProps) {
+export function NEImageView({style, imageStyle, source, resizeMode = 'cover', ...props}: ImageViewProps) {
 	return (
 		<View
 			style={[styles.container, style]}

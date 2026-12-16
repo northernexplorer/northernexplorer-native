@@ -1,7 +1,7 @@
 import {Text, View, StyleSheet} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 
-export function NoticeCard({title, subtitle}: {title: string; subtitle: string}) {
+export function NENoticeCard({title, subtitle}: {title: string; subtitle: string}) {
 	return (
 		<View style={styles.container}>
 			<View style={styles.centerContainer}>

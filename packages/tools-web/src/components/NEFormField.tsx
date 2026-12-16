@@ -12,7 +12,7 @@ interface Props<T extends string> extends Omit<TextInputProps, 'onChangeText' | 
 	value?: string;
 }
 
-export function FormField<T extends string>({
+export function NEFormField<T extends string>({
 	fieldName,
 	label,
 	updateField,

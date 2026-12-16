@@ -32,7 +32,7 @@ export interface TableProps<T> {
 	onRowPress?: (item: T, index: number) => void;
 }
 
-export function Table<T>({data, columns, keyExtractor, emptyText = 'No items found.', emptyIcon = 'layers-outline', onRowPress}: TableProps<T>) {
+export function NETable<T>({data, columns, keyExtractor, emptyText = 'No items found.', emptyIcon = 'layers-outline', onRowPress}: TableProps<T>) {
 	return (
 		<View style={styles.tableCard}>
 			{/* Table Header */}

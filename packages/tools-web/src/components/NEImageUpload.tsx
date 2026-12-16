@@ -43,7 +43,7 @@ interface Props<T extends string> {
 	iconSize?: number;
 }
 
-export function ImageUpload<T extends string>({
+export function NEImageUpload<T extends string>({
 	fieldName,
 	label,
 	updateField,

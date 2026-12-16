@@ -10,7 +10,7 @@ export type PaginationProps = {
 	onPageChange: (page: number) => void;
 };
 
-export function Pagination({limit, itemCount, totalCount, currentPage, onPageChange}: PaginationProps) {
+export function NEPagination({limit, itemCount, totalCount, currentPage, onPageChange}: PaginationProps) {
 	const {totalPages, hasNextPage} = getPaginationState(currentPage, limit, itemCount, totalCount);
 
 	return (

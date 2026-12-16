@@ -7,7 +7,7 @@ interface Props<T extends string> {
 	disabled?: boolean;
 }
 
-export function RadioOptions<T extends string>({options, value, onChange, disabled = false}: Props<T>) {
+export function NERadioOptions<T extends string>({options, value, onChange, disabled = false}: Props<T>) {
 	return (
 		<View accessibilityRole="radiogroup" style={styles.group}>
 			{options.map(option => (

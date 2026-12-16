@@ -11,7 +11,16 @@ interface Props<T extends string> {
 	style?: ViewStyle;
 }
 
-export function SwitchField<T extends string>({fieldName, label, description, value = false, updateField, error, loading = false, style}: Props<T>) {
+export function NESwitchField<T extends string>({
+	fieldName,
+	label,
+	description,
+	value = false,
+	updateField,
+	error,
+	loading = false,
+	style,
+}: Props<T>) {
 	return (
 		<View style={[styles.field, style]}>
 			<View style={styles.row}>

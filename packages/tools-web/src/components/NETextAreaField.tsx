@@ -11,7 +11,7 @@ interface TextAreaProps<T extends string> {
 	numberOfLines?: number;
 }
 
-export function TextAreaField<T extends string>({
+export function NETextAreaField<T extends string>({
 	fieldName,
 	label,
 	placeholder,
