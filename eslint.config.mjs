@@ -9,9 +9,25 @@ import reactImport from 'eslint-plugin-import';
 
 export default [
 	{
-		ignores: ['**/dist/**', '**/.expo/**', '**/node_modules/**', 'web-build/**', 'android/**', '**/android/**', 'ios/**', '**/ios/**'],
+		ignores: [
+			'**/dist/**',
+			'**/.expo/**',
+			'**/node_modules/**',
+			'.yarn/releases/**',
+			'web-build/**',
+			'android/**',
+			'**/android/**',
+			'ios/**',
+			'**/ios/**',
+		],
 	},
 	{
+		plugins: {
+			react: reactPlugin,
+		},
+		settings: {
+			react: {version: 'detect'},
+		},
 		rules: {
 			'no-restricted-syntax': [
 				'error',
@@ -33,6 +49,7 @@ export default [
 					],
 				},
 			],
+			'react/no-multi-comp': ['error', {ignoreStateless: false}],
 		},
 	},
 	// Target pure JS/MJS scripts for Prettier

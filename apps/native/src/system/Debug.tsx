@@ -2,6 +2,7 @@ import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-nativ
 import {Redirect} from 'expo-router';
 import {formatTime} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
+import {DebugInfoRow as InfoRow} from './DebugInfoRow';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {config} from '~/config';
@@ -61,17 +62,6 @@ export function Debug() {
 	);
 }
 
-function InfoRow({label, value}: {label: string; value: string}) {
-	return (
-		<View style={styles.infoRow}>
-			<Text style={styles.labelText}>{label}</Text>
-			<Text selectable style={styles.valueText}>
-				{value}
-			</Text>
-		</View>
-	);
-}
-
 const styles = StyleSheet.create({
 	container: {
 		gap: 16,
@@ -93,17 +83,6 @@ const styles = StyleSheet.create({
 	note: {
 		color: '#6c757d',
 		fontSize: 13,
-	},
-	infoRow: {
-		gap: 4,
-		borderTopColor: '#f1f3f5',
-		borderTopWidth: 1,
-		paddingTop: 10,
-	},
-	labelText: {
-		color: '#6c757d',
-		fontSize: 12,
-		fontWeight: '600',
 	},
 	valueText: {
 		color: '#212529',
