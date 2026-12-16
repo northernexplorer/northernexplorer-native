@@ -12,9 +12,9 @@ import {
 	Organization,
 	OrganizationRepository,
 	PointOfInterest,
+	PointOfInterestList,
 	PointOfInterestListItem,
 	PointOfInterestListItemRepository,
-	PointOfInterestList,
 	PointOfInterestListRepository,
 	PointOfInterestRepository,
 	PointOfInterestSuggestion,
@@ -50,10 +50,13 @@ import {
 	ArticleRepository,
 	Notification,
 	NotificationRepository,
+	Rate,
+	RateRepository,
 	Report,
 	ReportRepository,
 } from '../system';
 import {SubscriptionFeature} from '../user/entities/SubscriptionFeature';
+import {Cart, CartRepository, DiscountCode, DiscountCodeRepository, Order, OrderRepository, Product, ProductRepository} from '../store';
 
 export type Repositories = ReturnType<typeof repositories>;
 
@@ -71,6 +74,7 @@ export function repositories(em: EntityManager) {
 		pointOfInterestList: new PointOfInterestListRepository(em, PointOfInterestList),
 		region: new RegionRepository(em, Region),
 		report: new ReportRepository(em, Report),
+		rate: new RateRepository(em, Rate),
 		notification: new NotificationRepository(em, Notification),
 		review: new ReviewRepository(em, Review),
 		reviewReply: new ReviewReplyRepository(em, ReviewReply),
@@ -84,5 +88,9 @@ export function repositories(em: EntityManager) {
 		user: new UserRepository(em, User),
 		userService: new UserServiceRepository(em, UserService),
 		weather: new WeatherRepository(em, WeatherCache),
+		product: new ProductRepository(em, Product),
+		discountCode: new DiscountCodeRepository(em, DiscountCode),
+		order: new OrderRepository(em, Order),
+		cart: new CartRepository(em, Cart),
 	};
 }

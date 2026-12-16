@@ -44,7 +44,7 @@ async function runIncrementalMigrations() {
 					const sqlLine = sqlLines[i].trim();
 					if (!sqlLine) continue;
 
-					await transactionalEm.getConnection().execute(sqlLine);
+					await transactionalEm.execute(sqlLine);
 				}
 
 				transactionalEm.persist(new Migration({migrationKey: key}));

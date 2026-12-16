@@ -1,6 +1,7 @@
 import {ComponentProps, useState} from 'react';
-import {Modal, Pressable, useWindowDimensions, View} from 'react-native';
+import {Modal, Pressable, StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import {Link, usePathname} from 'expo-router';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {RolesEnum} from '@northernexplorer/types';
 import {MenuBranding} from './MenuBranding';
@@ -10,6 +11,7 @@ import {MenuItemNotification} from '~/layout/Layout/components/MenuItemNotificat
 import {MenuItemUser} from '~/layout/Layout/components/MenuItemUser';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
+import {useCart} from '~/store/CartState';
 
 type Icon = ComponentProps<typeof MenuItemDefault>['icon'];
 
@@ -24,8 +26,32 @@ const MENU_ITEMS: MenuItem[] = [
 	{label: 'Dashboard', route: '/', icon: 'grid-outline'},
 	{label: 'Search', route: '/search', icon: 'search-outline'},
 	{label: 'Map', route: '/map', icon: 'map'},
+	...(__DEV__ ? [{label: 'Store', route: '/store', icon: 'storefront-outline' as const}] : []),
 	{label: 'Admin', route: '/admin', icon: 'shield-checkmark', role: RolesEnum.Admin},
 ];
+
+function MenuItemCart() {
+	const isActive = usePathname() === '/store/cart';
+	const authentication = useAuthentication();
+	const isLoggedIn = useIsLoggedIn();
+	const {data: cart} = useCart();
+	const hasItems = isLoggedIn && !!cart && cart.userId === authentication?.userId && cart.items.length > 0;
+
+	return (
+		<Link href="/store/cart" asChild>
+			<Pressable
+				accessibilityLabel={hasItems ? 'Cart, contains items' : 'Cart'}
+				accessibilityRole="link"
+				style={StyleSheet.flatten([styles.menuItem, isActive && styles.activeItem])}
+			>
+				<View style={styles.notificationIconContainer}>
+					<Ionicons name="cart-outline" size={18} color={isActive ? 'white' : '#d9d9d9'} />
+					{hasItems && <View style={styles.notificationBadge} />}
+				</View>
+			</Pressable>
+		</Link>
+	);
+}
 
 export function Navigation() {
 	const authentication = useAuthentication();
@@ -56,7 +82,7 @@ export function Navigation() {
 	);
 
 	return (
-		<View style={[styles.navbarContainer, __DEV__ && styles.developmentNavbarBorder]}>
+		<View nativeID="site-navigation" style={[styles.navbarContainer, __DEV__ && styles.developmentNavbarBorder]}>
 			<View style={[styles.navbar, __DEV__ && styles.developmentNavbarBorder, isMobile ? styles.mobileNavbar : styles.desktopNavbar]}>
 				{isMobile ? (
 					<>
@@ -67,6 +93,7 @@ export function Navigation() {
 						<MenuBranding setIsMenuOpen={setIsMenuOpen} isDrawer={false} />
 						<View style={styles.mobileNavActions}>
 							{isLoggedIn && <MenuItemNotification />}
+							{__DEV__ && <MenuItemCart />}
 							<MenuItemUser />
 						</View>
 					</>
@@ -78,6 +105,7 @@ export function Navigation() {
 							{renderLinks(false)}
 							<View style={styles.desktopLinks}>
 								{isLoggedIn && <MenuItemNotification />}
+								{__DEV__ && <MenuItemCart />}
 								<MenuItemUser />
 							</View>
 						</View>
