@@ -12,15 +12,10 @@ import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 
 type FormFields = 'name' | 'parentId';
 
-export function AdminArticleCategoryCreate() {
-	return <AdminArticleCategoryForm editing={false} />;
-}
+export {AdminArticleCategoryCreate} from './AdminArticleCategoryCreate';
+export {AdminArticleCategoryEdit} from './AdminArticleCategoryEdit';
 
-export function AdminArticleCategoryEdit() {
-	return <AdminArticleCategoryForm editing />;
-}
-
-function AdminArticleCategoryForm({editing}: {editing: boolean}) {
+export function AdminArticleCategoryForm({editing}: {editing: boolean}) {
 	const router = useRouter();
 	const {id} = useLocalSearchParams<{id: string}>();
 	const authentication = useAuthentication();

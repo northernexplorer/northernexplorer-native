@@ -1,4 +1,4 @@
-import {ComponentRef, ComponentType, createElement, PropsWithChildren, Suspense, useCallback, useEffect, useRef, useState} from 'react';
+import {ComponentRef, ComponentType, createElement, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -6,24 +6,15 @@ import {usePathname} from 'expo-router';
 import {trackEvent} from '@aptabase/react-native';
 import {styles} from './styles';
 import {ScrollContext} from './ScrollContext';
+import {LayoutProviders} from './LayoutProviders';
 import {Sidebar} from '~/layout/Layout/components/Sidebar';
 import {Navigation} from '~/layout/Layout/components/Navigation';
 import {Footer} from '~/layout/Layout/components/Footer';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {Offline} from '~/layout/Layout/components/Offline';
 import {Update} from '~/layout/Layout/components/Update';
-import {NotificationProvider} from '~/system/NotificationContext';
 import {BrowserTitleProvider} from '~/layout/Layout/components/useBrowserTitle';
 import './Print';
-import {CartProvider} from '~/store/CartContext';
-
-function LayoutProviders({children}: PropsWithChildren) {
-	return (
-		<CartProvider>
-			<NotificationProvider>{children}</NotificationProvider>
-		</CartProvider>
-	);
-}
 
 interface Props {
 	Content: ComponentType;

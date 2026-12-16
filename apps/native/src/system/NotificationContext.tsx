@@ -2,7 +2,7 @@ import {PropsWithChildren, createContext, useCallback, useContext} from 'react';
 import {AppState} from 'react-native';
 import {useFocusEffect} from 'expo-router';
 import {useApiFetch} from '~/core/useApiFetch';
-import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+export {NotificationProvider} from './NotificationProvider';
 
 type NotificationStatus = {
 	hasUnread: boolean;
@@ -14,13 +14,7 @@ const NotificationStatusContext = createContext<NotificationStatus>({
 	refreshUnreadStatus: () => Promise.resolve(),
 });
 
-export function NotificationProvider({children}: PropsWithChildren) {
-	const authentication = useAuthentication();
-
-	return <NotificationStatusProvider userId={authentication?.userId}>{children}</NotificationStatusProvider>;
-}
-
-function NotificationStatusProvider({children, userId}: PropsWithChildren<{userId?: string}>) {
+export function NotificationStatusProvider({children, userId}: PropsWithChildren<{userId?: string}>) {
 	const {data, refetch} = useApiFetch('system', 'NotificationController', 'getUnreadStatus', userId ? {} : null, {skip: !userId});
 
 	useFocusEffect(

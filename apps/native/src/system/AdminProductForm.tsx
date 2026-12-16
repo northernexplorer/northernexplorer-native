@@ -23,15 +23,10 @@ const emptyValues: Values = {
 };
 const statusOptions = Object.values(StatusEnum).map(value => ({label: value, value}));
 
-export function AdminProductCreate() {
-	return <AdminProductForm editing={false} />;
-}
+export {AdminProductCreate} from './AdminProductCreate';
+export {AdminProductEdit} from './AdminProductEdit';
 
-export function AdminProductEdit() {
-	return <AdminProductForm editing />;
-}
-
-function AdminProductForm({editing}: {editing: boolean}) {
+export function AdminProductForm({editing}: {editing: boolean}) {
 	const router = useRouter();
 	const {id} = useLocalSearchParams<{id: string}>();
 	const authentication = useAuthentication();
