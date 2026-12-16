@@ -101,7 +101,7 @@ export function Search() {
 	);
 }
 
-export const styles = StyleSheet.create({
+const styles = StyleSheet.create({
 	scrollView: {
 		flex: 1,
 	},
@@ -139,9 +139,6 @@ export const styles = StyleSheet.create({
 		fontSize: 14,
 		fontWeight: '700',
 	},
-	list: {
-		gap: 12,
-	},
 	messageCard: {
 		backgroundColor: '#ffffff',
 		borderRadius: 14,
@@ -164,39 +161,5 @@ export const styles = StyleSheet.create({
 		textAlign: 'center',
 		maxWidth: 360,
 		lineHeight: 18,
-	},
-	retryButton: {
-		marginTop: 8,
-		paddingHorizontal: 16,
-		paddingVertical: 9,
-		borderRadius: 8,
-		backgroundColor: '#0284c7',
-	},
-	retryButtonText: {
-		color: '#ffffff',
-		fontSize: 13,
-		fontWeight: '700',
-	},
-	pagination: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'center',
-		gap: 16,
-	},
-	pageButton: {
-		paddingHorizontal: 14,
-		paddingVertical: 8,
-		borderRadius: 8,
-		backgroundColor: '#e0f2fe',
-	},
-	pageButtonText: {
-		color: '#0369a1',
-		fontSize: 13,
-		fontWeight: '700',
-	},
-	pageLabel: {
-		color: '#475569',
-		fontSize: 13,
-		fontWeight: '600',
 	},
 });

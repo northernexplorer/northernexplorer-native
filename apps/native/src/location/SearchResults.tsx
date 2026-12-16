@@ -1,6 +1,6 @@
-import {ActivityIndicator, Pressable, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {styles, type SearchFilters} from './Search';
+import {type SearchFilters} from './Search';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {DestinationCard} from '~/location/DestinationList/DestinationCard';
@@ -74,3 +74,16 @@ export function SearchResults({query, page, filters, onPageChange, onRetry}: Sea
 		</>
 	);
 }
+
+const styles = StyleSheet.create({
+	list: {gap: 12},
+	messageCard: {backgroundColor: '#ffffff', borderRadius: 14, borderWidth: 1, borderColor: '#e2e8f0', padding: 32, alignItems: 'center', justifyContent: 'center', gap: 8},
+	messageTitle: {color: '#0f172a', fontSize: 16, fontWeight: '700', marginTop: 4},
+	messageSubtitle: {color: '#64748b', fontSize: 13, textAlign: 'center', maxWidth: 360, lineHeight: 18},
+	retryButton: {marginTop: 8, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 8, backgroundColor: '#0284c7'},
+	retryButtonText: {color: '#ffffff', fontSize: 13, fontWeight: '700'},
+	pagination: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16},
+	pageButton: {paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, backgroundColor: '#e0f2fe'},
+	pageButtonText: {color: '#0369a1', fontSize: 13, fontWeight: '700'},
+	pageLabel: {color: '#475569', fontSize: 13, fontWeight: '600'},
+});

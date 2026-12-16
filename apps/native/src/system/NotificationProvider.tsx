@@ -1,5 +1,5 @@
 import {PropsWithChildren} from 'react';
-import {NotificationStatusProvider} from './NotificationContext';
+import {NotificationStatusProvider} from './NotificationStatusProvider';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
 export function NotificationProvider({children}: PropsWithChildren) {

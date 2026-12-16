@@ -1,4 +1,4 @@
-import {AdminArticleCategoryForm} from './AdminArticleCategoryForm';
+import {AdminArticleCategoryForm} from './AdminArticleCategoryFormContent';
 
 export function AdminArticleCategoryEdit() {
 	return <AdminArticleCategoryForm editing />;

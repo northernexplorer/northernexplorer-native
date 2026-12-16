@@ -1,8 +1,8 @@
 import {type ComponentType} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {PointOfInterestListPickerForm} from './AddPointOfInterestFavorite';
 import {styles as pointOfInterestStyles} from '../styles';
+import {PointOfInterestListPickerForm} from './PointOfInterestListPickerForm';
 import {formStore} from '~/core/formStore';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';

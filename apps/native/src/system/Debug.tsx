@@ -2,11 +2,11 @@ import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-nativ
 import {Redirect} from 'expo-router';
 import {formatTime} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
+import {DebugInfoRow as InfoRow} from './DebugInfoRow';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {config} from '~/config';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
-import {DebugInfoRow as InfoRow} from './DebugInfoRow';
 
 const webEnvironmentVariables = [
 	{name: 'EXPO_PUBLIC_SERVER_URL_WEB', value: process.env.EXPO_PUBLIC_SERVER_URL_WEB},
