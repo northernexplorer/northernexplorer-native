@@ -28,7 +28,7 @@ export function Footer({items}: FooterProps) {
 	const menuItems = items || defaultItems;
 
 	return (
-		<View style={[styles.footerContainer, {paddingBottom: (insets.bottom || 0) + 16}]}>
+		<View nativeID="site-footer" style={[styles.footerContainer, {paddingBottom: (insets.bottom || 0) + 16}]}>
 			{/* Footer Navigation Links */}
 			<View style={styles.footerLinks}>
 				{menuItems.map((item, index) => (
