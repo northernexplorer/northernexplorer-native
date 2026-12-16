@@ -15,18 +15,25 @@ import {
 } from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {launchImageLibraryAsync, MediaTypeOptions, requestMediaLibraryPermissionsAsync} from 'expo-image-picker';
-import {UploadImageFileInput} from '@northernexplorer/types';
+
+export interface ImageUploadFile {
+	filename: string;
+	fileExtension: string;
+	mimeType: string;
+	size: number;
+	uri: string;
+}
 
 interface Props<T extends string> {
 	fieldName: T;
 	label?: string;
-	updateField: (name: T, value: UploadImageFileInput[]) => void;
-	value?: UploadImageFileInput[];
+	updateField: (name: T, value: ImageUploadFile[]) => void;
+	value?: ImageUploadFile[];
 	multiple?: boolean;
 	maxImages?: number;
 	error?: string;
 	loading?: boolean;
-	renderOverlay?: (item: UploadImageFileInput, index: number) => ReactNode;
+	renderOverlay?: (item: ImageUploadFile, index: number) => ReactNode;
 	renderTrigger?: (props: {isPicking: boolean; isDragOver: boolean}) => ReactNode;
 	buttonText?: string;
 	buttonStyle?: StyleProp<ViewStyle>;
@@ -91,7 +98,7 @@ export function ImageUpload<T extends string>({
 			const existingUris = new Set(value.map(item => item.uri));
 			const existingFilenames = new Set(value.map(item => item.filename));
 
-			const newFormattedImages: UploadImageFileInput[] = [];
+			const newFormattedImages: ImageUploadFile[] = [];
 			let duplicateCount = 0;
 
 			for (const asset of result.assets) {
@@ -151,7 +158,7 @@ export function ImageUpload<T extends string>({
 		const existingUris = new Set(value.map(item => item.uri));
 		const existingFilenames = new Set(value.map(item => item.filename));
 
-		const newFormattedImages: UploadImageFileInput[] = [];
+		const newFormattedImages: ImageUploadFile[] = [];
 
 		for (const file of filesToProcess) {
 			const uri = URL.createObjectURL(file);

@@ -1,7 +1,8 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {useMemo, useState} from 'react';
-import {formatDate, getImageUrl, getUrlSafeString, ImageView, Pagination, Spinner} from '@northernexplorer/tools-web';
+import {formatDate, getImageUrl, getUrlSafeString, ImageView, Spinner} from '@northernexplorer/tools-web';
+import {Pagination} from '~/core/Pagination';
 import {Ionicons} from '@expo/vector-icons';
 import {useApiFetch} from '~/core/useApiFetch';
 import {config} from '~/config';

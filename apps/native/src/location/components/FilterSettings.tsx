@@ -165,6 +165,7 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 					values={[minDifficultyIndex, effectiveMaxDifficultyIndex]}
 					maxInteractiveValue={maxAllowedDifficultyIndex}
 					warningLabel="Upgrade subscription to include harder difficulty tiers."
+					restrictedLabel="(Locked)"
 					onValuesChange={([minVal, maxVal]) => {
 						dispatch(setMinDifficultyLevel(minVal));
 						dispatch(setMaxDifficultyLevel(maxVal));

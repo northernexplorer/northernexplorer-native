@@ -22,6 +22,7 @@ export type SliderFieldProps<V = unknown> = {
 	minInteractiveValue?: number;
 	maxInteractiveValue?: number;
 	warningLabel?: string;
+	restrictedLabel?: string;
 	disabled?: boolean;
 };
 
@@ -43,6 +44,7 @@ export function SliderField<V = unknown>({
 	minInteractiveValue,
 	maxInteractiveValue,
 	warningLabel,
+	restrictedLabel,
 	disabled = false,
 }: SliderFieldProps<V>) {
 	const min = minimumValue ?? 0;
@@ -374,7 +376,7 @@ export function SliderField<V = unknown>({
 				) : (
 					<Text style={[styles.valueText, isRestricted && styles.restrictedValueText]}>{displayVal}</Text>
 				)}
-				{isRestricted && <Text style={[styles.valueText, styles.restrictedValueText]}>(Locked)</Text>}
+				{isRestricted && restrictedLabel && <Text style={[styles.valueText, styles.restrictedValueText]}>{restrictedLabel}</Text>}
 			</View>
 			{isRestricted && warningLabel && <Text style={styles.warningText}>{warningLabel}</Text>}
 		</View>

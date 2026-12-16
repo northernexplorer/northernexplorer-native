@@ -1,7 +1,8 @@
 import {View, Text, StyleSheet} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Spinner, Column, Table, Pagination} from '@northernexplorer/tools-web';
+import {Spinner, Column, Table} from '@northernexplorer/tools-web';
+import {Pagination} from '~/core/Pagination';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';

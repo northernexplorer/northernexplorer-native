@@ -3025,11 +3025,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@northernexplorer/tools-web@workspace:packages/tools-web"
   dependencies:
-    "@northernexplorer/types": "npm:*"
     expo-image-picker: "npm:^57.0.16"
   peerDependencies:
     "@expo/vector-icons": "*"
-    expo-router: "*"
+    expo: "*"
     react: "*"
     react-native: "*"
     react-native-safe-area-context: "*"

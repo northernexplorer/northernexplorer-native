@@ -1,6 +1,7 @@
 import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {Column, formatDate, Pagination, Spinner, Table} from '@northernexplorer/tools-web';
+import {Column, formatDate, Spinner, Table} from '@northernexplorer/tools-web';
+import {Pagination} from '~/core/Pagination';
 import {AdminArticleListItemType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
