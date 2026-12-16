@@ -190,9 +190,32 @@ export class UserController extends BaseController {
 
 	async editProfile(params: Params<Route<'editProfile'>>, auth?: AuthContext): Promise<Response<Route<'editProfile'>>> {
 		const {targetId} = this.permissionService.canAccessProfile({targetId: params.userId}, auth);
+		const {firstName, lastName, username, email, birthday, gender, isActive, createdAt} = params;
+		if (isActive !== undefined || createdAt !== undefined) this.permissionService.canAccessAdmin(auth);
+		if (createdAt !== undefined && !Number.isFinite(new Date(createdAt).getTime())) {
+			throw new Error('Invalid creation date.');
+		}
+		if (firstName.trim().length < 2) throw new Error('First name is too short.');
+		if (lastName.trim().length < 2) throw new Error('Last name is too short.');
+		if (username.trim().length < 6) throw new Error('Username must be at least 6 characters.');
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new Error('Invalid email address.');
+		if (!Number.isFinite(new Date(birthday).getTime())) {
+			throw new Error('Invalid birthday.');
+		}
 		const user = await this.repos.user.getById(targetId);
 
-		await this.repos.user.update(user.id, params);
+		await this.repos.user.update(user.id, {userId: targetId, firstName, lastName, username, email, birthday, gender});
+		if (isActive !== undefined) user.isActive = isActive;
+		if (createdAt !== undefined) user.createdAt = new Date(createdAt);
+		await this.flush();
+		return {success: true};
+	}
+
+	async setRoles(params: Params<Route<'setRoles'>>, auth?: AuthContext): Promise<Response<Route<'setRoles'>>> {
+		this.permissionService.canAccessAdmin(auth);
+
+		const user = await this.repos.user.getById(params.userId);
+		user.roles = [...params.roles];
 		await this.flush();
 		return {success: true};
 	}
