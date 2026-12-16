@@ -1,7 +1,7 @@
 import {useState, type ComponentType, type ReactNode} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField} from './FormField';
+import {NEFormField} from './NEFormField';
 
 export interface CoordinateMapProps {
 	lat?: number | null;

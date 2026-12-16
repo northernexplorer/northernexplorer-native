@@ -1,6 +1,6 @@
 import {useState, useEffect} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet, Modal, Pressable} from 'react-native';
-import {NEDropdownField} from './DropdownField';
+import {NEDropdownField} from './NEDropdownField';
 
 interface Props<T extends string> {
 	fieldName: T;

@@ -1,6 +1,6 @@
 import {View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Platform} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField} from './FormField';
+import {NEFormField} from './NEFormField';
 
 export interface CaptchaFieldProps<T extends string = 'captchaAnswer'> {
 	fieldName?: T;
