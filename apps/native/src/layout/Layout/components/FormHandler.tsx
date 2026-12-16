@@ -1,8 +1,8 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useState, ReactNode, createElement} from 'react';
 import {Modal, StyleSheet, View} from 'react-native';
 import {FormState, formStore} from '~/core/formStore';
 
-export function FormHandler({children}: {children: React.ReactNode}) {
+export function FormHandler({children}: {children: ReactNode}) {
 	const [activeForm, setActiveForm] = useState<FormState['component']>(null);
 	const [isVisible, setIsVisible] = useState(false);
 	const [modalKey, setModalKey] = useState(0);
@@ -33,7 +33,7 @@ export function FormHandler({children}: {children: React.ReactNode}) {
 					onRequestClose={() => formStore.clearForm()}
 				>
 					<View style={styles.overlay}>
-						<View style={styles.formBox}>{React.createElement(activeForm)}</View>
+						<View style={styles.formBox}>{createElement(activeForm)}</View>
 					</View>
 				</Modal>
 			)}

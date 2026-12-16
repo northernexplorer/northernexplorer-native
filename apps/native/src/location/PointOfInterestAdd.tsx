@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import {useState, Fragment} from 'react';
 import {ScrollView, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Pressable} from 'react-native';
 import {Redirect, router} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
@@ -155,7 +155,7 @@ export function PointOfInterestAdd() {
 						const isCurrent = step === s.number;
 
 						return (
-							<React.Fragment key={s.number}>
+							<Fragment key={s.number}>
 								<View style={formStyles.stepItem}>
 									<View
 										style={[
@@ -177,7 +177,7 @@ export function PointOfInterestAdd() {
 								{index < steps.length - 1 && (
 									<View style={[formStyles.stepConnector, step > s.number && formStyles.stepConnectorActive]} />
 								)}
-							</React.Fragment>
+							</Fragment>
 						);
 					})}
 				</View>

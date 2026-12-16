@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Link} from 'expo-router';
 import {useAppDispatch} from '~/core/storeHooks';

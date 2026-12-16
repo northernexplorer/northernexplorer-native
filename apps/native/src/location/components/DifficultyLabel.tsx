@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleProp, StyleSheet, Text, TextStyle, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {SiteDifficultyEnum} from '@northernexplorer/types';

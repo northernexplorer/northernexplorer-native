@@ -1,16 +1,16 @@
-import React from 'react';
+import {ReactNode} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 
 type SectionProps = {
 	title: string;
 	description?: string;
-	headerAccessory?: React.ReactNode;
-	children: React.ReactNode;
+	headerAccessory?: ReactNode;
+	children: ReactNode;
 };
 
 type FieldProps = {
 	label: string;
-	value: React.ReactNode;
+	value: ReactNode;
 };
 
 export function ProfileSection({title, description, headerAccessory, children}: SectionProps) {

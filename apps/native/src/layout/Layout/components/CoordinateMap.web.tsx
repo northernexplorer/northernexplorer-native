@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef} from 'react';
+import {useState, useEffect, useRef} from 'react';
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
 import MapGL, {Marker, NavigationControl, MapRef, ViewStateChangeEvent} from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';

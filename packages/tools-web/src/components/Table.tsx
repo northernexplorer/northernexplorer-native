@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import type {ReactNode} from 'react';
 import {View, Text, StyleSheet, Pressable} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 

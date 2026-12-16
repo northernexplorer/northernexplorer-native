@@ -1,4 +1,4 @@
-import React, {useState, useRef, useMemo} from 'react';
+import {useState, useRef, useMemo, type ComponentRef} from 'react';
 import {View, Text, TextInput, TouchableOpacity, StyleSheet, Modal, Pressable, Dimensions, ScrollView} from 'react-native';
 
 interface Option<V> {
@@ -44,8 +44,8 @@ export function DropdownField<T extends string, V>(props: Props<T, V>) {
 		width: 0,
 		height: 48,
 	});
-	const inputRef = useRef<React.ComponentRef<typeof View>>(null);
-	const modalInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+	const inputRef = useRef<ComponentRef<typeof View>>(null);
+	const modalInputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
 	const toggleDropdown = () => {
 		if (loading || disabled) return;

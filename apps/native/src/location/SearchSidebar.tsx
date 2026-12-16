@@ -1,4 +1,3 @@
-import React from 'react';
 import {StyleSheet, Text, View, ScrollView} from 'react-native';
 import {FilterSettings} from '~/location/components/FilterSettings';
 import {AdminSettings} from '~/location/components/AdminSettings';

@@ -1,4 +1,4 @@
-import React, {ReactNode, useMemo, useRef, useState} from 'react';
+import {type ReactNode, useMemo, useRef, useState} from 'react';
 import {LayoutChangeEvent, PanResponder, StyleSheet, Text, View} from 'react-native';
 
 export interface SliderOption<V = unknown> {

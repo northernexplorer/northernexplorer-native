@@ -1,4 +1,3 @@
-import React from 'react';
 import {View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Platform} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {FormField} from './FormField';

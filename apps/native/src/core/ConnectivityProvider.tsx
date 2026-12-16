@@ -1,11 +1,11 @@
-import React, {useState, useEffect, useRef} from 'react';
+import {useState, useEffect, useRef, ReactNode} from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import {Platform} from 'react-native';
 import {getBuildNumber} from 'react-native-device-info';
 import {apiClient} from '~/core/apiClient';
 import {ConnectivityContext} from '~/core/ConnectivityContext';
 
-export function ConnectivityProvider({children}: {children: React.ReactNode}) {
+export function ConnectivityProvider({children}: {children: ReactNode}) {
 	const [isDeviceConnected, setIsDeviceConnected] = useState(true);
 	const [isServerReachable, setIsServerReachable] = useState(true);
 	const [isRequiredAppUpdate, setIsRequiredAppUpdate] = useState(false);

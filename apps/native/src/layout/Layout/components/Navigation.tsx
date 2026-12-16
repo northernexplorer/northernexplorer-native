@@ -1,4 +1,4 @@
-import React, {ComponentProps, useState} from 'react';
+import {ComponentProps, useState} from 'react';
 import {Modal, Pressable, StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Link, usePathname} from 'expo-router';
@@ -82,7 +82,7 @@ export function Navigation() {
 	);
 
 	return (
-		<View style={[styles.navbarContainer, __DEV__ && styles.developmentNavbarBorder]}>
+		<View nativeID="site-navigation" style={[styles.navbarContainer, __DEV__ && styles.developmentNavbarBorder]}>
 			<View style={[styles.navbar, __DEV__ && styles.developmentNavbarBorder, isMobile ? styles.mobileNavbar : styles.desktopNavbar]}>
 				{isMobile ? (
 					<>

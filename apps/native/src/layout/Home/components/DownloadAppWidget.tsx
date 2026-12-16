@@ -1,4 +1,4 @@
-import React from 'react';
+import {ComponentProps} from 'react';
 import {View, Text, Pressable, StyleSheet, Linking, Platform} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {styles as globalStyles} from '~/layout/Home/styles';
@@ -8,7 +8,7 @@ type MobileOS = 'android' | 'ios' | null;
 interface StoreConfig {
 	nativeUrl: string;
 	webUrl: string;
-	iconName: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+	iconName: ComponentProps<typeof MaterialCommunityIcons>['name'];
 	badgeSubtext: string;
 	badgeTitle: string;
 	accessibilityLabel: string;
