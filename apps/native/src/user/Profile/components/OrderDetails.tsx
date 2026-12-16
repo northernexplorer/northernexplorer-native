@@ -1,4 +1,3 @@
-import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
 import {Spinner} from '@northernexplorer/tools-web';

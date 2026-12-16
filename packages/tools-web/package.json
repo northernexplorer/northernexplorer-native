@@ -1,6 +1,6 @@
 {
 	"name": "@northernexplorer/tools-web",
-	"version": "2026.12.14",
+	"version": "2026.12.16",
 	"private": true,
 	"exports": {
 		".": "./src/index.ts"
