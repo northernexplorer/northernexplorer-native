@@ -26,7 +26,7 @@ const MENU_ITEMS: MenuItem[] = [
 	{label: 'Dashboard', route: '/', icon: 'grid-outline'},
 	{label: 'Search', route: '/search', icon: 'search-outline'},
 	{label: 'Map', route: '/map', icon: 'map'},
-	...(__DEV__ ? [{label: 'Store', route: '/store', icon: 'storefront-outline' as const}] : []),
+	{label: 'Store', route: '/store', icon: 'storefront-outline', role: RolesEnum.FeaturePreview},
 	{label: 'Admin', route: '/admin', icon: 'shield-checkmark', role: RolesEnum.Admin},
 ];
 
@@ -56,6 +56,7 @@ function MenuItemCart() {
 export function Navigation() {
 	const authentication = useAuthentication();
 	const isLoggedIn = useIsLoggedIn();
+	const hasFeaturePreview = authentication?.roles?.includes(RolesEnum.FeaturePreview) ?? false;
 	const {width} = useWindowDimensions();
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -93,7 +94,7 @@ export function Navigation() {
 						<MenuBranding setIsMenuOpen={setIsMenuOpen} isDrawer={false} />
 						<View style={styles.mobileNavActions}>
 							{isLoggedIn && <MenuItemNotification />}
-							{__DEV__ && <MenuItemCart />}
+							{hasFeaturePreview && <MenuItemCart />}
 							<MenuItemUser />
 						</View>
 					</>
@@ -105,7 +106,7 @@ export function Navigation() {
 							{renderLinks(false)}
 							<View style={styles.desktopLinks}>
 								{isLoggedIn && <MenuItemNotification />}
-								{__DEV__ && <MenuItemCart />}
+								{hasFeaturePreview && <MenuItemCart />}
 								<MenuItemUser />
 							</View>
 						</View>
