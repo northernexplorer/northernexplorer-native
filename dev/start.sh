@@ -26,7 +26,7 @@ show_help () {
 }
 
 packages () {
-  local package tid quoted_package
+  local package tid quoted_package quoted_label
   local -a terminals=()
 
   for package in "$DIR"/packages/*; do
@@ -37,13 +37,14 @@ packages () {
   for package in "$DIR"/packages/*; do
     [ -f "$package/tsconfig.json" ] || continue
     printf -v quoted_package '%q' "$package"
+    printf -v quoted_label '%q' "${package##*/}"
     if [ ${#terminals[@]} -eq 0 ]; then
       tid=$(newTabWithNamePath "NE - Packages" "$DIR")
     else
       tid=$(splitTerminalTopBottom "${terminals[(${#terminals[@]} - 1) / 2]}" "$DIR")
     fi
     terminals+=("$tid")
-    runCommand "$tid" "nvm use && yarn exec tsc --project $quoted_package --watch --preserveWatchOutput"
+    runCommand "$tid" "printf '\033[1;36m%s\033[0m\n' $quoted_label; nvm use && yarn exec tsc --project $quoted_package --watch --preserveWatchOutput 2>&1 | while IFS= read -r line; do printf '\033[1;36m%s\033[0m %s\n' $quoted_label \"\$line\"; done"
   done
 }
 

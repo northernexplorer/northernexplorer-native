@@ -8,7 +8,7 @@ addSession () {
 
 deleteById () {
   # $1=SessionId
-  qdbus org.kde.yakuake /yakuake/sessions org.kde.yakuake.deleteById $1
+  qdbus org.kde.yakuake /yakuake/sessions org.kde.yakuake.removeSession "$1"
 }
 
 removeTerminal () {
