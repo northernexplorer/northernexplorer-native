@@ -49,11 +49,7 @@ export function AllUsers() {
 			key: 'role',
 			title: 'Role',
 			flex: 2,
-			render: user => (
-				<View style={styles.roleBadge}>
-					<Text style={styles.roleText}>{user.roles?.join(', ') || ''}</Text>
-				</View>
-			),
+			render: user => <Text style={styles.roleText}>{user.roles?.join(', ')}</Text>,
 		},
 		{
 			key: 'status',
