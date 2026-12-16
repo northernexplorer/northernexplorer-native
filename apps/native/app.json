@@ -3,7 +3,7 @@
 		"name": "Northern Explorer",
 		"slug": "northernexplorer-native",
 		"scheme": "northernexplorer-native",
-		"version": "2026.12.14",
+		"version": "2026.12.16",
 		"orientation": "default",
 		"icon": "./assets/icon.png",
 		"userInterfaceStyle": "light",

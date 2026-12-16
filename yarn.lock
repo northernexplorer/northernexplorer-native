@@ -3012,7 +3012,7 @@ __metadata:
   resolution: "@northernexplorer/tools-server@workspace:packages/tools-server"
   dependencies:
     "@aws-sdk/client-s3": "npm:^3.1127.0"
-    "@types/node": "npm:^22.20.7"
+    "@types/node": "npm:^22.20.8"
   peerDependencies:
     "@expo/vector-icons": "*"
     react: "*"
@@ -3970,12 +3970,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^22.20.7":
-  version: 22.20.7
-  resolution: "@types/node@npm:22.20.7"
+"@types/node@npm:^22.20.8":
+  version: 22.20.8
+  resolution: "@types/node@npm:22.20.8"
   dependencies:
     undici-types: "npm:~6.21.0"
-  checksum: 10c0/f8c37287f51bab167d2698cad9ddc0817d42f18daad60a5145b54d83bda14a6916b0cb6528df31b151546140d8982026f587be1efe73f54c7eec2bc92986c05b
+  checksum: 10c0/c94ee38f2611decd5389bfadf8198e021957cb4ff42256636b78289fc8816b5d51e7e8b30df4f685d7a415b68358736e372ca9c17551eb62687ee5dce60ca6c1
   languageName: node
   linkType: hard
 
@@ -9658,7 +9658,7 @@ __metadata:
   dependencies:
     "@types/bcrypt": "npm:^6.0.0"
     "@types/jsonwebtoken": "npm:~9.0.10"
-    "@types/node": "npm:^22.20.7"
+    "@types/node": "npm:^22.20.8"
     "@types/supercluster": "npm:^7.1.3"
     "@typescript-eslint/eslint-plugin": "npm:8.59.4"
     "@typescript-eslint/parser": "npm:^8.61.1"
@@ -9673,7 +9673,7 @@ __metadata:
     jsonc-eslint-parser: "npm:^3.1.0"
     prettier: "npm:^3.9.10"
     sort-package-json: "npm:^4.0.0"
-    tsx: "npm:^4.23.15"
+    tsx: "npm:^4.23.16"
     typescript: "npm:^6.0.3"
   languageName: unknown
   linkType: soft
@@ -12286,9 +12286,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tsx@npm:^4.23.15":
-  version: 4.23.15
-  resolution: "tsx@npm:4.23.15"
+"tsx@npm:^4.23.16":
+  version: 4.23.16
+  resolution: "tsx@npm:4.23.16"
   dependencies:
     esbuild: "npm:~0.28.0"
     fsevents: "npm:~2.3.3"
@@ -12297,7 +12297,7 @@ __metadata:
       optional: true
   bin:
     tsx: dist/cli.mjs
-  checksum: 10c0/3c5fc53e578da87d3a63565286b1ecbb0e01b9bb646daec1957294ef890d14f22cc67bb4b09b5daffab0e7ce0217b1e7645393feb0f524b1ddf26ae9595d7e75
+  checksum: 10c0/6ed1322e3ddcf7bbed66c8a70ae80fb7408a70611ac2b92211b6de0e23fc1c4baed1c82af5aac8b88541faa0a4961bd51c6b57582d6dac65e9c40cfe5a8fdfad
   languageName: node
   linkType: hard
 

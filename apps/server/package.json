@@ -1,6 +1,6 @@
 {
 	"name": "northernexplorer-server",
-	"version": "2026.12.14",
+	"version": "2026.12.16",
 	"private": true,
 	"main": "src/index.ts",
 	"scripts": {

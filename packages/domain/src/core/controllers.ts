@@ -1,16 +1,17 @@
 import {LunarController, WeatherController} from '../environment';
 import {
 	CityController,
+	CountryController,
+	ImageController,
+	OrganizationController,
 	PointOfInterestController,
 	PointOfInterestSuggestionController,
-	CountryController,
 	RegionController,
 	ReviewController,
-	OrganizationController,
-	ImageController,
 } from '../location';
-import {NotificationController, ReportController, StatusController, ArticleController} from '../system';
+import {ArticleController, NotificationController, RateController, ReportController, StatusController} from '../system';
 import {SessionController, SubscriptionController, SubscriptionLevelController, UserController} from '../user';
+import {CartController, DiscountCodeController, OrderController, ProductController} from '../store';
 import {Repositories} from './repositories';
 import {BaseController} from './BaseController';
 
@@ -28,6 +29,7 @@ export const controllers: ControllerConstructor[] = [
 	RegionController,
 	ReviewController,
 	ReportController,
+	RateController,
 	NotificationController,
 	StatusController,
 	SubscriptionController,
@@ -35,4 +37,8 @@ export const controllers: ControllerConstructor[] = [
 	SubscriptionLevelController,
 	ArticleController,
 	WeatherController,
+	ProductController,
+	DiscountCodeController,
+	CartController,
+	OrderController,
 ];
