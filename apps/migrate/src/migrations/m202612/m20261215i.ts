@@ -1,5 +1,4 @@
 export const m20261215i: string[] = [
-	`lock table "discount_code" in access exclusive mode;`,
 	`do $$
 	declare collisions text;
 	begin
