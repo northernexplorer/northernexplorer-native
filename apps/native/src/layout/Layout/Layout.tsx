@@ -14,6 +14,7 @@ import {Offline} from '~/layout/Layout/components/Offline';
 import {Update} from '~/layout/Layout/components/Update';
 import {NotificationProvider} from '~/system/NotificationContext';
 import {BrowserTitleProvider} from '~/layout/Layout/components/useBrowserTitle';
+import './Print';
 
 interface Props {
 	Content: ComponentType;
@@ -105,12 +106,13 @@ export function Layout({
 			{createElement(
 				NotificationProvider,
 				null,
-				<SafeAreaView style={{flex: 1, backgroundColor: '#1a1a1a'}} edges={['top', 'bottom', 'left', 'right']}>
-					<View style={{flex: 1, width: '100%', maxWidth: '100%', minWidth: 0}}>
+				<SafeAreaView nativeID="site-layout" style={{flex: 1, backgroundColor: '#1a1a1a'}} edges={['top', 'bottom', 'left', 'right']}>
+					<View nativeID="site-layout-inner" style={{flex: 1, width: '100%', maxWidth: '100%', minWidth: 0}}>
 						<Navigation />
 
-						<View style={{flex: 1, position: 'relative'}}>
+						<View nativeID="site-layout-body" style={{flex: 1, position: 'relative'}}>
 							<ScrollView
+								nativeID="site-content-scroll"
 								ref={scrollRef}
 								style={{flex: 1}}
 								scrollEnabled={!disableScroll}
@@ -134,6 +136,7 @@ export function Layout({
 							>
 								{/* Master Wrapper Row */}
 								<View
+									nativeID="site-content-row"
 									style={{
 										flex: 1,
 										flexGrow: 1,
@@ -144,11 +147,12 @@ export function Layout({
 									}}
 								>
 									{/* Main Left Content Area */}
-									<View style={{flex: 1, minWidth: 0, flexDirection: 'column'}}>
+									<View nativeID="site-content-main" style={{flex: 1, minWidth: 0, flexDirection: 'column'}}>
 										{online && (
-											<View style={[styles.background, {flex: 1, width: '100%'}]}>
+											<View nativeID="site-content-background" style={[styles.background, {flex: 1, width: '100%'}]}>
 												{/* Padded Content Wrapper */}
 												<View
+													nativeID="site-content-wrapper"
 													style={{
 														flex: 1,
 														padding: fullPage ? 0 : 10,
@@ -162,7 +166,7 @@ export function Layout({
 														</View>
 													)}
 
-													<View style={{flex: 1, width: '100%'}}>
+													<View nativeID="site-content" style={{flex: 1, width: '100%'}}>
 														<ScrollContext.Provider value={scrollToTarget}>
 															<Suspense fallback={null}>
 																<Content key={refreshKey} />
@@ -181,6 +185,7 @@ export function Layout({
 									{/* Standard Sidebar Column */}
 									{(!isMobileFullPage || home) && (
 										<View
+											nativeID="site-sidebar"
 											style={[
 												styles.sidebar,
 												isMobileView ? styles.sidebarMobile : styles.sidebarDesktop,
@@ -201,6 +206,7 @@ export function Layout({
 								<>
 									{isSidebarVisible && (
 										<View
+											nativeID="site-sidebar-overlay"
 											style={{
 												position: 'absolute',
 												bottom: floatingMenuBottom,
@@ -227,6 +233,7 @@ export function Layout({
 									)}
 
 									<Pressable
+										nativeID="site-sidebar-button"
 										onPress={() => setIsSidebarVisible(prev => !prev)}
 										style={{
 											position: 'absolute',

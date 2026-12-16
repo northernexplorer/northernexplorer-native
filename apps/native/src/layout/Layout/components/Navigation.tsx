@@ -56,7 +56,7 @@ export function Navigation() {
 	);
 
 	return (
-		<View style={[styles.navbarContainer, __DEV__ && styles.developmentNavbarBorder]}>
+		<View nativeID="site-navigation" style={[styles.navbarContainer, __DEV__ && styles.developmentNavbarBorder]}>
 			<View style={[styles.navbar, __DEV__ && styles.developmentNavbarBorder, isMobile ? styles.mobileNavbar : styles.desktopNavbar]}>
 				{isMobile ? (
 					<>
