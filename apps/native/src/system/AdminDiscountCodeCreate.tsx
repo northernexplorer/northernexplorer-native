@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {DropdownField, FormActions, FormField} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormActions, NEFormField} from '@northernexplorer/tools-web';
 import {DiscountKind, DiscountTarget, RolesEnum} from '@northernexplorer/types';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -65,7 +65,7 @@ export function AdminDiscountCodeCreate() {
 			<Text style={styles.heading}>Add Discount Code</Text>
 			{isOffline && <Text style={styles.message}>Offline. Reconnect to save changes.</Text>}
 			<View style={styles.formGroup}>
-				<FormField
+				<NEFormField
 					fieldName="code"
 					label="Code"
 					placeholder="Enter a code"
@@ -75,7 +75,7 @@ export function AdminDiscountCodeCreate() {
 					error={errors.code}
 					loading={loading}
 				/>
-				<DropdownField
+				<NEDropdownField
 					fieldName="kind"
 					label="Kind"
 					value={values.kind}
@@ -84,7 +84,7 @@ export function AdminDiscountCodeCreate() {
 					error={errors.kind}
 					loading={loading}
 				/>
-				<DropdownField
+				<NEDropdownField
 					fieldName="target"
 					label="Target"
 					value={values.target}
@@ -93,7 +93,7 @@ export function AdminDiscountCodeCreate() {
 					error={errors.target}
 					loading={loading}
 				/>
-				<FormField
+				<NEFormField
 					fieldName="value"
 					label="Value"
 					placeholder="e.g. 10"
@@ -104,7 +104,7 @@ export function AdminDiscountCodeCreate() {
 					keyboardType="decimal-pad"
 				/>
 			</View>
-			<FormActions
+			<NEFormActions
 				onCancel={() => router.push('/admin/discount-codes')}
 				onSubmit={handleSubmit}
 				loading={loading}

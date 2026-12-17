@@ -2,7 +2,7 @@ import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {PointOfInterestTypeEnum, VisitedFilterEnum, EntranceCostEnum, SiteDifficultyEnum} from '@northernexplorer/types';
-import {DropdownField, SliderField} from '@northernexplorer/tools-web';
+import {NEDropdownField, NESliderField} from '@northernexplorer/tools-web';
 import {PointOfInterestTypeDropdown} from '~/layout/Layout/components/PointOfInterestTypeDropdown';
 import {
 	setPoiTypes,
@@ -106,7 +106,7 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 			)}
 			{!!authenticatedUserId && (
 				<View style={styles.section}>
-					<DropdownField<'listIds', string>
+					<NEDropdownField<'listIds', string>
 						fieldName="listIds"
 						label="Lists"
 						options={listOptions}
@@ -157,7 +157,7 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 				</View>
 			</View>
 			<View style={styles.section}>
-				<SliderField
+				<NESliderField
 					label="Difficulty"
 					minimumValue={0}
 					maximumValue={Object.values(SiteDifficultyEnum).length - 1}
@@ -165,6 +165,7 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 					values={[minDifficultyIndex, effectiveMaxDifficultyIndex]}
 					maxInteractiveValue={maxAllowedDifficultyIndex}
 					warningLabel="Upgrade subscription to include harder difficulty tiers."
+					restrictedLabel="(Locked)"
 					onValuesChange={([minVal, maxVal]) => {
 						dispatch(setMinDifficultyLevel(minVal));
 						dispatch(setMaxDifficultyLevel(maxVal));
@@ -188,7 +189,7 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 				/>
 			</View>
 			<View style={styles.section}>
-				<SliderField
+				<NESliderField
 					label="Cost"
 					minimumValue={0}
 					maximumValue={COST_KEYS.length - 1}

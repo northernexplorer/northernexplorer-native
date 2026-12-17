@@ -2,8 +2,9 @@ import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Column, Pagination, Spinner, Table} from '@northernexplorer/tools-web';
+import {Column, NESpinner, NETable} from '@northernexplorer/tools-web';
 import {ReportReasonEnum, ReportStatusEnum, ReportType, ReportTypeEnum, RolesEnum} from '@northernexplorer/types';
+import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
@@ -44,7 +45,7 @@ export function AllReports() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	const getStatusBadgeStyle = (status: ReportStatusEnum) => {
 		switch (status) {
@@ -174,7 +175,7 @@ export function AllReports() {
 				})}
 			</View>
 
-			<Table
+			<NETable
 				data={reports}
 				columns={columns}
 				keyExtractor={report => report.id}

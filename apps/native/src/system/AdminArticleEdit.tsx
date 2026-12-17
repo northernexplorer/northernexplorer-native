@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {DropdownField, FormActions, FormattedTextAreaField, FormField, Spinner} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormActions, NEFormattedTextAreaField, NEFormField, NESpinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -54,7 +54,7 @@ export function AdminArticleEdit() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (loadedArticleId !== id && fetchingArticle) return <Spinner />;
+	if (loadedArticleId !== id && fetchingArticle) return <NESpinner />;
 	if (loadedArticleId !== id && fetchError) {
 		return (
 			<View style={styles.errorContainer}>
@@ -65,7 +65,7 @@ export function AdminArticleEdit() {
 			</View>
 		);
 	}
-	if (loadedArticleId !== id) return <Spinner />;
+	if (loadedArticleId !== id) return <NESpinner />;
 
 	const handleSubmit = async () => {
 		const nextErrors: {title?: string; url?: string; content?: string; categoryId?: string} = {};
@@ -101,7 +101,7 @@ export function AdminArticleEdit() {
 				<Text style={styles.heading}>Edit Article</Text>
 				<Text style={styles.author}>By {article?.author.username || `${article?.author.firstName} ${article?.author.lastName}`.trim()}</Text>
 				<View style={styles.formGroup}>
-					<DropdownField
+					<NEDropdownField
 						fieldName="categoryId"
 						label="Category"
 						value={categoryId}
@@ -117,7 +117,7 @@ export function AdminArticleEdit() {
 							<Text style={styles.errorText}>{categoryError.message} — Retry</Text>
 						</TouchableOpacity>
 					)}
-					<FormField
+					<NEFormField
 						fieldName="title"
 						label="Title"
 						placeholder="Enter article title"
@@ -126,7 +126,7 @@ export function AdminArticleEdit() {
 						error={errors.title}
 						loading={mutationLoading}
 					/>
-					<FormField
+					<NEFormField
 						fieldName="url"
 						label="URL"
 						placeholder="Enter article URL"
@@ -136,7 +136,7 @@ export function AdminArticleEdit() {
 						loading={mutationLoading}
 						autoCapitalize="none"
 					/>
-					<FormattedTextAreaField
+					<NEFormattedTextAreaField
 						fieldName="content"
 						label="Content"
 						placeholder="Enter article content..."
@@ -148,7 +148,7 @@ export function AdminArticleEdit() {
 						renderPreview={value => <Markdown content={value} />}
 					/>
 				</View>
-				<FormActions
+				<NEFormActions
 					onCancel={() => router.push('/admin/articles')}
 					onSubmit={handleSubmit}
 					loading={mutationLoading}

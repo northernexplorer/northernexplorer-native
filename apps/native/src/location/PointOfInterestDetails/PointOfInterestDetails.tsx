@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import {Pressable, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView, openDirections, Spinner} from '@northernexplorer/tools-web';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString, NEImageView, openDirections, NESpinner} from '@northernexplorer/tools-web';
 import {PublishStatusEnum, RejectionReasonEnum, RolesEnum} from '@northernexplorer/types';
 import {Reviews} from './components/Reviews';
 import {Photos} from './components/Photos';
@@ -60,7 +60,7 @@ export function PointOfInterestDetails() {
 		return `${distInKm.toFixed(1)} km away`;
 	}, [coords?.lat, coords?.lon, data?.lat, data?.lon]);
 
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	// Gate access based on POI difficulty and user permissions
 	const hasPermission = hasSiteDifficultyAccess(data.difficulty, canAccessRemoteDifficulty);
@@ -84,7 +84,7 @@ export function PointOfInterestDetails() {
 					accessibilityRole="button"
 					accessibilityLabel="View cover photo"
 				>
-					<ImageView
+					<NEImageView
 						source={{
 							uri: getImageUrl({
 								path: data.image.url,

@@ -1,6 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {Column, Spinner, Table} from '@northernexplorer/tools-web';
+import {Column, NESpinner, NETable} from '@northernexplorer/tools-web';
 import {AdminArticleCategoryType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -15,7 +15,7 @@ export function AdminArticleCategories() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (loading && !categories && !isOffline) return <Spinner />;
+	if (loading && !categories && !isOffline) return <NESpinner />;
 
 	const columns: Column<AdminArticleCategoryType>[] = [
 		{key: 'name', title: 'Category', flex: 2},
@@ -36,7 +36,7 @@ export function AdminArticleCategories() {
 				</TouchableOpacity>
 			)}
 			{categories ? (
-				<Table
+				<NETable
 					data={categories.filter(category => category.categoryPath.length > 1)}
 					columns={columns}
 					keyExtractor={category => category.id}

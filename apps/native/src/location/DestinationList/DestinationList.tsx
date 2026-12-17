@@ -1,7 +1,8 @@
 import {View, Text, StyleSheet, ActivityIndicator} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {Pagination, Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
+import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';
 import {DestinationCard} from '~/location/DestinationList/DestinationCard';
 import {useLocation} from '~/location/state/location/useLocation';
@@ -46,7 +47,7 @@ export function DestinationList() {
 				</View>
 			) : loading ? (
 				<View style={styles.loadingWrapper}>
-					<Spinner />
+					<NESpinner />
 				</View>
 			) : !sites || sites.length === 0 ? (
 				<View style={styles.messageCard}>

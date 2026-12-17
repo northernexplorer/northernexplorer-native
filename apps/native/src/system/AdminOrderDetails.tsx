@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
-import {DropdownField, Spinner} from '@northernexplorer/tools-web';
+import {NEDropdownField, NESpinner} from '@northernexplorer/tools-web';
 import {OrderStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -23,7 +23,7 @@ export function AdminOrderDetails() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (loading && !data && !isOffline) return <Spinner />;
+	if (loading && !data && !isOffline) return <NESpinner />;
 
 	const order = data?.find(item => item.id === id);
 	return (
@@ -52,7 +52,7 @@ export function AdminOrderDetails() {
 							<Text style={styles.sectionTitle}>Order status</Text>
 							<Text style={styles.secondary}>Update the status as this order progresses.</Text>
 							<View style={styles.statusField}>
-								<DropdownField
+								<NEDropdownField
 									fieldName="status"
 									label="Status"
 									value={draft?.id === order.id ? draft.status : order.status}

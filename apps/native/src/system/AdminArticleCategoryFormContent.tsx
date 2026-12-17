@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {DropdownField, FormActions, FormField, Spinner} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormActions, NEFormField, NESpinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -46,7 +46,7 @@ export function AdminArticleCategoryForm({editing}: {editing: boolean}) {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (!categories && loading && !isOffline) return <Spinner />;
+	if (!categories && loading && !isOffline) return <NESpinner />;
 
 	const updateField = (field: FormFields, value: string) => {
 		if (field === 'name') setName(value);
@@ -97,7 +97,7 @@ export function AdminArticleCategoryForm({editing}: {editing: boolean}) {
 			)}
 			{(!editing || (editable && loadedId === id)) && (
 				<View style={styles.formGroup}>
-					<FormField
+					<NEFormField
 						fieldName="name"
 						label="Name"
 						placeholder="Enter category name"
@@ -106,7 +106,7 @@ export function AdminArticleCategoryForm({editing}: {editing: boolean}) {
 						error={errors.name}
 						loading={mutationLoading}
 					/>
-					<DropdownField
+					<NEDropdownField
 						fieldName="parentId"
 						label="Parent Category"
 						value={parentId}
@@ -119,7 +119,7 @@ export function AdminArticleCategoryForm({editing}: {editing: boolean}) {
 					/>
 				</View>
 			)}
-			<FormActions
+			<NEFormActions
 				onCancel={() => router.push('/admin/article-categories')}
 				onSubmit={handleSubmit}
 				loading={mutationLoading}

@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {ImageUpload} from '@northernexplorer/tools-web';
+import {NEImageUpload} from '@northernexplorer/tools-web';
 import {FileUpload, ImageUploadStatus, UploadImageFileInput} from '@northernexplorer/types';
 import {alertStore} from '~/core/alertStore';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -132,7 +132,7 @@ export function PhotoUploadCard({pointOfInterestId, onPendingUploadsChange}: Pho
 		<View style={styles.uploadCard}>
 			<Text style={styles.uploadTitle}>Share Your Photos</Text>
 
-			<ImageUpload
+			<NEImageUpload
 				fieldName="photos"
 				label=""
 				multiple

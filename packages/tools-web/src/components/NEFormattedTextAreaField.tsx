@@ -26,7 +26,7 @@ export interface FormattedTextAreaProps<T extends string> {
 	helperText?: string;
 }
 
-export function FormattedTextAreaField<T extends string>({
+export function NEFormattedTextAreaField<T extends string>({
 	fieldName,
 	label,
 	placeholder,

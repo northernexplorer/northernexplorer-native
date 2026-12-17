@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, Text} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
-import {DateField, DropdownField, FormField, Spinner} from '@northernexplorer/tools-web';
+import {NEDateField, NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/tools-web';
 import {GenderEnum, RolesEnum} from '@northernexplorer/types';
 import {AvatarUpload} from './components/AvatarUpload';
 import styles from '~/user/styles';
@@ -80,7 +80,7 @@ export function EditProfile() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isOwner && !isAdmin) return <Redirect href="404" />;
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	const updateField = (key: FormKeys, value: unknown) => {
 		setFormData(prev => ({...prev, [key]: value}));
@@ -127,7 +127,7 @@ export function EditProfile() {
 
 			{isOwner && <AvatarUpload username={username} initialAvatar={data.avatar} />}
 
-			<FormField
+			<NEFormField
 				fieldName="firstName"
 				label="First Name"
 				placeholder="First Name"
@@ -137,7 +137,7 @@ export function EditProfile() {
 				loading={mutationLoading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="lastName"
 				label="Last Name"
 				placeholder="Last Name"
@@ -147,7 +147,7 @@ export function EditProfile() {
 				loading={mutationLoading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="username"
 				label="Username"
 				placeholder="Username"
@@ -157,7 +157,7 @@ export function EditProfile() {
 				loading={mutationLoading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="email"
 				label="Email Address"
 				placeholder="Email Address"
@@ -167,7 +167,7 @@ export function EditProfile() {
 				loading={mutationLoading}
 			/>
 
-			<DateField
+			<NEDateField
 				fieldName="birthday"
 				label="Birthday"
 				value={formData.birthday}
@@ -176,7 +176,7 @@ export function EditProfile() {
 				loading={mutationLoading}
 			/>
 
-			<DropdownField
+			<NEDropdownField
 				fieldName="gender"
 				label="Gender"
 				value={formData.gender}
@@ -188,7 +188,7 @@ export function EditProfile() {
 
 			{isAdmin && (
 				<>
-					<DropdownField
+					<NEDropdownField
 						fieldName="isActive"
 						label="Status"
 						value={formData.isActive}
@@ -199,7 +199,7 @@ export function EditProfile() {
 						updateField={updateField}
 						loading={mutationLoading}
 					/>
-					<DateField
+					<NEDateField
 						fieldName="createdAt"
 						label="Registered On"
 						value={formData.createdAt}

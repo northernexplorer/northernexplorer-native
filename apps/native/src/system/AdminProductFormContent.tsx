@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {DropdownField, FormActions, FormField, Spinner, TextAreaField} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormActions, NEFormField, NESpinner, NETextAreaField} from '@northernexplorer/tools-web';
 import {RolesEnum, StatusEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -58,7 +58,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (editing && loading && !data && !isOffline) return <Spinner />;
+	if (editing && loading && !data && !isOffline) return <NESpinner />;
 
 	const updateField = (field: Fields, value: string) => {
 		setValues(previous => ({...previous, [field]: value}));
@@ -109,7 +109,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 			{editing && data && !product && <Text style={styles.message}>Product not found.</Text>}
 			{(!editing || (product && loadedId === id)) && (
 				<View style={styles.formGroup}>
-					<FormField
+					<NEFormField
 						fieldName="name"
 						label="Name"
 						placeholder="Enter product name"
@@ -118,7 +118,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 						error={errors.name}
 						loading={saving}
 					/>
-					<TextAreaField
+					<NETextAreaField
 						fieldName="description"
 						label="Description"
 						placeholder="Enter product description"
@@ -127,7 +127,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 						error={errors.description}
 						loading={saving}
 					/>
-					<FormField
+					<NEFormField
 						fieldName="price"
 						label="Price (CAD)"
 						placeholder="0.00"
@@ -136,7 +136,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 						error={errors.price}
 						loading={saving}
 					/>
-					<FormField
+					<NEFormField
 						fieldName="weight"
 						label="Weight (g)"
 						placeholder="0"
@@ -145,7 +145,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 						error={errors.weight}
 						loading={saving}
 					/>
-					<FormField
+					<NEFormField
 						fieldName="imageUrl"
 						label="Image URL (optional)"
 						placeholder="https://"
@@ -155,7 +155,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 						loading={saving}
 						autoCapitalize="none"
 					/>
-					<DropdownField
+					<NEDropdownField
 						fieldName="status"
 						label="Status"
 						value={values.status}
@@ -164,7 +164,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 						error={errors.status}
 						loading={saving}
 					/>
-					<FormField
+					<NEFormField
 						fieldName="inventoryCount"
 						label="Inventory Count"
 						placeholder="0"
@@ -175,7 +175,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 					/>
 				</View>
 			)}
-			<FormActions
+			<NEFormActions
 				onCancel={() => router.push('/admin/products')}
 				onSubmit={handleSubmit}
 				loading={saving}

@@ -2,7 +2,7 @@ import {useState, Fragment} from 'react';
 import {ScrollView, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Pressable} from 'react-native';
 import {Redirect, router} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {FormField, FormattedTextAreaField, DropdownField, getUrlSafeString, CoordinateField} from '@northernexplorer/tools-web';
+import {NEFormField, NEFormattedTextAreaField, NEDropdownField, getUrlSafeString, NECoordinateField} from '@northernexplorer/tools-web';
 import {PointOfInterestCreateType, PointOfInterestTypeEnum, PublishStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {styles as detailStyles} from '~/location/PointOfInterestDetails/styles';
 import {Markdown} from '~/layout/Layout';
@@ -203,7 +203,7 @@ export function PointOfInterestAdd() {
 						</View>
 
 						<View style={formStyles.formGroup}>
-							<FormField
+							<NEFormField
 								fieldName="name"
 								label="Site Name"
 								placeholder="Enter site name"
@@ -244,7 +244,7 @@ export function PointOfInterestAdd() {
 								error={errors.organizationId}
 							/>
 
-							<CoordinateField
+							<NECoordinateField
 								latFieldName="lat"
 								lonFieldName="lon"
 								latValue={form.lat}
@@ -256,7 +256,7 @@ export function PointOfInterestAdd() {
 								mapComponent={CoordinateMap}
 							/>
 
-							<FormField
+							<NEFormField
 								fieldName="establishedYear"
 								label="Established Year"
 								placeholder="e.g. 1784"
@@ -266,7 +266,7 @@ export function PointOfInterestAdd() {
 								loading={mutationLoading}
 							/>
 
-							<FormattedTextAreaField
+							<NEFormattedTextAreaField
 								fieldName="description"
 								label="Description"
 								placeholder="Enter site history and details..."
@@ -291,7 +291,7 @@ export function PointOfInterestAdd() {
 							</View>
 							{isAdmin && (
 								<View style={formStyles.halfWidth}>
-									<DropdownField
+									<NEDropdownField
 										fieldName="status"
 										label="Status"
 										value={form.status}

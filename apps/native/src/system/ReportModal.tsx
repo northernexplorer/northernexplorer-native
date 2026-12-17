@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ActivityIndicator, Modal, Pressable, StyleSheet, Text, View, ScrollView} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {TextAreaField} from '@northernexplorer/tools-web';
+import {NETextAreaField} from '@northernexplorer/tools-web';
 import {ReportReasonEnum, ReportTypeEnum} from '@northernexplorer/types';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
@@ -142,7 +142,7 @@ export function ReportModal({visible, type, targetId, onClose, onSuccess}: Repor
 						</View>
 
 						<View style={styles.detailsContainer}>
-							<TextAreaField
+							<NETextAreaField
 								fieldName="description"
 								label="Additional Details (Optional)"
 								placeholder="Provide any additional context or details..."

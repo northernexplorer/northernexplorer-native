@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Pressable, Text, TextInput, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {IconPicker} from '@northernexplorer/tools-web';
+import {NEIconPicker} from '@northernexplorer/tools-web';
 import {POINT_OF_INTEREST_LIST_ICONS, PointOfInterestListIcon, PointOfInterestListType} from '@northernexplorer/types';
 import type {listStyles} from './FavoritesPointsOfInterest';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -77,7 +77,7 @@ export function PointOfInterestListForm({list, listStyles, onSaved, onDeleted}: 
 				accessibilityLabel="List name"
 			/>
 			<Text style={listStyles.formLabel}>Choose an icon</Text>
-			<IconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={icon} onChange={setIcon} appearance="dark" />
+			<NEIconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={icon} onChange={setIcon} appearance="dark" />
 			<View style={listStyles.modalActions}>
 				{list && !list.isDefault && (
 					<Pressable

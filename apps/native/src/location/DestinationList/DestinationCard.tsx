@@ -2,7 +2,7 @@ import {useMemo} from 'react';
 import {View, Text, StyleSheet, Pressable, useWindowDimensions} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView} from '@northernexplorer/tools-web';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString, NEImageView} from '@northernexplorer/tools-web';
 import {PointOfInterestType} from '@northernexplorer/types';
 import {getSearchExcerpt, splitSearchMatches} from './searchHighlight';
 import {config} from '~/config';
@@ -86,7 +86,7 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 				<View style={[styles.card, isCompact && styles.cardCompact]}>
 					{/* Left Image Section */}
 					<View style={[styles.imageWrapper, isCompact && styles.imageWrapperCompact]}>
-						<ImageView
+						<NEImageView
 							source={{
 								uri: getImageUrl({
 									path: site.image.url,

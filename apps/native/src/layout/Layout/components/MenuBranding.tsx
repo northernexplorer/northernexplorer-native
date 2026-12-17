@@ -1,6 +1,6 @@
 import {Link} from 'expo-router';
 import {Pressable, Text, View} from 'react-native';
-import {ImageView} from '@northernexplorer/tools-web';
+import {NEImageView} from '@northernexplorer/tools-web';
 import logo from '../../../../assets/images/logo.png';
 import {styles} from '~/layout/Layout/styles';
 
@@ -13,7 +13,7 @@ export function MenuBranding({isDrawer, setIsMenuOpen}: Props) {
 	return (
 		<Link href="/" asChild>
 			<Pressable onPress={() => setIsMenuOpen(false)} style={styles.brandContainer}>
-				<ImageView source={logo} style={isDrawer ? styles.drawerLogo : styles.logo} resizeMode="contain" />
+				<NEImageView source={logo} style={isDrawer ? styles.drawerLogo : styles.logo} resizeMode="contain" />
 				<View style={styles.brandTextContainer}>
 					<Text style={styles.brandText}>Northern Explorer</Text>
 					{__DEV__ && <Text style={styles.developmentText}>Development</Text>}

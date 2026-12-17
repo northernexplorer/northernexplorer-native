@@ -8,7 +8,7 @@ export type IconPickerProps<T extends keyof typeof Ionicons.glyphMap> = {
 	appearance?: 'light' | 'dark';
 };
 
-export function IconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, value, onChange, appearance = 'light'}: IconPickerProps<T>) {
+export function NEIconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, value, onChange, appearance = 'light'}: IconPickerProps<T>) {
 	const isDark = appearance === 'dark';
 
 	return (

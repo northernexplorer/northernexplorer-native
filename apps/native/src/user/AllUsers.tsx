@@ -2,7 +2,8 @@ import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
-import {Column, Pagination, Spinner, Table} from '@northernexplorer/tools-web';
+import {Column, NESpinner, NETable} from '@northernexplorer/tools-web';
+import {Pagination} from '~/core/Pagination';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
 import {getSubscriptionColors} from '~/user/subscriptionColors';
@@ -25,7 +26,7 @@ export function AllUsers() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	type UserItem = NonNullable<typeof users>[number];
 
@@ -97,7 +98,7 @@ export function AllUsers() {
 
 	return (
 		<View style={styles.container}>
-			<Table
+			<NETable
 				data={users}
 				columns={columns}
 				keyExtractor={user => user.id}

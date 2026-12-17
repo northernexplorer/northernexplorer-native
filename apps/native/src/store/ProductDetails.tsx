@@ -1,7 +1,7 @@
 import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
@@ -27,7 +27,7 @@ export function ProductDetails() {
 		if (result) await refetchCart();
 	};
 
-	if (loading && !product) return <Spinner />;
+	if (loading && !product) return <NESpinner />;
 
 	if (data === null) {
 		return (

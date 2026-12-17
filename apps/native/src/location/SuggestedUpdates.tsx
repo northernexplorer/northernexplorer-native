@@ -2,8 +2,9 @@ import {useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Column, formatName, Pagination, Spinner, Table} from '@northernexplorer/tools-web';
+import {Column, formatName, NESpinner, NETable} from '@northernexplorer/tools-web';
 import {PointOfInterestSuggestionType, RolesEnum, SuggestionStatusEnum} from '@northernexplorer/types';
+import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
@@ -31,7 +32,7 @@ export function SuggestedUpdates() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	const columns: Column<PointOfInterestSuggestionType>[] = [
 		{
@@ -134,7 +135,7 @@ export function SuggestedUpdates() {
 				})}
 			</View>
 
-			<Table
+			<NETable
 				data={suggestions}
 				columns={columns}
 				keyExtractor={s => s.id}

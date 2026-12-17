@@ -1,6 +1,6 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -14,7 +14,7 @@ export function OrderDetails() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isOwner) return <Redirect href="404" />;
-	if (loading && !orders && !isOffline) return <Spinner />;
+	if (loading && !orders && !isOffline) return <NESpinner />;
 
 	const order = orders?.find(item => item.id === id);
 	return (

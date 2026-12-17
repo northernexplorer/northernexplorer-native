@@ -1,5 +1,5 @@
 import {Pressable, StyleProp, StyleSheet, Text, View, ViewStyle} from 'react-native';
-import {getImageUrl, ImageView} from '@northernexplorer/tools-web';
+import {getImageUrl, NEImageView} from '@northernexplorer/tools-web';
 import {ImageStatusEnum, ImageType, PendingImageType} from '@northernexplorer/types';
 import {config} from '~/config';
 
@@ -15,7 +15,7 @@ export function PhotoGridItem({image, isMine, onSelect, style}: PhotoGridItemPro
 
 	return (
 		<Pressable style={[styles.gridItem, style]} onPress={onSelect}>
-			<ImageView
+			<NEImageView
 				source={{
 					uri: getImageUrl({
 						path: image.url,

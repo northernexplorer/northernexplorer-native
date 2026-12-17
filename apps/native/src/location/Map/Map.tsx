@@ -4,7 +4,7 @@ import {useLocalSearchParams} from 'expo-router';
 import {BBox, Point, Feature} from 'geojson';
 import Supercluster, {AnyProps} from 'supercluster';
 import useSupercluster from 'use-supercluster';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
 import {MapView} from './components/MapView';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -193,7 +193,7 @@ export function Map() {
 	};
 
 	if (initialLat === undefined || initialLon === undefined) {
-		return <Spinner />;
+		return <NESpinner />;
 	}
 
 	return (

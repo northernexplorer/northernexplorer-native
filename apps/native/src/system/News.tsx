@@ -1,13 +1,13 @@
 import {Text, View} from 'react-native';
 import {Link} from 'expo-router';
-import {formatDate, Spinner} from '@northernexplorer/tools-web';
+import {formatDate, NESpinner} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 
 export function News() {
 	const {data, loading} = useApiFetch('system', 'ArticleController', 'getNewsHeadings', {});
 
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	return (
 		<View style={styles.container}>

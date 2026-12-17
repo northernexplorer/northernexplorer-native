@@ -1,8 +1,9 @@
 import {View, Text, StyleSheet} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Spinner, Column, Table, Pagination} from '@northernexplorer/tools-web';
+import {NESpinner, Column, NETable} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
+import {Pagination} from '~/core/Pagination';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
 
@@ -18,7 +19,7 @@ export function Countries() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	const pageCountries = countries?.slice((page - 1) * limit, page * limit);
 	type CountryItem = NonNullable<typeof countries>[number];
@@ -44,7 +45,7 @@ export function Countries() {
 
 	return (
 		<View style={styles.container}>
-			<Table
+			<NETable
 				data={pageCountries}
 				columns={columns}
 				keyExtractor={country => country.id}

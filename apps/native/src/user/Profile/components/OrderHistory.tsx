@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {useRouter} from 'expo-router';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -10,7 +10,7 @@ export function OrderHistory() {
 	const {isOffline} = useIsOffline();
 	const {data: orders, loading} = useApiFetch('store', 'OrderController', 'getMine', {});
 
-	if (loading && !orders && !isOffline) return <Spinner />;
+	if (loading && !orders && !isOffline) return <NESpinner />;
 
 	return (
 		<ProfileSection title="Order history">

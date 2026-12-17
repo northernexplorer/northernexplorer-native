@@ -11,7 +11,7 @@ interface StatComponentProps {
 	urgent?: boolean;
 }
 
-export function StatComponent({name, icon, amount, iconBackgroundColor, iconColor, onPress, urgent = false}: StatComponentProps) {
+export function NEStatComponent({name, icon, amount, iconBackgroundColor, iconColor, onPress, urgent = false}: StatComponentProps) {
 	return (
 		<Pressable style={({pressed}) => [styles.card, urgent && styles.cardUrgent, pressed && styles.cardPressed]} onPress={onPress}>
 			{urgent && <View style={styles.badgeDot} />}

@@ -1,8 +1,9 @@
 import {View, Text, StyleSheet} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Spinner, Column, Table, Pagination} from '@northernexplorer/tools-web';
+import {NESpinner, Column, NETable} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
+import {Pagination} from '~/core/Pagination';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
 
@@ -18,7 +19,7 @@ export function Organizations() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	const pageOrganizations = organizations?.slice((page - 1) * limit, page * limit);
 	type OrgItem = NonNullable<typeof organizations>[number];
@@ -58,7 +59,7 @@ export function Organizations() {
 
 	return (
 		<View style={styles.container}>
-			<Table
+			<NETable
 				data={pageOrganizations}
 				columns={columns}
 				keyExtractor={org => org.id}

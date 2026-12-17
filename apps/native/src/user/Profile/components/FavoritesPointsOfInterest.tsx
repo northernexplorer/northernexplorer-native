@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView, Spinner} from '@northernexplorer/tools-web';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString, NEImageView, NESpinner} from '@northernexplorer/tools-web';
 import {PointOfInterestListType, SiteDifficultyEnum} from '@northernexplorer/types';
 import {PointOfInterestListForm} from './PointOfInterestListForm';
 import {config} from '~/config';
@@ -195,7 +195,7 @@ export function FavoritePointsOfInterest() {
 	if (listsLoading || loading) {
 		return (
 			<View style={styles.loadingContainer}>
-				<Spinner />
+				<NESpinner />
 			</View>
 		);
 	}
@@ -275,7 +275,7 @@ export function FavoritePointsOfInterest() {
 								asChild
 							>
 								<Pressable style={({pressed}) => [styles.favoriteLink, pressed && styles.favoriteLinkPressed]}>
-									<ImageView
+									<NEImageView
 										source={{
 											uri: getImageUrl({
 												path: favorite.image.url,

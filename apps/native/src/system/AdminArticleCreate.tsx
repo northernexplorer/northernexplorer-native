@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {AdminArticleCategoryType, RolesEnum} from '@northernexplorer/types';
-import {DropdownField, FormActions, FormField, FormattedTextAreaField, Spinner} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormActions, NEFormField, NEFormattedTextAreaField, NESpinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
@@ -39,7 +39,7 @@ export function AdminArticleCreate() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (fetchingCategories && !categories) return <Spinner />;
+	if (fetchingCategories && !categories) return <NESpinner />;
 	if (!categories && categoryError) {
 		return (
 			<View style={styles.errorContainer}>
@@ -83,7 +83,7 @@ export function AdminArticleCreate() {
 			<View style={styles.content}>
 				<Text style={styles.heading}>Add Article</Text>
 				<View style={styles.formGroup}>
-					<DropdownField
+					<NEDropdownField
 						fieldName="categoryId"
 						label="Category"
 						value={categoryId}
@@ -97,7 +97,7 @@ export function AdminArticleCreate() {
 					{categories && categoryOptions.length === 0 && (
 						<Text style={styles.emptyCategories}>No public article categories are available.</Text>
 					)}
-					<FormField
+					<NEFormField
 						fieldName="title"
 						label="Title"
 						placeholder="Enter article title"
@@ -106,7 +106,7 @@ export function AdminArticleCreate() {
 						error={errors.title}
 						loading={mutationLoading}
 					/>
-					<FormField
+					<NEFormField
 						fieldName="url"
 						label="URL"
 						placeholder="Enter article URL"
@@ -116,7 +116,7 @@ export function AdminArticleCreate() {
 						loading={mutationLoading}
 						autoCapitalize="none"
 					/>
-					<FormattedTextAreaField
+					<NEFormattedTextAreaField
 						fieldName="content"
 						label="Content"
 						placeholder="Enter article content..."
@@ -128,7 +128,7 @@ export function AdminArticleCreate() {
 						renderPreview={value => <Markdown content={value} />}
 					/>
 				</View>
-				<FormActions
+				<NEFormActions
 					onCancel={() => router.push('/admin/articles')}
 					onSubmit={handleSubmit}
 					loading={mutationLoading}

@@ -8,7 +8,7 @@ interface FormActionsProps {
 	submitDisabled?: boolean;
 }
 
-export function FormActions({onCancel, onSubmit, loading, submitLabel = 'Save Changes', submitDisabled = false}: FormActionsProps) {
+export function NEFormActions({onCancel, onSubmit, loading, submitLabel = 'Save Changes', submitDisabled = false}: FormActionsProps) {
 	const isSubmitDisabled = Boolean(loading || submitDisabled);
 	return (
 		<View style={styles.buttonRow}>

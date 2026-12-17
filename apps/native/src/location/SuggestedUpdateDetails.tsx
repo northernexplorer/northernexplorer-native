@@ -1,7 +1,7 @@
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {formatName, Spinner} from '@northernexplorer/tools-web';
+import {formatName, NESpinner} from '@northernexplorer/tools-web';
 import {SuggestionStatusEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -19,7 +19,7 @@ export function SuggestedUpdateDetails() {
 
 	const {mutate: reject, loading: isRejecting} = useApiMutation('location', 'PointOfInterestSuggestionController', 'reject');
 
-	if (isLoadingData || !suggestion) return <Spinner />;
+	if (isLoadingData || !suggestion) return <NESpinner />;
 
 	const isActionLoading = isApproving || isRejecting;
 	const isPending = suggestion.status === SuggestionStatusEnum.Pending;

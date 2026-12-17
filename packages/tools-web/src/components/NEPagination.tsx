@@ -1,36 +1,23 @@
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {useLocalSearchParams, useRouter} from 'expo-router';
 import {getPaginationState} from './paginationState';
 
-type PaginationProps = {
+export type PaginationProps = {
 	limit: number;
 	itemCount: number;
 	totalCount?: number;
-	onPageChange?: (page: number) => void;
+	currentPage: number;
+	onPageChange: (page: number) => void;
 };
 
-export function Pagination({limit, itemCount, totalCount, onPageChange}: PaginationProps) {
-	const router = useRouter();
-	const params = useLocalSearchParams<{page?: string}>();
-
-	const rawPage = params.page;
-	const currentPage = rawPage ? Math.max(1, parseInt(rawPage, 10) || 1) : 1;
+export function NEPagination({limit, itemCount, totalCount, currentPage, onPageChange}: PaginationProps) {
 	const {totalPages, hasNextPage} = getPaginationState(currentPage, limit, itemCount, totalCount);
-
-	const handlePageChange = (newPage: number) => {
-		router.setParams({
-			page: newPage === 1 ? undefined : newPage.toString(),
-		});
-
-		onPageChange?.(newPage);
-	};
 
 	return (
 		<View style={styles.container}>
 			<TouchableOpacity
 				style={[styles.button, currentPage === 1 && styles.disabledButton]}
-				onPress={() => currentPage > 1 && handlePageChange(currentPage - 1)}
+				onPress={() => currentPage > 1 && onPageChange(currentPage - 1)}
 				disabled={currentPage === 1}
 			>
 				<Ionicons name="chevron-back" size={18} color={currentPage === 1 ? '#94a3b8' : '#0f172a'} />
@@ -45,7 +32,7 @@ export function Pagination({limit, itemCount, totalCount, onPageChange}: Paginat
 
 			<TouchableOpacity
 				style={[styles.button, !hasNextPage && styles.disabledButton]}
-				onPress={() => hasNextPage && handlePageChange(currentPage + 1)}
+				onPress={() => hasNextPage && onPageChange(currentPage + 1)}
 				disabled={!hasNextPage}
 			>
 				<Ionicons name="chevron-forward" size={18} color={!hasNextPage ? '#94a3b8' : '#0f172a'} />

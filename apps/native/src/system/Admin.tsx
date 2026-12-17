@@ -1,6 +1,6 @@
 import {StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -15,7 +15,7 @@ export function Admin() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	const draftCount = data?.pointOfInterestsDraft ?? 0;
 	const pendingReviewsCount = data?.pendingReviews ?? 0;

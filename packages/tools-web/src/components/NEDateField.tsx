@@ -1,6 +1,6 @@
 import {useState, useEffect} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet, Modal, Pressable} from 'react-native';
-import {DropdownField} from './DropdownField';
+import {NEDropdownField} from './NEDropdownField';
 
 interface Props<T extends string> {
 	fieldName: T;
@@ -13,7 +13,7 @@ interface Props<T extends string> {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export function DateField<T extends string>({fieldName, label, value, updateField, error, loading}: Props<T>) {
+export function NEDateField<T extends string>({fieldName, label, value, updateField, error, loading}: Props<T>) {
 	const [showPicker, setShowPicker] = useState(false);
 
 	const initialDate = value || new Date();
@@ -83,7 +83,7 @@ export function DateField<T extends string>({fieldName, label, value, updateFiel
 
 						<View style={styles.pickersRow}>
 							<View style={{flex: 2}}>
-								<DropdownField
+								<NEDropdownField
 									fieldName="month"
 									label="Month"
 									value={selectedMonth}
@@ -92,7 +92,7 @@ export function DateField<T extends string>({fieldName, label, value, updateFiel
 								/>
 							</View>
 							<View style={{flex: 1}}>
-								<DropdownField
+								<NEDropdownField
 									fieldName="day"
 									label="Day"
 									value={Math.min(selectedDay, daysInMonth)}
@@ -101,7 +101,7 @@ export function DateField<T extends string>({fieldName, label, value, updateFiel
 								/>
 							</View>
 							<View style={{flex: 1.5}}>
-								<DropdownField
+								<NEDropdownField
 									fieldName="year"
 									label="Year"
 									value={selectedYear}

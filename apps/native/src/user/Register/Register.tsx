@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {View, Text, TextInput, Pressable, Switch, ScrollView} from 'react-native';
 import {Link, router} from 'expo-router';
-import {DateField, DropdownField, FormField, CaptchaField} from '@northernexplorer/tools-web';
+import {NEDateField, NEDropdownField, NEFormField, NECaptchaField} from '@northernexplorer/tools-web';
 import {GenderEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -115,7 +115,7 @@ export function Register() {
 				pointerEvents="none"
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="firstName"
 				label="First Name"
 				placeholder="First Name"
@@ -125,7 +125,7 @@ export function Register() {
 				loading={loading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="lastName"
 				label="Last Name"
 				placeholder="Last Name"
@@ -135,7 +135,7 @@ export function Register() {
 				loading={loading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="username"
 				label="Username"
 				placeholder="Username"
@@ -145,7 +145,7 @@ export function Register() {
 				loading={loading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="email"
 				label="Email Address"
 				placeholder="Email Address"
@@ -155,7 +155,7 @@ export function Register() {
 				loading={loading}
 			/>
 
-			<DateField
+			<NEDateField
 				fieldName="birthday"
 				label="Birthday"
 				value={formData.birthday}
@@ -164,7 +164,7 @@ export function Register() {
 				loading={loading}
 			/>
 
-			<DropdownField
+			<NEDropdownField
 				fieldName="gender"
 				label="Gender"
 				value={formData.gender}
@@ -174,7 +174,7 @@ export function Register() {
 				loading={loading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="password"
 				label="Password"
 				placeholder="Password"
@@ -185,7 +185,7 @@ export function Register() {
 				secureTextEntry
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="confirmPassword"
 				label="Confirm Password"
 				placeholder="Confirm Password"
@@ -196,7 +196,7 @@ export function Register() {
 				secureTextEntry
 			/>
 
-			<CaptchaField
+			<NECaptchaField
 				fieldName="captchaAnswer"
 				label="Security Verification"
 				placeholder="Enter the code above"
