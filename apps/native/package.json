@@ -54,6 +54,7 @@
 		"use-supercluster": "^1.2.0"
 	},
 	"devDependencies": {
+		"@types/node": "^22.20.8",
 		"@types/react": "~19.3.0"
 	}
 }

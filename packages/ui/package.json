@@ -17,10 +17,13 @@
 	"scripts": {
 		"build": "tsc",
 		"clean": "rm -rf dist node_modules/.cache",
-		"test.deps": "depcheck --specials=typescript"
+		"test.deps": "depcheck --specials=typescript --ignore-dirs=dist"
 	},
 	"dependencies": {
 		"@northernexplorer/tools": "*",
 		"expo-image-picker": "^57.0.16"
+	},
+	"devDependencies": {
+		"@types/node": "^22.20.8"
 	}
 }

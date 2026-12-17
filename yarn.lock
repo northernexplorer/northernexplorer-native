@@ -3032,6 +3032,7 @@ __metadata:
   resolution: "@northernexplorer/ui@workspace:packages/ui"
   dependencies:
     "@northernexplorer/tools": "npm:*"
+    "@types/node": "npm:^22.20.8"
     expo-image-picker: "npm:^57.0.16"
   peerDependencies:
     "@expo/vector-icons": "*"
@@ -9666,6 +9667,7 @@ __metadata:
     "@react-native-async-storage/async-storage": "npm:2.2.0"
     "@react-native-community/netinfo": "npm:12.0.1"
     "@reduxjs/toolkit": "npm:^2.12.0"
+    "@types/node": "npm:^22.20.8"
     "@types/react": "npm:~19.3.0"
     expo: "npm:~58.1.4"
     expo-build-properties: "npm:~58.0.12"
