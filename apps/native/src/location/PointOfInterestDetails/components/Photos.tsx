@@ -3,7 +3,7 @@ import {Platform, Pressable, StyleSheet, Text, View, LayoutChangeEvent, Dimensio
 import {Ionicons} from '@expo/vector-icons';
 import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
 import {Link} from 'expo-router';
-import {formatDate, getImageUrl, NEImageView as ImageView} from '@northernexplorer/tools-web';
+import {formatDate, getImageUrl, NEImageView} from '@northernexplorer/tools-web';
 import {PhotoUploadCard} from './PhotoUploadCard';
 import {PhotoGridItem} from './PhotoGridItem';
 import {PhotoPreviewModal} from './PhotoPreviewModal';
@@ -237,7 +237,7 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 											{group.images.map(image => (
 												<View key={image.id} style={styles.photoContainer}>
 													<Pressable onPress={() => setSelectedImageId(image.id)}>
-														<ImageView
+														<NEImageView
 															source={{
 																uri: getImageUrl({
 																	path: image.url,

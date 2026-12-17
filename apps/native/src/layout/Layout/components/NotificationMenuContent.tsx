@@ -1,6 +1,6 @@
 import {Href, useRouter} from 'expo-router';
 import {ScrollView, Text} from 'react-native';
-import {NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {styles} from '~/layout/Layout/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -33,7 +33,7 @@ export function NotificationMenuContent({onClose}: {onClose: () => void}) {
 		router.push(link as Href);
 	};
 
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	return data.items.length > 0 ? (
 		<ScrollView style={{maxHeight: 280}}>

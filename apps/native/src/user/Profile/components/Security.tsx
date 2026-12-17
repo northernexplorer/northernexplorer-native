@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Link} from 'expo-router';
-import {NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -36,7 +36,7 @@ export function Security({username}: Props) {
 	});
 	const {mutate} = useApiMutation('user', 'SessionController', 'deleteById');
 
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	const handleSubmit = async (sessionId: string) => {
 		const response = await mutate({sessionId});

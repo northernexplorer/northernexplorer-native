@@ -1,7 +1,7 @@
 import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Column, NESpinner as Spinner, NETable as Table} from '@northernexplorer/tools-web';
+import {Column, NESpinner, NETable} from '@northernexplorer/tools-web';
 import {Pagination} from '~/core/Pagination';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -25,7 +25,7 @@ export function PendingReviews() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	type ReviewItem = NonNullable<typeof reviews>[number];
 
@@ -94,7 +94,7 @@ export function PendingReviews() {
 
 	return (
 		<View style={styles.container}>
-			<Table
+			<NETable
 				data={reviews}
 				columns={columns}
 				keyExtractor={review => review.id}

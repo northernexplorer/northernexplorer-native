@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import {Text, View} from 'react-native';
 import {Link} from 'expo-router';
-import {NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {ArticleHeadingType} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -31,7 +31,7 @@ export function Support() {
 		return [...groups.values()];
 	}, [data]);
 
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	return (
 		<View style={styles.container}>

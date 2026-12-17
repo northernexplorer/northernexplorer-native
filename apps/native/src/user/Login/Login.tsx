@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {View, Text, Pressable, Switch, ScrollView} from 'react-native';
 import {Link, Redirect} from 'expo-router';
 import {useDispatch} from 'react-redux';
-import {NEFormField as FormField} from '@northernexplorer/tools-web';
+import {NEFormField} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {setAuthentication} from '~/user/state/authentication/authenticationSlice';
@@ -67,7 +67,7 @@ export function Login() {
 
 	return (
 		<ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-			<FormField
+			<NEFormField
 				fieldName="username"
 				label="Username or Email"
 				placeholder="Username or Email"
@@ -80,7 +80,7 @@ export function Login() {
 				importantForAutofill="yes"
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="password"
 				label="Password"
 				placeholder="Password"

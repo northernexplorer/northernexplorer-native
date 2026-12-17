@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {View, Text, TextInput, Pressable, ScrollView} from 'react-native';
-import {NEFormField as FormField, NETextAreaField as TextAreaField, NECaptchaField as CaptchaField} from '@northernexplorer/tools-web';
+import {NEFormField, NETextAreaField, NECaptchaField} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -108,7 +108,7 @@ export function Contact() {
 				</View>
 			)}
 
-			<FormField
+			<NEFormField
 				fieldName="name"
 				label="Name"
 				placeholder="Your Name"
@@ -118,7 +118,7 @@ export function Contact() {
 				loading={loading}
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="email"
 				label="Email Address"
 				placeholder="your.email@example.com"
@@ -130,7 +130,7 @@ export function Contact() {
 				autoCapitalize="none"
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="subject"
 				label="Subject"
 				placeholder="Subject"
@@ -140,7 +140,7 @@ export function Contact() {
 				loading={loading}
 			/>
 
-			<TextAreaField
+			<NETextAreaField
 				fieldName="message"
 				label="Message"
 				placeholder="Write your message here..."
@@ -151,7 +151,7 @@ export function Contact() {
 				numberOfLines={5}
 			/>
 
-			<CaptchaField
+			<NECaptchaField
 				fieldName="captchaAnswer"
 				label="Security Verification"
 				placeholder="Enter the code above"

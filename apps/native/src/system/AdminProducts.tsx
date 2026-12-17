@@ -1,6 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {Column, NESpinner as Spinner, NETable as Table} from '@northernexplorer/tools-web';
+import {Column, NESpinner, NETable} from '@northernexplorer/tools-web';
 import {ProductType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -15,7 +15,7 @@ export function AdminProducts() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (loading && !data && !isOffline) return <Spinner />;
+	if (loading && !data && !isOffline) return <NESpinner />;
 
 	const columns: Column<ProductType>[] = [
 		{key: 'name', title: 'Product', flex: 3},
@@ -33,7 +33,7 @@ export function AdminProducts() {
 		<View style={styles.container}>
 			{isOffline && <Text style={styles.message}>Offline. Products may be out of date.</Text>}
 			{data ? (
-				<Table
+				<NETable
 					data={data}
 					columns={columns}
 					keyExtractor={product => product.id}

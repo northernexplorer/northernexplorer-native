@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import {View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEDropdownField as DropdownField, NEFormField as FormField} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormField} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -77,7 +77,7 @@ export function OrganizationAdd() {
 			</Text>
 
 			<View style={styles.card}>
-				<FormField
+				<NEFormField
 					label="Organization Name"
 					value={name}
 					updateField={(_, val) => {
@@ -100,7 +100,7 @@ export function OrganizationAdd() {
 					disabled={loading}
 				/>
 
-				<DropdownField<'regions', string>
+				<NEDropdownField<'regions', string>
 					fieldName="regions"
 					label="Associated Regions (Optional)"
 					value={selectedRegionIds}

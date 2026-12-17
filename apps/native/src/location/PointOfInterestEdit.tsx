@@ -2,15 +2,15 @@ import {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, router, useLocalSearchParams} from 'expo-router';
 import {
-	NECoordinateField as CoordinateField,
-	NEDropdownField as DropdownField,
-	NEFormActions as FormActions,
-	NEFormattedTextAreaField as FormattedTextAreaField,
-	NEFormField as FormField,
+	NECoordinateField,
+	NEDropdownField,
+	NEFormActions,
+	NEFormattedTextAreaField,
+	NEFormField,
 	getImageUrl,
 	getUrlSafeString,
-	NEImageView as ImageView,
-	NESpinner as Spinner,
+	NEImageView,
+	NESpinner,
 } from '@northernexplorer/tools-web';
 import {
 	PointOfInterestEditType,
@@ -112,7 +112,7 @@ export function PointOfInterestEdit() {
 	}, [data]);
 
 	if (!authentication) return <Redirect href="/user/login" />;
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	const updateField = <K extends FormKeys>(name: K, value: FormState[K]) => {
 		setForm(prev => {
@@ -241,7 +241,7 @@ export function PointOfInterestEdit() {
 	return (
 		<ScrollView style={formStyles.container} contentContainerStyle={formStyles.contentContainer}>
 			<View style={styles.bannerContainer}>
-				<ImageView
+				<NEImageView
 					source={{
 						uri: getImageUrl({
 							path: data.image.url,
@@ -275,7 +275,7 @@ export function PointOfInterestEdit() {
 				)}
 
 				<View style={formStyles.formGroup}>
-					<FormField
+					<NEFormField
 						fieldName="name"
 						label="Site Name"
 						placeholder="Enter site name"
@@ -286,7 +286,7 @@ export function PointOfInterestEdit() {
 					/>
 
 					{isAdmin && (
-						<FormField
+						<NEFormField
 							fieldName="image"
 							label="Image Id"
 							placeholder="Id of image"
@@ -328,7 +328,7 @@ export function PointOfInterestEdit() {
 						error={errors.organizationId}
 					/>
 
-					<CoordinateField
+					<NECoordinateField
 						latFieldName="lat"
 						lonFieldName="lon"
 						latValue={form.lat}
@@ -340,7 +340,7 @@ export function PointOfInterestEdit() {
 						mapComponent={CoordinateMap}
 					/>
 
-					<FormField
+					<NEFormField
 						fieldName="establishedYear"
 						label="Established Year"
 						placeholder="e.g. 1784"
@@ -350,7 +350,7 @@ export function PointOfInterestEdit() {
 						loading={mutationLoading}
 					/>
 
-					<FormattedTextAreaField
+					<NEFormattedTextAreaField
 						fieldName="description"
 						label="Description"
 						placeholder="Enter site history and details..."
@@ -369,7 +369,7 @@ export function PointOfInterestEdit() {
 					</View>
 					{isAdmin && (
 						<View style={formStyles.halfWidth}>
-							<DropdownField
+							<NEDropdownField
 								fieldName="status"
 								label="Status"
 								value={form.status}
@@ -385,7 +385,7 @@ export function PointOfInterestEdit() {
 				{isAdmin && form.status === PublishStatusEnum.Rejected && (
 					<View style={formStyles.row}>
 						<View style={{flex: 1}}>
-							<DropdownField
+							<NEDropdownField
 								fieldName="rejectionReason"
 								label="Rejection Reason"
 								value={form.rejectionReason}
@@ -398,7 +398,7 @@ export function PointOfInterestEdit() {
 					</View>
 				)}
 
-				<FormActions
+				<NEFormActions
 					onCancel={() =>
 						router.push({
 							pathname: '/[country]/[region]/[name]/[id]',

@@ -1,7 +1,7 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {PointOfInterestType} from '@northernexplorer/types';
-import {NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {PointOfInterestPreviewWidget} from '~/layout/Home/components/PointOfInterestPreviewWidget';
 import {useApiFetch} from '~/core/useApiFetch';
 
@@ -29,7 +29,7 @@ export function NearbyDestinations({currentPoiId, site}: Props) {
 			</View>
 			{loading ? (
 				<View style={styles.loading}>
-					<Spinner />
+					<NESpinner />
 				</View>
 			) : recommendations.length > 0 ? (
 				<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.list}>

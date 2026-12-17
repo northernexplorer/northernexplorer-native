@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
-import {formatDate, NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {formatDate, NESpinner} from '@northernexplorer/tools-web';
 import {showEditRolesForm} from './EditRolesForm';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -19,7 +19,7 @@ export function ProfileDetails({username}: Props) {
 	const {data, loading, refetch} = useApiFetch('user', 'UserController', 'getByUsername', {
 		username,
 	});
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 	return (
 		<ProfileSection title="Personal information" description="Profile and account information.">
 			<ProfileField label="First Name" value={data.firstName} />

@@ -1,6 +1,6 @@
 import {View, Text, StyleSheet, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {getWeatherIcon} from '~/layout/Layout/getWeatherIcon';
 import {useWeather, useWeatherWarnings} from '~/environment/state/weather';
 import {WeatherWarningsWidget} from '~/layout/Home/components/WeatherWarningsWidget';
@@ -13,7 +13,7 @@ export function Weather() {
 		return (
 			<View style={styles.container}>
 				<View style={styles.centerContainer}>
-					<Spinner />
+					<NESpinner />
 				</View>
 			</View>
 		);

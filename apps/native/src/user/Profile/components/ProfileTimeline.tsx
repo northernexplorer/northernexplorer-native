@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {useMemo, useState} from 'react';
-import {formatDate, getImageUrl, getUrlSafeString, NEImageView as ImageView, NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {formatDate, getImageUrl, getUrlSafeString, NEImageView, NESpinner} from '@northernexplorer/tools-web';
 import {Pagination} from '~/core/Pagination';
 import {Ionicons} from '@expo/vector-icons';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -72,7 +72,7 @@ export function ProfileTimeline({username}: Props) {
 		return groups;
 	}, [events]);
 
-	if (loading || !events) return <Spinner />;
+	if (loading || !events) return <NESpinner />;
 
 	if (events.length === 0) {
 		return (
@@ -156,7 +156,7 @@ export function ProfileTimeline({username}: Props) {
 																	setSelectedImageIndex(imgIdx);
 																}}
 															>
-																<ImageView
+																<NEImageView
 																	source={{
 																		uri: getImageUrl({
 																			path: item.image.url,

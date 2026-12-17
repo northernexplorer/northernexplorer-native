@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {formatMoney, NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {formatMoney, NESpinner} from '@northernexplorer/tools-web';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
@@ -18,7 +18,7 @@ export function Subscription({username}: Props) {
 		username,
 	});
 
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	return (
 		<ProfileSection title="Membership" description="Your current subscription and renewal information.">

@@ -1,6 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect} from 'expo-router';
-import {Column, NESpinner as Spinner, NETable as Table} from '@northernexplorer/tools-web';
+import {Column, NESpinner, NETable} from '@northernexplorer/tools-web';
 import {DiscountCodeType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -14,7 +14,7 @@ export function AdminDiscountCodes() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
-	if (loading && !data && !isOffline) return <Spinner />;
+	if (loading && !data && !isOffline) return <NESpinner />;
 
 	const columns: Column<DiscountCodeType>[] = [
 		{key: 'code', title: 'Code', flex: 3},
@@ -27,7 +27,7 @@ export function AdminDiscountCodes() {
 		<View style={styles.container}>
 			{isOffline && <Text style={styles.message}>Offline. Discount codes may be out of date.</Text>}
 			{data ? (
-				<Table data={data} columns={columns} keyExtractor={discount => discount.id} emptyText="No discount codes found." />
+				<NETable data={data} columns={columns} keyExtractor={discount => discount.id} emptyText="No discount codes found." />
 			) : (
 				<TouchableOpacity onPress={refetch} accessibilityRole="button">
 					<Text style={styles.message}>Retry</Text>

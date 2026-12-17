@@ -1,6 +1,6 @@
 import {Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import {formatDate, NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {formatDate, NESpinner} from '@northernexplorer/tools-web';
 import {Markdown} from '~/layout/Layout';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -11,7 +11,7 @@ export function NewsDetails() {
 	const {data, loading} = useApiFetch('system', 'ArticleController', 'getNewsByUrl', {url});
 	useBrowserTitle(data?.url === url ? data.title : undefined, getBrowserTitleFromSlug(url, 'Article'));
 
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	return (
 		<View>

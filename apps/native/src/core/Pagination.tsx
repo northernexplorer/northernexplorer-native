@@ -1,5 +1,5 @@
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import {NEPagination as ControlledPagination} from '@northernexplorer/tools-web';
+import {NEPagination} from '@northernexplorer/tools-web';
 
 type PaginationProps = {
 	limit: number;
@@ -24,6 +24,6 @@ export function Pagination({limit, itemCount, totalCount, onPageChange}: Paginat
 	};
 
 	return (
-		<ControlledPagination limit={limit} itemCount={itemCount} totalCount={totalCount} currentPage={currentPage} onPageChange={handlePageChange} />
+		<NEPagination limit={limit} itemCount={itemCount} totalCount={totalCount} currentPage={currentPage} onPageChange={handlePageChange} />
 	);
 }

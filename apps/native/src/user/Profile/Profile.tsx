@@ -1,5 +1,5 @@
 import {Ionicons} from '@expo/vector-icons';
-import {NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
@@ -52,7 +52,7 @@ export function Profile() {
 		router.setParams({username, tab: newTab});
 	};
 
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	return (
 		<View style={styles.container}>

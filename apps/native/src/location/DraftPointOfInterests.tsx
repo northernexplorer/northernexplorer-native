@@ -1,7 +1,7 @@
 import {View, Text, StyleSheet} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {getUrlSafeString, NESpinner as Spinner, Column, NETable as Table, NEImageView as ImageView, getImageUrl} from '@northernexplorer/tools-web';
+import {getUrlSafeString, NESpinner, Column, NETable, NEImageView, getImageUrl} from '@northernexplorer/tools-web';
 import {Pagination} from '~/core/Pagination';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -26,7 +26,7 @@ export function DraftPointOfInterests() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading) return <Spinner />;
+	if (loading) return <NESpinner />;
 
 	type SiteItem = NonNullable<typeof sites>[number];
 	const columns: Column<SiteItem>[] = [
@@ -35,7 +35,7 @@ export function DraftPointOfInterests() {
 			title: '',
 			width: 50,
 			render: site => (
-				<ImageView
+				<NEImageView
 					source={{
 						uri: getImageUrl({
 							path: site.image.url,
@@ -94,7 +94,7 @@ export function DraftPointOfInterests() {
 
 	return (
 		<View style={styles.container}>
-			<Table
+			<NETable
 				data={sites}
 				columns={columns}
 				keyExtractor={site => site.id}

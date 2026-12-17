@@ -1,6 +1,6 @@
 import {View, Text, Animated, StyleSheet} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {NENoticeCard as NoticeCard} from '@northernexplorer/tools-web';
+import {NENoticeCard} from '@northernexplorer/tools-web';
 import {usePermissions} from '~/user/state/subscription';
 import {useCompass} from '~/location/hooks/useCompass';
 
@@ -12,7 +12,7 @@ export function Compass() {
 
 	if (!canUseCompass)
 		return (
-			<NoticeCard
+			<NENoticeCard
 				title="Pro Feature"
 				subtitle="This feature is not available on your current plan. Upgrade your subscription level to unlock access."
 			/>

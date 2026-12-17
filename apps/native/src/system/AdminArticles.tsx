@@ -1,6 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {Column, formatDate, NESpinner as Spinner, NETable as Table} from '@northernexplorer/tools-web';
+import {Column, formatDate, NESpinner, NETable} from '@northernexplorer/tools-web';
 import {Pagination} from '~/core/Pagination';
 import {AdminArticleListItemType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -18,7 +18,7 @@ export function AdminArticles() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;
-	if (loading && !data) return <Spinner />;
+	if (loading && !data) return <NESpinner />;
 
 	const columns: Column<AdminArticleListItemType>[] = [
 		{
@@ -62,7 +62,7 @@ export function AdminArticles() {
 
 	return (
 		<View style={styles.container}>
-			<Table
+			<NETable
 				data={data?.items ?? []}
 				columns={columns}
 				keyExtractor={article => article.id}

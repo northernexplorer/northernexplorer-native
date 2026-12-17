@@ -2,7 +2,7 @@ import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'r
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
-import {NERadioOptions as RadioOptions, NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NERadioOptions, NESpinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -123,7 +123,7 @@ export function Cart() {
 		);
 	}
 
-	if (cartLoading || (!isCurrentCart && !cartError && !isOffline)) return <Spinner />;
+	if (cartLoading || (!isCurrentCart && !cartError && !isOffline)) return <NESpinner />;
 
 	if (!isCurrentCart) {
 		return (
@@ -310,7 +310,7 @@ export function Cart() {
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Payment option</Text>
-				<RadioOptions
+				<NERadioOptions
 					options={[{label: 'E-transfer', value: 'E_TRANSFER'}]}
 					value={paymentMethod}
 					onChange={setPaymentMethod}

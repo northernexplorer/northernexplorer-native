@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField as FormField} from '@northernexplorer/tools-web';
+import {NEFormField} from '@northernexplorer/tools-web';
 import {EntranceCostEnum, ReviewRatingEnum, ReviewSummary, ReviewType, SiteConditionEnum, SiteDifficultyEnum} from '@northernexplorer/types';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {CONDITION_OPTIONS, COST_OPTIONS, DIFFICULTY_GROUPS, DifficultyCategory, RATING_MAPPING} from './reviewOptions';
@@ -313,7 +313,7 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 			{/* Description Field */}
 			<View style={cardStyles.fieldWrapper}>
 				<Text style={cardStyles.sectionLabel}>Written Review</Text>
-				<FormField
+				<NEFormField
 					fieldName="description"
 					placeholder="Share details about access, trail conditions, or recommendations..."
 					value={formData.description}

@@ -2,7 +2,7 @@ import {StyleSheet, Text, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
-import {NESwitchField as SwitchField} from '@northernexplorer/tools-web';
+import {NESwitchField} from '@northernexplorer/tools-web';
 import {setShowDrafts} from '~/location/state/map/mapSlice';
 import {useMap} from '~/location/state/map/useMap';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -22,7 +22,7 @@ export function AdminSettings({description}: {description: string}) {
 				<MaterialCommunityIcons name="shield-outline" size={16} color="#f59e0b" />
 				<Text style={styles.adminTitle}>Admin Options</Text>
 			</View>
-			<SwitchField
+			<NESwitchField
 				fieldName="showDrafts"
 				label="Show Draft Sites"
 				description={description}

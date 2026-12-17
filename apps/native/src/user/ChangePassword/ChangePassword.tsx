@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Pressable, Text, ScrollView} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
-import {NEFormField as FormField} from '@northernexplorer/tools-web';
+import {NEFormField} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -70,7 +70,7 @@ export function ChangePassword() {
 
 	return (
 		<ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-			<FormField
+			<NEFormField
 				fieldName="currentPassword"
 				label="Current Password"
 				placeholder="Current Password"
@@ -81,7 +81,7 @@ export function ChangePassword() {
 				secureTextEntry
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="newPassword"
 				label="New Password"
 				placeholder="New Password"
@@ -92,7 +92,7 @@ export function ChangePassword() {
 				secureTextEntry
 			/>
 
-			<FormField
+			<NEFormField
 				fieldName="confirmPassword"
 				label="Confirm New Password"
 				placeholder="Confirm New Password"

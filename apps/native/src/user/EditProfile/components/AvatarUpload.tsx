@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {AvatarHeaderType, FileUpload, UploadImageFileInput} from '@northernexplorer/types';
-import {getImageUrl, NEImageUpload as ImageUpload} from '@northernexplorer/tools-web';
+import {getImageUrl, NEImageUpload} from '@northernexplorer/tools-web';
 import {useApiMutation} from '~/core/useApiMutation';
 import {config} from '~/config';
 import {updateCachedAvatar} from '~/user/state/avatar/avatarSlice';
@@ -126,7 +126,7 @@ export function AvatarUpload({username, initialAvatar, onAvatarChange}: Props) {
 			</View>
 
 			<View style={styles.buttonsContainer}>
-				<ImageUpload
+				<NEImageUpload
 					fieldName="avatar"
 					label=""
 					value={[]}

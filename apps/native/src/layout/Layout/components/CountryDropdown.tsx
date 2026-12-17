@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {NEDropdownField as DropdownField} from '@northernexplorer/tools-web';
+import {NEDropdownField} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 
 interface ComponentProps<T extends string> {
@@ -32,7 +32,7 @@ export function CountryDropdown<T extends string>({
 	}, [data]);
 
 	return (
-		<DropdownField
+		<NEDropdownField
 			fieldName={fieldName}
 			label={label}
 			value={value}

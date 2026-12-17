@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEDropdownField as DropdownField, NEFormField as FormField, NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -160,13 +160,13 @@ export function OrganizationEdit() {
 
 				{fetchingOrg && selectedOrgId ? (
 					<View style={styles.loadingContainer}>
-						<Spinner />
+						<NESpinner />
 					</View>
 				) : (
 					selectedOrgId && (
 						<View>
 							<Text style={styles.sectionHeader}>Edit Details</Text>
-							<FormField
+							<NEFormField
 								label="Organization Name"
 								value={name}
 								updateField={(_, val) => {
@@ -189,7 +189,7 @@ export function OrganizationEdit() {
 								disabled={mutationLoading}
 							/>
 
-							<DropdownField<'regions', string>
+							<NEDropdownField<'regions', string>
 								fieldName="regions"
 								label="Associated Regions (Optional)"
 								value={selectedRegionIds}

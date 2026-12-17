@@ -1,6 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
 import {Href, useLocalSearchParams, useRouter} from 'expo-router';
-import {NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/tools-web';
 import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -38,7 +38,7 @@ export function Notifications() {
 		router.push(link as Href);
 	};
 
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	return (
 		<View style={styles.container}>

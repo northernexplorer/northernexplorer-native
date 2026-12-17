@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
 import Purchases from 'react-native-purchases';
-import {formatMoney, NESpinner as Spinner} from '@northernexplorer/tools-web';
+import {formatMoney, NESpinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -48,11 +48,11 @@ export function ChangeSubscription() {
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isOwner && !isAdmin) return <Redirect href={`/user/${username}`} />;
-	if (subscriptionLoading || !subscriptionData) return <Spinner />;
+	if (subscriptionLoading || !subscriptionData) return <NESpinner />;
 
 	const canChangeLevelAsAdmin = isAdmin;
 	if (!isOwner && !canChangeLevelAsAdmin) return <Redirect href={`/user/${username}?tab=subscription`} />;
-	if (loading || !data) return <Spinner />;
+	if (loading || !data) return <NESpinner />;
 
 	const currentPlanId = subscriptionData.subscriptionLevel.id;
 	const visiblePlans = data.filter(plan => canChangeLevelAsAdmin || plan.enabled);

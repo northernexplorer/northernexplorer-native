@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {NEDropdownField as DropdownField, NEFormActions as FormActions, NEFormField as FormField} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormActions, NEFormField} from '@northernexplorer/tools-web';
 import {RateTypeEnum, RolesEnum} from '@northernexplorer/types';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -56,7 +56,7 @@ export function AdminRateCreate() {
 			<Text style={styles.heading}>Add Rate</Text>
 			{isOffline && <Text style={styles.message}>Offline. Reconnect to save changes.</Text>}
 			<View style={styles.formGroup}>
-				<DropdownField
+				<NEDropdownField
 					fieldName="type"
 					label="Type"
 					value={values.type}
@@ -65,7 +65,7 @@ export function AdminRateCreate() {
 					error={errors.type}
 					loading={loading}
 				/>
-				<FormField
+				<NEFormField
 					fieldName="rate"
 					label="Rate"
 					placeholder="e.g. 30 or 0.05"
@@ -75,7 +75,7 @@ export function AdminRateCreate() {
 					loading={loading}
 					keyboardType="decimal-pad"
 				/>
-				<FormField
+				<NEFormField
 					fieldName="effectiveDate"
 					label="Effective date"
 					placeholder="YYYY-MM-DD"
@@ -85,7 +85,7 @@ export function AdminRateCreate() {
 					loading={loading}
 				/>
 			</View>
-			<FormActions
+			<NEFormActions
 				onCancel={() => router.push('/admin/rates')}
 				onSubmit={handleSubmit}
 				loading={loading}
