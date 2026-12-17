@@ -14,3 +14,7 @@
 
 - Never create new instances of the entityManager in controllers.
 - Do not call this.getEntityManager in repositories when you can just use this.find, or this .findone.
+
+# Junie
+
+- Never use subagents

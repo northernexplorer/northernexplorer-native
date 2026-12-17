@@ -2,7 +2,7 @@ import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'r
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
-import {NERadioOptions, NESpinner} from '@northernexplorer/tools-web';
+import {NERadioOptions, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';

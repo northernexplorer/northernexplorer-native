@@ -1,7 +1,7 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {PointOfInterestType} from '@northernexplorer/types';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {PointOfInterestPreviewWidget} from '~/layout/Home/components/PointOfInterestPreviewWidget';
 import {useApiFetch} from '~/core/useApiFetch';
 

@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField} from '@northernexplorer/tools-web';
+import {NEFormField} from '@northernexplorer/ui';
 import {EntranceCostEnum, ReviewRatingEnum, ReviewSummary, ReviewType, SiteConditionEnum, SiteDifficultyEnum} from '@northernexplorer/types';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {CONDITION_OPTIONS, COST_OPTIONS, DIFFICULTY_GROUPS, DifficultyCategory, RATING_MAPPING} from './reviewOptions';

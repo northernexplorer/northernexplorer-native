@@ -1,7 +1,7 @@
 import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {useState} from 'react';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';

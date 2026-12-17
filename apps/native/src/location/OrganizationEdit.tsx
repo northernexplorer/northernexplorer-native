@@ -2,7 +2,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/tools-web';
+import {NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';

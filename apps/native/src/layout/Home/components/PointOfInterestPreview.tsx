@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
 import {Image, StyleSheet, Text, View} from 'react-native';
-import {calculateHaversineDistance, getImageUrl} from '@northernexplorer/tools-web';
+import {calculateHaversineDistance, getImageUrl} from '@northernexplorer/tools';
 import {Ionicons} from '@expo/vector-icons';
 import {ImageHeaderType} from '@northernexplorer/types';
 import {styles as globalStyles} from '~/layout/Home/styles';

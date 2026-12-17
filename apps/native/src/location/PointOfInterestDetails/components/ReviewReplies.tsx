@@ -1,6 +1,6 @@
 import {Ionicons} from '@expo/vector-icons';
 import {ReviewReplyType} from '@northernexplorer/types';
-import {formatDate, formatName} from '@northernexplorer/tools-web';
+import {formatDate, formatName} from '@northernexplorer/tools';
 import {Link, useRouter} from 'expo-router';
 import {ComponentRef, useContext, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';

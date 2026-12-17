@@ -1,5 +1,5 @@
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import {NEPagination} from '@northernexplorer/tools-web';
+import {NEPagination} from '@northernexplorer/ui';
 
 type PaginationProps = {
 	limit: number;

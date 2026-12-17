@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {View, Text, Pressable, Switch, ScrollView} from 'react-native';
 import {Link, Redirect} from 'expo-router';
 import {useDispatch} from 'react-redux';
-import {NEFormField} from '@northernexplorer/tools-web';
+import {NEFormField} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {setAuthentication} from '~/user/state/authentication/authenticationSlice';

@@ -1,7 +1,7 @@
 import {Dispatch, SetStateAction, CSSProperties} from 'react';
 import {Marker} from 'react-map-gl/maplibre';
 import {ImageHeaderType, PointOfInterestType, SiteDifficultyEnum} from '@northernexplorer/types';
-import {getImageUrl} from '@northernexplorer/tools-web';
+import {getImageUrl} from '@northernexplorer/tools';
 import {config} from '~/config';
 import {hasSiteDifficultyAccess} from '~/location/lib/siteDifficulty';
 

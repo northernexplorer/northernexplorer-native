@@ -1,5 +1,3 @@
-import {Linking, Platform} from 'react-native';
-
 export interface OpenDirectionsOptions {
 	lat: number | string;
 	lon: number | string;
@@ -15,6 +13,7 @@ export async function openDirections(
 	lonArg?: number | string,
 	labelArg?: string,
 ): Promise<void> {
+	const {Linking, Platform} = await import('react-native');
 	let lat: number | string;
 	let lon: number | string;
 	let label: string | undefined;

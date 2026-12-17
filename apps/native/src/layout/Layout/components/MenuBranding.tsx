@@ -1,6 +1,6 @@
 import {Link} from 'expo-router';
 import {Pressable, Text, View} from 'react-native';
-import {NEImageView} from '@northernexplorer/tools-web';
+import {NEImageView} from '@northernexplorer/ui';
 import logo from '../../../../assets/images/logo.png';
 import {styles} from '~/layout/Layout/styles';
 

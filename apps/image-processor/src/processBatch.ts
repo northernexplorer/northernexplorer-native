@@ -1,7 +1,7 @@
 import {Readable} from 'stream';
 import {MikroORM, RequestContext} from '@mikro-orm/core';
 import {PostgreSqlDriver} from '@mikro-orm/postgresql';
-import {SpacesManagementService} from '@northernexplorer/tools-server';
+import {SpacesManagementService} from '@northernexplorer/tools';
 import {Avatar, Image} from '@northernexplorer/domain';
 import {streamToBuffer} from './lib/streamToBuffer';
 import {detectImageFileType} from './lib/detectImageFileType';

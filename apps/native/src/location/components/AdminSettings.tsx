@@ -2,7 +2,7 @@ import {StyleSheet, Text, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
-import {NESwitchField} from '@northernexplorer/tools-web';
+import {NESwitchField} from '@northernexplorer/ui';
 import {setShowDrafts} from '~/location/state/map/mapSlice';
 import {useMap} from '~/location/state/map/useMap';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';

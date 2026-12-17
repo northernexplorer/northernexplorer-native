@@ -1,6 +1,6 @@
 import {View, Text, StyleSheet, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {getWeatherIcon} from '~/layout/Layout/getWeatherIcon';
 import {useWeather, useWeatherWarnings} from '~/environment/state/weather';
 import {WeatherWarningsWidget} from '~/layout/Home/components/WeatherWarningsWidget';

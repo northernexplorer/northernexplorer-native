@@ -1,6 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {Column, NESpinner, NETable} from '@northernexplorer/tools-web';
+import {Column, NESpinner, NETable} from '@northernexplorer/ui';
 import {ProductType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';

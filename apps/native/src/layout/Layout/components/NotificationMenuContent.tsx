@@ -1,6 +1,6 @@
 import {Href, useRouter} from 'expo-router';
 import {ScrollView, Text} from 'react-native';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {styles} from '~/layout/Layout/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';

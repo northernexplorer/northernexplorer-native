@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
-import {NEDropdownField, NESpinner} from '@northernexplorer/tools-web';
+import {NEDropdownField, NESpinner} from '@northernexplorer/ui';
 import {OrderStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';

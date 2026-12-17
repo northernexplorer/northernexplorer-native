@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {View, Text, TextInput, Pressable, ScrollView} from 'react-native';
-import {NEFormField, NETextAreaField, NECaptchaField} from '@northernexplorer/tools-web';
+import {NEFormField, NETextAreaField, NECaptchaField} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useApiFetch} from '~/core/useApiFetch';
