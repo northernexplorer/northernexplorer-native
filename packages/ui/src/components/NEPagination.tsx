@@ -1,6 +1,6 @@
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {getPaginationState} from './paginationState';
+import {getPaginationState} from '@northernexplorer/tools/helpers';
 
 export type PaginationProps = {
 	limit: number;

@@ -1,7 +1,8 @@
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {formatName, NESpinner} from '@northernexplorer/ui';
+import {NESpinner} from '@northernexplorer/ui';
+import {formatName} from '@northernexplorer/tools/helpers';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';

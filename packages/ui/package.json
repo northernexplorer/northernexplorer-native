@@ -20,6 +20,7 @@
 		"test.deps": "depcheck --specials=typescript"
 	},
 	"dependencies": {
+		"@northernexplorer/tools": "*",
 		"expo-image-picker": "^57.0.16"
 	}
 }

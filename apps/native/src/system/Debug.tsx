@@ -1,6 +1,6 @@
 import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect} from 'expo-router';
-import {formatTime} from '@northernexplorer/ui';
+import {formatTime} from '@northernexplorer/tools/helpers';
 import {RolesEnum} from '@northernexplorer/types';
 import {DebugInfoRow as InfoRow} from './DebugInfoRow';
 import {useApiFetch} from '~/core/useApiFetch';

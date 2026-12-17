@@ -3,7 +3,7 @@ import {Image, StyleSheet, Text, View} from 'react-native';
 import {Marker} from '@maplibre/maplibre-react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {ImageHeaderType, PointOfInterestType, SiteDifficultyEnum} from '@northernexplorer/types';
-import {getImageUrl} from '@northernexplorer/ui';
+import {getImageUrl} from '@northernexplorer/tools/helpers';
 import {config} from '~/config';
 import {hasSiteDifficultyAccess} from '~/location/lib/siteDifficulty';
 

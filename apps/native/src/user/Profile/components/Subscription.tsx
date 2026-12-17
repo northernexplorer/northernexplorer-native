@@ -1,5 +1,6 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {formatMoney, NESpinner} from '@northernexplorer/ui';
+import {NESpinner} from '@northernexplorer/ui';
+import {formatMoney} from '@northernexplorer/tools/helpers';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';

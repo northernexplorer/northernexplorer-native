@@ -3,7 +3,8 @@ import {Platform, Pressable, StyleSheet, Text, View, LayoutChangeEvent, Dimensio
 import {Ionicons} from '@expo/vector-icons';
 import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
 import {Link} from 'expo-router';
-import {formatDate, getImageUrl, NEImageView} from '@northernexplorer/ui';
+import {NEImageView} from '@northernexplorer/ui';
+import {formatDate, getImageUrl} from '@northernexplorer/tools/helpers';
 import {PhotoUploadCard} from './PhotoUploadCard';
 import {PhotoGridItem} from './PhotoGridItem';
 import {PhotoPreviewModal} from './PhotoPreviewModal';

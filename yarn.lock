@@ -3031,6 +3031,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@northernexplorer/ui@workspace:packages/ui"
   dependencies:
+    "@northernexplorer/tools": "npm:*"
     expo-image-picker: "npm:^57.0.16"
   peerDependencies:
     "@expo/vector-icons": "*"
@@ -9659,6 +9660,7 @@ __metadata:
     "@aptabase/react-native": "npm:^0.6.0"
     "@expo/vector-icons": "npm:^15.0.2"
     "@maplibre/maplibre-react-native": "npm:^11.3.10"
+    "@northernexplorer/tools": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@northernexplorer/ui": "npm:*"
     "@react-native-async-storage/async-storage": "npm:2.2.0"

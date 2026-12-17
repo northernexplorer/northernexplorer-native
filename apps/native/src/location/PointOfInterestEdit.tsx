@@ -1,17 +1,8 @@
 import {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, router, useLocalSearchParams} from 'expo-router';
-import {
-	NECoordinateField,
-	NEDropdownField,
-	NEFormActions,
-	NEFormattedTextAreaField,
-	NEFormField,
-	getImageUrl,
-	getUrlSafeString,
-	NEImageView,
-	NESpinner,
-} from '@northernexplorer/ui';
+import {NECoordinateField, NEDropdownField, NEFormActions, NEFormattedTextAreaField, NEFormField, NEImageView, NESpinner} from '@northernexplorer/ui';
+import {getImageUrl, getUrlSafeString} from '@northernexplorer/tools/helpers';
 import {
 	PointOfInterestEditType,
 	PointOfInterestSuggestionCreateType,
