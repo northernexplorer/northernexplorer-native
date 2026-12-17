@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {View, Text, TextInput, Pressable, Switch, ScrollView} from 'react-native';
+import {View, Text, TextInput, Switch, ScrollView} from 'react-native';
 import {Link, router} from 'expo-router';
-import {NEDateField, NEDropdownField, NEFormField, NECaptchaField} from '@northernexplorer/ui';
+import {NEButton, NEDateField, NEDropdownField, NEFormField, NECaptchaField} from '@northernexplorer/ui';
 import {GenderEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -243,14 +243,12 @@ export function Register() {
 			</View>
 			{errors.acceptCodeOfConduct && <Text style={styles.errorText}>{errors.acceptCodeOfConduct}</Text>}
 
-			<Pressable style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
-				<Text style={styles.buttonText}>{loading ? 'Creating Account...' : 'Create Account'}</Text>
-			</Pressable>
+			<NEButton primitive="pressable" label="Create Account" loading={loading} onPress={validateForm} />
 
 			<Link href="/user/login" asChild>
-				<Pressable disabled={loading}>
+				<NEButton unstyled primitive="pressable" disabled={loading}>
 					<Text style={styles.link}>Already have an account? Sign In</Text>
-				</Pressable>
+				</NEButton>
 			</Link>
 		</ScrollView>
 	);

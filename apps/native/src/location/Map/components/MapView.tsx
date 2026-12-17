@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {NativeSyntheticEvent, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
+import {NativeSyntheticEvent, Platform, StyleSheet, Text, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {Camera, CameraRef, GeoJSONSource, Layer, Map as NativeMap, Marker, ViewStateChangeEvent} from '@maplibre/maplibre-react-native';
 import {useRouter} from 'expo-router';
@@ -238,10 +239,18 @@ export function MapView({
 						<Text style={styles.measurementDistance}>Distance: {formatDistance(calculateDistance(measurementPoints))}</Text>
 						<Text style={styles.measurementHint}>Tap the map to add points</Text>
 						<View style={styles.measurementActions}>
-							<Pressable accessibilityRole="button" onPress={() => setMeasurementPoints([])} style={styles.measurementButton}>
+							<NEButton
+								unstyled
+								primitive="pressable"
+								accessibilityRole="button"
+								onPress={() => setMeasurementPoints([])}
+								style={styles.measurementButton}
+							>
 								<Text style={styles.measurementButtonText}>Clear</Text>
-							</Pressable>
-							<Pressable
+							</NEButton>
+							<NEButton
+								unstyled
+								primitive="pressable"
 								accessibilityRole="button"
 								onPress={() => {
 									dispatch(setMeasuring(false));
@@ -250,7 +259,7 @@ export function MapView({
 								style={styles.measurementButton}
 							>
 								<Text style={styles.measurementButtonText}>Finish</Text>
-							</Pressable>
+							</NEButton>
 						</View>
 					</>
 				</View>

@@ -1,5 +1,6 @@
 import {useState, useEffect} from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Modal, Pressable} from 'react-native';
+import {View, Text, StyleSheet, Modal, Pressable} from 'react-native';
+import {NEButton} from './NEButton';
 import {NEDropdownField} from './NEDropdownField';
 
 interface Props<T extends string> {
@@ -57,7 +58,8 @@ export function NEDateField<T extends string>({fieldName, label, value, updateFi
 			<Text style={styles.label}>{label}</Text>
 
 			<View style={styles.fieldWrapper}>
-				<TouchableOpacity
+				<NEButton
+					unstyled
 					style={[styles.input, error ? styles.inputError : null, showPicker && styles.inputOpen, loading && styles.disabled]}
 					onPress={() => !loading && setShowPicker(true)}
 					disabled={loading}
@@ -67,7 +69,7 @@ export function NEDateField<T extends string>({fieldName, label, value, updateFi
 						{formattedDate}
 					</Text>
 					<Text style={[styles.chevron, showPicker && styles.chevronOpen]}>▾</Text>
-				</TouchableOpacity>
+				</NEButton>
 			</View>
 
 			{/* Centered Modal Overlay */}
@@ -76,9 +78,9 @@ export function NEDateField<T extends string>({fieldName, label, value, updateFi
 					<Pressable style={styles.centeredCard} onPress={e => e.stopPropagation()}>
 						<View style={styles.modalHeader}>
 							<Text style={styles.modalTitle}>{label}</Text>
-							<TouchableOpacity style={styles.doneButton} onPress={handleConfirm}>
+							<NEButton unstyled style={styles.doneButton} onPress={handleConfirm}>
 								<Text style={styles.doneButtonText}>Done</Text>
-							</TouchableOpacity>
+							</NEButton>
 						</View>
 
 						<View style={styles.pickersRow}>

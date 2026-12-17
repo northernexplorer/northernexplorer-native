@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Alert, Image, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {AvatarHeaderType, FileUpload, UploadImageFileInput} from '@northernexplorer/types';
-import {NEImageUpload} from '@northernexplorer/ui';
+import {NEButton, NEImageUpload} from '@northernexplorer/ui';
 import {getImageUrl} from '@northernexplorer/tools';
 import {useApiMutation} from '~/core/useApiMutation';
 import {config} from '~/config';
@@ -144,14 +144,16 @@ export function AvatarUpload({username, initialAvatar, onAvatarChange}: Props) {
 				/>
 
 				{avatar && (
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						style={[styles.removeButton, (isUploading || isRemoving) && styles.disabledButton]}
 						onPress={handleRemoveAvatar}
 						disabled={isUploading || isRemoving}
 					>
 						<Ionicons name="trash-outline" size={16} color="#ef4444" />
 						<Text style={styles.removeButtonText}>{isRemoving ? 'Removing...' : 'Remove Avatar'}</Text>
-					</Pressable>
+					</NEButton>
 				)}
 			</View>
 

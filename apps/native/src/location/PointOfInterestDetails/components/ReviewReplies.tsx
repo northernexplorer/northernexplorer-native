@@ -1,9 +1,10 @@
+import {NEButton} from '@northernexplorer/ui';
 import {Ionicons} from '@expo/vector-icons';
 import {ReviewReplyType} from '@northernexplorer/types';
 import {formatDate, formatName} from '@northernexplorer/tools';
 import {Link, useRouter} from 'expo-router';
 import {ComponentRef, useContext, useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, TextInput, View} from 'react-native';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {ScrollContext} from '~/layout/Layout/ScrollContext';
@@ -70,16 +71,18 @@ export function ReviewReplies({reviewId, targetReplyId}: ReviewRepliesProps) {
 			/>
 			<View style={styles.formActions}>
 				<Text style={styles.characterCount}>{text.length}/2000</Text>
-				<Pressable onPress={() => setReplyingTo(undefined)} style={styles.cancelButton}>
+				<NEButton unstyled primitive="pressable" onPress={() => setReplyingTo(undefined)} style={styles.cancelButton}>
 					<Text style={styles.cancelText}>Cancel</Text>
-				</Pressable>
-				<Pressable
+				</NEButton>
+				<NEButton
+					unstyled
+					primitive="pressable"
 					onPress={submitReply}
 					disabled={!text.trim() || createReplyMutation.loading}
 					style={[styles.submitButton, (!text.trim() || createReplyMutation.loading) && styles.disabledButton]}
 				>
 					{createReplyMutation.loading ? <ActivityIndicator size="small" color="#ffffff" /> : <Text style={styles.submitText}>Send</Text>}
-				</Pressable>
+				</NEButton>
 			</View>
 		</View>
 	);
@@ -91,18 +94,24 @@ export function ReviewReplies({reviewId, targetReplyId}: ReviewRepliesProps) {
 			<View key={reply.id} style={[styles.reply, {marginLeft: reply.depth > 1 ? 14 : 0}]}>
 				<View ref={isTarget ? targetRef : undefined} collapsable={false} style={[styles.replyCard, isTarget && styles.targetReply]}>
 					<View style={styles.replyHeader}>
-						<Pressable onPress={() => router.push(`/user/${reply.user.username}`)} accessibilityRole="link">
+						<NEButton unstyled primitive="pressable" onPress={() => router.push(`/user/${reply.user.username}`)} accessibilityRole="link">
 							<Text style={styles.author}>{formatName(reply.user)}</Text>
-						</Pressable>
+						</NEButton>
 						<Text style={styles.date}>{formatDate(reply.createdAt)}</Text>
 					</View>
 					<Text style={styles.replyText}>{reply.text}</Text>
 					<View style={styles.replyActions}>
 						{authentication?.userId && reply.depth < 3 && replyingTo === undefined && (
-							<Pressable onPress={() => setReplyingTo(reply.id)} style={styles.replyAction} accessibilityRole="button">
+							<NEButton
+								unstyled
+								primitive="pressable"
+								onPress={() => setReplyingTo(reply.id)}
+								style={styles.replyAction}
+								accessibilityRole="button"
+							>
 								<Ionicons name="return-down-forward-outline" size={14} color="#0088cc" />
 								<Text style={styles.replyActionText}>Reply</Text>
-							</Pressable>
+							</NEButton>
 						)}
 					</View>
 				</View>
@@ -117,10 +126,10 @@ export function ReviewReplies({reviewId, targetReplyId}: ReviewRepliesProps) {
 			<View style={styles.header}>
 				<Text style={styles.title}>Replies ({replies.length})</Text>
 				{authentication?.userId && replyingTo === undefined && (
-					<Pressable onPress={() => setReplyingTo(null)} style={styles.replyAction}>
+					<NEButton unstyled primitive="pressable" onPress={() => setReplyingTo(null)} style={styles.replyAction}>
 						<Ionicons name="chatbubble-outline" size={14} color="#0088cc" />
 						<Text style={styles.replyActionText}>Reply</Text>
-					</Pressable>
+					</NEButton>
 				)}
 			</View>
 			{replyingTo === null && renderReplyForm()}

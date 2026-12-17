@@ -1,4 +1,5 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {StyleSheet, Text, View} from 'react-native';
 import {NotificationType} from '@northernexplorer/types';
 
 type Props = {
@@ -28,7 +29,9 @@ export function NotificationList({notifications, variant = 'light', onOpen, onMa
 				return (
 					<View key={notification.id} style={[styles.item, isDark && styles.darkItem]}>
 						{internalLink && (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								style={StyleSheet.absoluteFill}
 								accessibilityRole="button"
 								accessibilityLabel={`Open notification: ${notification.title}. ${notification.message}${isUnread ? '. Unread' : ''}`}
@@ -53,7 +56,9 @@ export function NotificationList({notifications, variant = 'light', onOpen, onMa
 									</Text>
 								)}
 								{isUnread && (
-									<Pressable
+									<NEButton
+										unstyled
+										primitive="pressable"
 										accessibilityRole="button"
 										accessibilityLabel={`Mark ${notification.title} as read`}
 										onPress={event => {
@@ -62,7 +67,7 @@ export function NotificationList({notifications, variant = 'light', onOpen, onMa
 										}}
 									>
 										<Text style={[styles.actionText, isDark && styles.darkActionText]}>Mark as read</Text>
-									</Pressable>
+									</NEButton>
 								)}
 							</View>
 						</View>

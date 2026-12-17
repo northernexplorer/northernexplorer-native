@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {Pressable, ScrollView, Text} from 'react-native';
+import {ScrollView, Text} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
-import {NEDateField, NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEDateField, NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/ui';
 import {GenderEnum, RolesEnum} from '@northernexplorer/types';
 import {AvatarUpload} from './components/AvatarUpload';
 import styles from '~/user/styles';
@@ -209,14 +209,10 @@ export function EditProfile() {
 				</>
 			)}
 
-			<Pressable style={[styles.button, mutationLoading && {opacity: 0.6}]} onPress={validateForm} disabled={mutationLoading}>
-				<Text style={styles.buttonText}>{mutationLoading ? 'Saving Changes...' : 'Save Changes'}</Text>
-			</Pressable>
+			<NEButton primitive="pressable" label="Save Changes" loading={mutationLoading} onPress={validateForm} />
 
 			<Link href={`/user/${username}`} asChild>
-				<Pressable style={styles.secondaryButton} disabled={mutationLoading}>
-					<Text style={styles.secondaryButtonText}>Cancel</Text>
-				</Pressable>
+				<NEButton type="secondary" primitive="pressable" label="Cancel" disabled={mutationLoading} />
 			</Link>
 		</ScrollView>
 	);

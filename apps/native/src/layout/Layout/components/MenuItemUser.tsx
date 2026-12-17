@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {Link, usePathname} from 'expo-router';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {styles} from '~/layout/Layout/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -25,24 +26,32 @@ export function MenuItemUser() {
 		>
 			{!isLoggedIn && (
 				<Link href={profileHref} asChild>
-					<Pressable style={StyleSheet.flatten([styles.menuItem, isActiveProfile && !isActiveLogout && styles.activeItem])}>
+					<NEButton
+						unstyled
+						primitive="pressable"
+						style={StyleSheet.flatten([styles.menuItem, isActiveProfile && !isActiveLogout && styles.activeItem])}
+					>
 						<Ionicons name="log-in" size={18} color="#d9d9d9" />
-					</Pressable>
+					</NEButton>
 				</Link>
 			)}
 
 			{isLoggedIn && (
 				<Link href={profileHref} asChild>
-					<Pressable style={StyleSheet.flatten([styles.menuItemAvatar, isActiveProfile && !isActiveLogout && styles.activeItemAvatar])}>
+					<NEButton
+						unstyled
+						primitive="pressable"
+						style={StyleSheet.flatten([styles.menuItemAvatar, isActiveProfile && !isActiveLogout && styles.activeItemAvatar])}
+					>
 						<UserAvatar key={username} size={30} username={username} />
-					</Pressable>
+					</NEButton>
 				</Link>
 			)}
 			{isLoggedIn && (
 				<Link href={logoutHref} asChild>
-					<Pressable style={StyleSheet.flatten([styles.menuItem, isActiveLogout && styles.activeItem])}>
+					<NEButton unstyled primitive="pressable" style={StyleSheet.flatten([styles.menuItem, isActiveLogout && styles.activeItem])}>
 						<Ionicons name="log-out" size={18} color={isActiveLogout ? 'white' : 'rgba(255,100,100,0.6)'} />
-					</Pressable>
+					</NEButton>
 				</Link>
 			)}
 		</View>

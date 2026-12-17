@@ -1,4 +1,5 @@
-import {GestureResponderEvent, Pressable} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {GestureResponderEvent} from 'react-native';
 import {Link} from 'expo-router';
 import {getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestPreview, PreviewProps} from './PointOfInterestPreview';
@@ -15,9 +16,9 @@ type Props = PreviewProps & {
 export function PointOfInterestPreviewWidget({id, country, onPress, ...previewProps}: Props) {
 	const {isOffline} = useIsOffline();
 	const card = (
-		<Pressable disabled={isOffline} onPress={onPress} style={({pressed}) => [{opacity: pressed ? 0.85 : 1}]}>
+		<NEButton unstyled primitive="pressable" disabled={isOffline} onPress={onPress} style={({pressed}) => [{opacity: pressed ? 0.85 : 1}]}>
 			<PointOfInterestPreview {...previewProps} />
-		</Pressable>
+		</NEButton>
 	);
 
 	if (isOffline || onPress) {

@@ -1,6 +1,6 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {Column, NESpinner, NETable} from '@northernexplorer/ui';
+import {NEButton, Column, NESpinner, NETable} from '@northernexplorer/ui';
 import {AdminArticleCategoryType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -31,9 +31,9 @@ export function AdminArticleCategories() {
 		<View style={styles.container}>
 			{isOffline && <Text style={styles.message}>Offline. Categories may be out of date.</Text>}
 			{error && (
-				<TouchableOpacity onPress={refetch}>
+				<NEButton unstyled onPress={refetch}>
 					<Text style={styles.message}>{error.message} — Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			)}
 			{categories ? (
 				<NETable

@@ -1,4 +1,5 @@
-import {Pressable, StyleSheet, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {StyleSheet, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Link, usePathname} from 'expo-router';
 import {styles} from '~/layout/Layout/styles';
@@ -15,7 +16,9 @@ export function MenuItemCart() {
 
 	return (
 		<Link href="/store/cart" asChild>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				accessibilityLabel={hasItems ? 'Cart, contains items' : 'Cart'}
 				accessibilityRole="link"
 				style={StyleSheet.flatten([styles.menuItem, isActive && styles.activeItem])}
@@ -24,7 +27,7 @@ export function MenuItemCart() {
 					<Ionicons name="cart-outline" size={18} color={isActive ? 'white' : '#d9d9d9'} />
 					{hasItems && <View style={styles.notificationBadge} />}
 				</View>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

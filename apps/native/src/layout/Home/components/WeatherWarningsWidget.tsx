@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useMemo, useState} from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {WeatherWarningType} from '@northernexplorer/types';
 
@@ -173,12 +174,12 @@ export function WeatherWarningsWidget({warnings}: WeatherWarningsWidgetProps) {
 										</View>
 									)}
 
-									<Pressable style={styles.expandButton} onPress={() => toggleExpand(index)}>
+									<NEButton unstyled primitive="pressable" style={styles.expandButton} onPress={() => toggleExpand(index)}>
 										<Text style={[styles.expandButtonText, {color: colors.text}]}>
 											{isExpanded ? 'Show Less' : 'View Full Alert Details'}
 										</Text>
 										<MaterialCommunityIcons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.text} />
-									</Pressable>
+									</NEButton>
 								</View>
 							)}
 						</View>

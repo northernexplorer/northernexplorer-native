@@ -1,6 +1,7 @@
+import {NEButton} from '@northernexplorer/ui';
 import {Ionicons} from '@expo/vector-icons';
 import {useEffect, useState} from 'react';
-import {Pressable, Text, GestureResponderEvent, StyleSheet} from 'react-native';
+import {Text, GestureResponderEvent, StyleSheet} from 'react-native';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 
@@ -37,10 +38,10 @@ export function ReviewLikes({currentUserId, reviewId}: UserLikesProps) {
 	};
 
 	return (
-		<Pressable onPress={handleLikeToggle} style={[styles.likeButton, isLiked && styles.likeButtonActive]}>
+		<NEButton unstyled primitive="pressable" onPress={handleLikeToggle} style={[styles.likeButton, isLiked && styles.likeButtonActive]}>
 			<Ionicons name={isLiked ? 'heart' : 'heart-outline'} size={20} color={isLiked ? '#ef4444' : '#0088cc'} />
 			<Text style={styles.likeCount}>{hasLikedData?.likeCount ?? 0}</Text>
-		</Pressable>
+		</NEButton>
 	);
 }
 

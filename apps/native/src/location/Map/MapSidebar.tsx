@@ -1,4 +1,5 @@
-import {StyleSheet, Text, TouchableOpacity, View, ScrollView} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {StyleSheet, Text, View, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {Link} from 'expo-router';
 import {MapSettings} from '~/location/components/MapSettings';
@@ -15,10 +16,10 @@ export function MapSidebar() {
 			<FilterSettings map />
 			<View style={styles.section}>
 				<Link href={isLoggedIn ? '/admin/add-point-of-interest' : '/user/login'} asChild>
-					<TouchableOpacity style={styles.suggestPoiButton} activeOpacity={0.8}>
+					<NEButton unstyled style={styles.suggestPoiButton} activeOpacity={0.8}>
 						<MaterialCommunityIcons name="map-marker-plus" size={18} color="#ffffff" />
 						<Text style={styles.suggestPoiButtonText}>Suggest Point of Interest</Text>
-					</TouchableOpacity>
+					</NEButton>
 				</Link>
 			</View>
 			<AdminSettings description="Include unpublished sites on the map" />

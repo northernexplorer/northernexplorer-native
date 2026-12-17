@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Column, NESpinner, NETable} from '@northernexplorer/ui';
+import {NEButton, Column, NESpinner, NETable} from '@northernexplorer/ui';
 import {ReportReasonEnum, ReportStatusEnum, ReportType, ReportTypeEnum, RolesEnum} from '@northernexplorer/types';
 import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -161,7 +161,9 @@ export function AllReports() {
 				{STATUS_FILTERS.map(f => {
 					const isActive = statusFilter === f.value;
 					return (
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							key={f.label}
 							style={[styles.filterTab, isActive && styles.filterTabActive]}
 							onPress={() => {
@@ -170,7 +172,7 @@ export function AllReports() {
 							}}
 						>
 							<Text style={[styles.filterTabText, isActive && styles.filterTabTextActive]}>{f.label}</Text>
-						</Pressable>
+						</NEButton>
 					);
 				})}
 			</View>

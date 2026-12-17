@@ -1,4 +1,5 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams, useRouter, Link} from 'expo-router';
 import {MaterialCommunityIcons, Ionicons} from '@expo/vector-icons';
 
@@ -27,7 +28,8 @@ export function DestinationSidebar() {
 			{/* Sorting Options */}
 			<View style={styles.optionsList}>
 				{/* Nearby Option Card */}
-				<TouchableOpacity
+				<NEButton
+					unstyled
 					style={[styles.optionCard, isNearby && styles.optionCardActive]}
 					onPress={() => handleSortChange('nearby')}
 					activeOpacity={0.7}
@@ -40,10 +42,11 @@ export function DestinationSidebar() {
 						<Text style={styles.optionDescription}>Ranked by distance from your coordinates</Text>
 					</View>
 					<View style={[styles.radioCircle, isNearby && styles.radioCircleActive]}>{isNearby && <View style={styles.radioInner} />}</View>
-				</TouchableOpacity>
+				</NEButton>
 
 				{/* Newest Option Card */}
-				<TouchableOpacity
+				<NEButton
+					unstyled
 					style={[styles.optionCard, !isNearby && styles.optionCardActive]}
 					onPress={() => handleSortChange('newest')}
 					activeOpacity={0.7}
@@ -56,16 +59,16 @@ export function DestinationSidebar() {
 						<Text style={styles.optionDescription}>Recently added sites</Text>
 					</View>
 					<View style={[styles.radioCircle, !isNearby && styles.radioCircleActive]}>{!isNearby && <View style={styles.radioInner} />}</View>
-				</TouchableOpacity>
+				</NEButton>
 			</View>
 
 			{/* Quick Map Action */}
 			<View style={styles.actionSection}>
 				<Link href="/map" asChild>
-					<TouchableOpacity style={styles.mapButton} activeOpacity={0.8}>
+					<NEButton unstyled style={styles.mapButton} activeOpacity={0.8}>
 						<Ionicons name="map-outline" size={15} color="#cbd5e1" />
 						<Text style={styles.mapButtonText}>Open Interactive Map</Text>
-					</TouchableOpacity>
+					</NEButton>
 				</Link>
 			</View>
 		</View>

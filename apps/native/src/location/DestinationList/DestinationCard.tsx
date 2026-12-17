@@ -1,8 +1,8 @@
 import {useMemo} from 'react';
-import {View, Text, StyleSheet, Pressable, useWindowDimensions} from 'react-native';
+import {View, Text, StyleSheet, useWindowDimensions} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {NEImageView} from '@northernexplorer/ui';
+import {NEButton, NEImageView} from '@northernexplorer/ui';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestType} from '@northernexplorer/types';
 import {getSearchExcerpt, splitSearchMatches} from './searchHighlight';
@@ -83,7 +83,7 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 			}}
 			asChild
 		>
-			<Pressable style={({pressed}) => [styles.cardContainer, pressed && styles.cardPressed]}>
+			<NEButton unstyled primitive="pressable" style={({pressed}) => [styles.cardContainer, pressed && styles.cardPressed]}>
 				<View style={[styles.card, isCompact && styles.cardCompact]}>
 					{/* Left Image Section */}
 					<View style={[styles.imageWrapper, isCompact && styles.imageWrapperCompact]}>
@@ -224,7 +224,7 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 						)}
 					</View>
 				</View>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
-import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEFormField, NESpinner} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -158,28 +158,18 @@ export function RegionEdit() {
 							/>
 
 							<View style={styles.buttonRow}>
-								<TouchableOpacity
-									style={[styles.button, styles.cancelButton]}
+								<NEButton
+									type="secondary"
+									label="Cancel"
+									style={styles.button}
 									onPress={() => router.push('/admin')}
 									disabled={mutationLoading}
-								>
-									<Text style={styles.cancelButtonText}>Cancel</Text>
-								</TouchableOpacity>
+								/>
 
-								<TouchableOpacity
-									style={[styles.button, styles.submitButton, mutationLoading && styles.buttonDisabled]}
-									onPress={handleSubmit}
-									disabled={mutationLoading}
-								>
-									{mutationLoading ? (
-										<ActivityIndicator size="small" color="#ffffff" />
-									) : (
-										<>
-											<Ionicons name="checkmark-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
-											<Text style={styles.submitButtonText}>Save Changes</Text>
-										</>
-									)}
-								</TouchableOpacity>
+								<NEButton label="Save Changes" loading={mutationLoading} style={styles.button} onPress={handleSubmit}>
+									<Ionicons name="checkmark-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
+									<Text style={styles.submitButtonText}>Save Changes</Text>
+								</NEButton>
 							</View>
 						</View>
 					)
@@ -237,31 +227,10 @@ const styles = StyleSheet.create({
 		marginTop: 24,
 	},
 	button: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'center',
-		paddingVertical: 12,
-		paddingHorizontal: 20,
-		borderRadius: 8,
 		minWidth: 120,
-	},
-	cancelButton: {
-		backgroundColor: '#f1f3f5',
-	},
-	cancelButtonText: {
-		color: '#495057',
-		fontWeight: '600',
-		fontSize: 14,
-	},
-	submitButton: {
-		backgroundColor: '#0088cc',
 	},
 	submitButtonText: {
 		color: '#ffffff',
 		fontWeight: '600',
-		fontSize: 14,
-	},
-	buttonDisabled: {
-		opacity: 0.6,
 	},
 });

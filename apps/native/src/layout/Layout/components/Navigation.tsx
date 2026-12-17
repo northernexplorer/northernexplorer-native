@@ -1,3 +1,4 @@
+import {NEButton} from '@northernexplorer/ui';
 import {ComponentProps, useState} from 'react';
 import {Modal, Pressable, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
@@ -64,9 +65,9 @@ export function Navigation() {
 				{isMobile ? (
 					<>
 						{/* --- MOBILE NAVBAR --- */}
-						<Pressable onPress={() => setIsMenuOpen(true)} style={styles.hamburger}>
+						<NEButton unstyled primitive="pressable" onPress={() => setIsMenuOpen(true)} style={styles.hamburger}>
 							<Ionicons name="menu-outline" size={28} color="white" />
-						</Pressable>
+						</NEButton>
 						<MenuBranding setIsMenuOpen={setIsMenuOpen} isDrawer={false} />
 						<View style={styles.mobileNavActions}>
 							{isLoggedIn && <MenuItemNotification />}
@@ -98,9 +99,9 @@ export function Navigation() {
 									{/* Drawer Header */}
 									<View style={styles.drawerHeader}>
 										<MenuBranding setIsMenuOpen={setIsMenuOpen} isDrawer={true} />
-										<Pressable onPress={() => setIsMenuOpen(false)}>
+										<NEButton unstyled primitive="pressable" onPress={() => setIsMenuOpen(false)}>
 											<Ionicons name="close-outline" size={28} color="white" />
-										</Pressable>
+										</NEButton>
 									</View>
 
 									{/* Menu Links List */}

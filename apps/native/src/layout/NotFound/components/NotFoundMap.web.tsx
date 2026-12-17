@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useRef} from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import MapGL, {Marker, MapRef} from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -26,7 +27,14 @@ export function NotFoundMap() {
 
 	return (
 		<View style={styles.container}>
-			<Pressable onPress={handleOpenMap} style={styles.mapWrapper} accessibilityRole="button" accessibilityLabel="Open Full Interactive Map">
+			<NEButton
+				unstyled
+				primitive="pressable"
+				onPress={handleOpenMap}
+				style={styles.mapWrapper}
+				accessibilityRole="button"
+				accessibilityLabel="Open Full Interactive Map"
+			>
 				<MapGL
 					ref={mapRef}
 					initialViewState={{
@@ -71,7 +79,7 @@ export function NotFoundMap() {
 						{centerLat.toFixed(4)}° N, {Math.abs(centerLon).toFixed(4)}° W • Off-Trail Territory
 					</Text>
 				</View>
-			</Pressable>
+			</NEButton>
 		</View>
 	);
 }

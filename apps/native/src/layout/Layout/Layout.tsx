@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {ComponentRef, ComponentType, createElement, Suspense, useCallback, useEffect, useRef, useState} from 'react';
-import {Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View} from 'react-native';
+import {RefreshControl, ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {usePathname} from 'expo-router';
@@ -232,7 +233,9 @@ export function Layout({
 										</View>
 									)}
 
-									<Pressable
+									<NEButton
+										unstyled
+										primitive="pressable"
 										nativeID="site-sidebar-button"
 										onPress={() => setIsSidebarVisible(prev => !prev)}
 										style={{
@@ -260,7 +263,7 @@ export function Layout({
 											size={24}
 											color="#ffffff"
 										/>
-									</Pressable>
+									</NEButton>
 								</>
 							)}
 						</View>

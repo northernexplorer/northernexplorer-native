@@ -1,7 +1,6 @@
-import {Pressable, Text} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
 import {router} from 'expo-router';
 import {useDispatch} from 'react-redux';
-import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -53,16 +52,17 @@ export function Other({username}: Props) {
 	return (
 		<>
 			<ProfileSection title="Delete account" description="Permanently remove your account and its associated profile information.">
-				<Pressable
-					style={({pressed}) => [styles.negativeButton, (pressed || loading) && {opacity: 0.7}, {marginTop: 16}]}
+				<NEButton
+					type="negative"
+					primitive="pressable"
+					style={({pressed}) => [{marginTop: 16}, pressed && {opacity: 0.7}]}
+					label={loading ? 'Deleting...' : 'Delete Account'}
 					onPress={handleDeletePress}
 					disabled={loading}
 					accessibilityRole="button"
 					accessibilityLabel={`Delete account for ${username}`}
 					accessibilityHint="Double tap to open confirmation dialog for deleting this account"
-				>
-					<Text style={styles.negativeButtonText}>{loading ? 'Deleting...' : 'Delete Account'}</Text>
-				</Pressable>
+				/>
 			</ProfileSection>
 		</>
 	);

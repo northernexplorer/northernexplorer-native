@@ -1,16 +1,7 @@
 import {useRef, useState, useCallback, type ComponentRef, type ReactNode} from 'react';
-import {
-	View,
-	Text,
-	TextInput,
-	TouchableOpacity,
-	StyleSheet,
-	ScrollView,
-	NativeSyntheticEvent,
-	TextInputSelectionChangeEvent,
-	Platform,
-} from 'react-native';
+import {View, Text, TextInput, StyleSheet, ScrollView, NativeSyntheticEvent, TextInputSelectionChangeEvent, Platform} from 'react-native';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
+import {NEButton} from './NEButton';
 
 export interface FormattedTextAreaProps<T extends string> {
 	fieldName: T;
@@ -203,23 +194,25 @@ export function NEFormattedTextAreaField<T extends string>({
 				<Text style={styles.label}>{label}</Text>
 
 				<View style={styles.tabToggle}>
-					<TouchableOpacity
+					<NEButton
+						unstyled
 						style={[styles.tabButton, activeTab === 'write' && styles.tabButtonActive]}
 						onPress={() => setActiveTab('write')}
 						disabled={loading}
 					>
 						<Ionicons name="pencil" size={13} color={activeTab === 'write' ? '#0088cc' : '#64748b'} />
 						<Text style={[styles.tabButtonText, activeTab === 'write' && styles.tabButtonTextActive]}>Write</Text>
-					</TouchableOpacity>
+					</NEButton>
 
-					<TouchableOpacity
+					<NEButton
+						unstyled
 						style={[styles.tabButton, activeTab === 'preview' && styles.tabButtonActive]}
 						onPress={() => setActiveTab('preview')}
 						disabled={loading}
 					>
 						<Ionicons name="eye-outline" size={13} color={activeTab === 'preview' ? '#0088cc' : '#64748b'} />
 						<Text style={[styles.tabButtonText, activeTab === 'preview' && styles.tabButtonTextActive]}>Preview</Text>
-					</TouchableOpacity>
+					</NEButton>
 				</View>
 			</View>
 
@@ -229,120 +222,131 @@ export function NEFormattedTextAreaField<T extends string>({
 					<View style={styles.toolbarContainer}>
 						<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.toolbar}>
 							{/* Bold */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyWrap('**', '**', 'bold text')}
 								disabled={loading}
 								accessibilityLabel="Bold"
 							>
 								<Text style={[styles.toolButtonText, {fontWeight: '800'}]}>B</Text>
-							</TouchableOpacity>
+							</NEButton>
 
 							{/* Italic */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyWrap('*', '*', 'italic text')}
 								disabled={loading}
 								accessibilityLabel="Italic"
 							>
 								<Text style={[styles.toolButtonText, {fontStyle: 'italic', fontFamily: 'serif'}]}>I</Text>
-							</TouchableOpacity>
+							</NEButton>
 
 							{/* Underline */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyWrap('<u>', '</u>', 'underlined text')}
 								disabled={loading}
 								accessibilityLabel="Underline"
 							>
 								<Text style={[styles.toolButtonText, {textDecorationLine: 'underline'}]}>U</Text>
-							</TouchableOpacity>
+							</NEButton>
 
 							<View style={styles.toolDivider} />
 
 							{/* Heading */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyLinePrefix('### ')}
 								disabled={loading}
 								accessibilityLabel="Heading"
 							>
 								<Text style={[styles.toolButtonText, {fontWeight: '700', fontSize: 13}]}>H3</Text>
-							</TouchableOpacity>
+							</NEButton>
 
 							{/* Bullet List */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyLinePrefix('- ')}
 								disabled={loading}
 								accessibilityLabel="Bullet List"
 							>
 								<MaterialCommunityIcons name="format-list-bulleted" size={18} color="#334155" />
-							</TouchableOpacity>
+							</NEButton>
 
 							{/* Numbered List */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyLinePrefix('', 'numbered')}
 								disabled={loading}
 								accessibilityLabel="Numbered List"
 							>
 								<MaterialCommunityIcons name="format-list-numbered" size={18} color="#334155" />
-							</TouchableOpacity>
+							</NEButton>
 
 							<View style={styles.toolDivider} />
 
 							{/* Indent / Tab */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyIndent()}
 								disabled={loading}
 								accessibilityLabel="Indent / Tab"
 							>
 								<MaterialCommunityIcons name="format-indent-increase" size={18} color="#334155" />
-							</TouchableOpacity>
+							</NEButton>
 
 							{/* Outdent */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyOutdent()}
 								disabled={loading}
 								accessibilityLabel="Outdent"
 							>
 								<MaterialCommunityIcons name="format-indent-decrease" size={18} color="#334155" />
-							</TouchableOpacity>
+							</NEButton>
 
 							<View style={styles.toolDivider} />
 
 							{/* Blockquote */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyLinePrefix('> ')}
 								disabled={loading}
 								accessibilityLabel="Quote"
 							>
 								<MaterialCommunityIcons name="format-quote-close" size={18} color="#334155" />
-							</TouchableOpacity>
+							</NEButton>
 
 							{/* Link */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyWrap('[', '](https://example.com)', 'Link text')}
 								disabled={loading}
 								accessibilityLabel="Link"
 							>
 								<Ionicons name="link-outline" size={16} color="#334155" />
-							</TouchableOpacity>
+							</NEButton>
 
 							{/* Code */}
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={styles.toolButton}
 								onPress={() => applyWrap('`', '`', 'code')}
 								disabled={loading}
 								accessibilityLabel="Inline Code"
 							>
 								<Ionicons name="code-slash-outline" size={16} color="#334155" />
-							</TouchableOpacity>
+							</NEButton>
 						</ScrollView>
 					</View>
 

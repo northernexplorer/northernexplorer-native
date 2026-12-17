@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {NEImageView, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEImageView, NESpinner} from '@northernexplorer/ui';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestListType, SiteDifficultyEnum} from '@northernexplorer/types';
 import {PointOfInterestListForm} from './PointOfInterestListForm';
@@ -70,7 +70,9 @@ export function FavoritePointsOfInterest() {
 		<View style={listStyles.selectorContainer}>
 			<Text style={listStyles.selectorLabel}>FAVORITE LIST</Text>
 			<View style={listStyles.selectorRow}>
-				<Pressable
+				<NEButton
+					unstyled
+					primitive="pressable"
 					style={({pressed}) => [listStyles.selectedListTab, pressed && listStyles.selectedListTabPressed]}
 					onPress={() => setIsListDropdownOpen(open => !open)}
 					accessibilityRole="button"
@@ -82,8 +84,10 @@ export function FavoritePointsOfInterest() {
 						{selectedList?.name ?? 'Select a list'}
 					</Text>
 					<Ionicons name={isListDropdownOpen ? 'chevron-up' : 'chevron-down'} size={16} color="#475569" />
-				</Pressable>
-				<Pressable
+				</NEButton>
+				<NEButton
+					unstyled
+					primitive="pressable"
 					style={({pressed}) => [listStyles.createButton, pressed && listStyles.createButtonPressed]}
 					onPress={openCreateList}
 					accessibilityRole="button"
@@ -91,9 +95,11 @@ export function FavoritePointsOfInterest() {
 				>
 					<Ionicons name="add" size={17} color="#ffffff" />
 					<Text style={listStyles.createButtonText}>New list</Text>
-				</Pressable>
+				</NEButton>
 				{selectedList && (
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						style={({pressed}) => [listStyles.editButton, pressed && listStyles.createButtonPressed]}
 						onPress={openEditList}
 						accessibilityRole="button"
@@ -101,7 +107,7 @@ export function FavoritePointsOfInterest() {
 					>
 						<Ionicons name="pencil" size={16} color="#475569" />
 						<Text style={listStyles.editButtonText}>Edit</Text>
-					</Pressable>
+					</NEButton>
 				)}
 			</View>
 			{isListDropdownOpen && (
@@ -111,7 +117,9 @@ export function FavoritePointsOfInterest() {
 						{lists.map(list => {
 							const isSelected = selectedList?.id === list.id;
 							return (
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									key={list.id}
 									style={({pressed}) => [
 										listStyles.listOption,
@@ -130,7 +138,7 @@ export function FavoritePointsOfInterest() {
 										{list.name}
 									</Text>
 									{isSelected && <Ionicons name="checkmark-circle" size={18} color="#0284c7" />}
-								</Pressable>
+								</NEButton>
 							);
 						})}
 					</ScrollView>
@@ -223,10 +231,14 @@ export function FavoritePointsOfInterest() {
 						<Text style={styles.emptyTitle}>Nothing saved to this list yet</Text>
 						<Text style={styles.emptySubtitle}>Save destinations to this list to keep them handy for your next adventure.</Text>
 						<Link href="/destinations" asChild>
-							<Pressable style={({pressed}) => [styles.exploreButton, pressed && styles.exploreButtonPressed]}>
+							<NEButton
+								unstyled
+								primitive="pressable"
+								style={({pressed}) => [styles.exploreButton, pressed && styles.exploreButtonPressed]}
+							>
 								<Ionicons name="compass-outline" size={17} color="#ffffff" />
 								<Text style={styles.exploreButtonText}>Explore Destinations</Text>
-							</Pressable>
+							</NEButton>
 						</Link>
 					</View>
 				</ProfileSection>
@@ -275,7 +287,11 @@ export function FavoritePointsOfInterest() {
 								}}
 								asChild
 							>
-								<Pressable style={({pressed}) => [styles.favoriteLink, pressed && styles.favoriteLinkPressed]}>
+								<NEButton
+									unstyled
+									primitive="pressable"
+									style={({pressed}) => [styles.favoriteLink, pressed && styles.favoriteLinkPressed]}
+								>
 									<NEImageView
 										source={{
 											uri: getImageUrl({
@@ -337,9 +353,11 @@ export function FavoritePointsOfInterest() {
 										) : null}
 									</View>
 									<Ionicons name="chevron-forward" size={17} color="#94a3b8" />
-								</Pressable>
+								</NEButton>
 							</Link>
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								onPress={() => handleRemoveFavorite(poi.id, poi.name)}
 								disabled={isCurrentlyRemoving}
 								style={({pressed}) => [styles.removeButton, pressed && styles.removeButtonPressed]}
@@ -355,7 +373,7 @@ export function FavoritePointsOfInterest() {
 										<Text style={styles.removeButtonText}>Remove</Text>
 									</>
 								)}
-							</Pressable>
+							</NEButton>
 						</View>
 					);
 				})}

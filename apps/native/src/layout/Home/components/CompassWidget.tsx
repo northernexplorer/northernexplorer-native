@@ -1,4 +1,5 @@
-import {View, Text, Animated, Pressable} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {View, Text, Animated} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {Link} from 'expo-router';
 import {styles} from '~/layout/Home/styles';
@@ -9,7 +10,9 @@ export function CompassWidget() {
 
 	if (!isAvailable) {
 		return (
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				disabled
 				style={{
 					...styles.tile,
@@ -26,13 +29,15 @@ export function CompassWidget() {
 				<Text style={{color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: '700', marginTop: 2, textAlign: 'center'}} numberOfLines={1}>
 					N/A
 				</Text>
-			</Pressable>
+			</NEButton>
 		);
 	}
 
 	return (
 		<Link href="/location/compass" asChild>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				style={{
 					...styles.tile,
 					padding: 6,
@@ -123,7 +128,7 @@ export function CompassWidget() {
 						}}
 					/>
 				)}
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useEffect, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {PointOfInterestTypeEnum, RolesEnum, VisitedFilterEnum} from '@northernexplorer/types';
 import {SearchResults} from './SearchResults';
@@ -73,10 +74,10 @@ export function Search() {
 					onSubmitEditing={handleSearch}
 					style={styles.searchInput}
 				/>
-				<Pressable accessibilityRole="button" onPress={handleSearch} style={styles.searchButton}>
+				<NEButton unstyled primitive="pressable" accessibilityRole="button" onPress={handleSearch} style={styles.searchButton}>
 					<MaterialCommunityIcons name="magnify" size={20} color="#ffffff" />
 					<Text style={styles.searchButtonText}>Search</Text>
-				</Pressable>
+				</NEButton>
 			</View>
 
 			{!hasSubmitted ? (

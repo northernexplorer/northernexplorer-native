@@ -1,5 +1,5 @@
-import {Pressable, StyleProp, StyleSheet, Text, View, ViewStyle} from 'react-native';
-import {NEImageView} from '@northernexplorer/ui';
+import {StyleProp, StyleSheet, Text, View, ViewStyle} from 'react-native';
+import {NEButton, NEImageView} from '@northernexplorer/ui';
 import {getImageUrl} from '@northernexplorer/tools';
 import {ImageStatusEnum, ImageType, PendingImageType} from '@northernexplorer/types';
 import {config} from '~/config';
@@ -15,7 +15,7 @@ export function PhotoGridItem({image, isMine, onSelect, style}: PhotoGridItemPro
 	const isPending = image.status === ImageStatusEnum.Pending;
 
 	return (
-		<Pressable style={[styles.gridItem, style]} onPress={onSelect}>
+		<NEButton unstyled primitive="pressable" style={[styles.gridItem, style]} onPress={onSelect}>
 			<NEImageView
 				source={{
 					uri: getImageUrl({
@@ -39,7 +39,7 @@ export function PhotoGridItem({image, isMine, onSelect, style}: PhotoGridItemPro
 					<Text style={styles.gridBadgeText}>Pending</Text>
 				</View>
 			)}
-		</Pressable>
+		</NEButton>
 	);
 }
 

@@ -1,4 +1,5 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {useAppDispatch} from '~/core/storeHooks';
 import {baseLayers} from '~/location/Map/baseLayers';
@@ -29,7 +30,8 @@ export function CoordinateMapStyleSelector({disabled}: {disabled?: boolean}) {
 				{MAP_STYLES.map(item => {
 					const isActive = JSON.stringify(baseLayer) === JSON.stringify(item.layer);
 					return (
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							key={item.key}
 							accessibilityRole="button"
 							accessibilityLabel={`${item.label} map style`}
@@ -39,15 +41,15 @@ export function CoordinateMapStyleSelector({disabled}: {disabled?: boolean}) {
 							style={[styles.option, isActive && styles.activeOption, isDisabled && styles.disabledOption]}
 						>
 							<Text style={[styles.optionText, isActive && styles.activeOptionText]}>{item.label}</Text>
-						</TouchableOpacity>
+						</NEButton>
 					);
 				})}
 			</View>
 			{!canChangeMapStyle && (
 				<Link href={bannerHref} asChild>
-					<TouchableOpacity>
+					<NEButton unstyled>
 						<Text style={styles.upgradeText}>Upgrade required to change map style</Text>
-					</TouchableOpacity>
+					</NEButton>
 				</Link>
 			)}
 		</View>

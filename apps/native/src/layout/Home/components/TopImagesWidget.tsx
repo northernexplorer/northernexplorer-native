@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
 import {ImageType} from '@northernexplorer/types';
-import {NEImageView} from '@northernexplorer/ui';
+import {NEButton, NEImageView} from '@northernexplorer/ui';
 import {getImageUrl} from '@northernexplorer/tools';
 import {config} from '~/config';
 import {PhotoPreviewModal} from '~/location/PointOfInterestDetails/components/PhotoPreviewModal';
@@ -50,7 +50,9 @@ export function TopImagesWidget({data}: TopImagesWidgetProps) {
 					});
 
 					return (
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							key={item.id}
 							disabled={isOffline}
 							style={({pressed}) => [{opacity: pressed ? 0.85 : 1}]}
@@ -59,7 +61,7 @@ export function TopImagesWidget({data}: TopImagesWidgetProps) {
 							<View style={styles.imageWrapper}>
 								<NEImageView source={{uri: imageUri}} style={styles.image} resizeMode="cover" />
 							</View>
-						</Pressable>
+						</NEButton>
 					);
 				})}
 			</ScrollView>

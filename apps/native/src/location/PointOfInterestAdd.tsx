@@ -1,8 +1,8 @@
 import {useState, Fragment} from 'react';
-import {ScrollView, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Pressable} from 'react-native';
+import {ScrollView, View, Text, StyleSheet, ActivityIndicator} from 'react-native';
 import {Redirect, router} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField, NEFormattedTextAreaField, NEDropdownField, NECoordinateField} from '@northernexplorer/ui';
+import {NEButton, NEFormField, NEFormattedTextAreaField, NEDropdownField, NECoordinateField} from '@northernexplorer/ui';
 import {getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestCreateType, PointOfInterestTypeEnum, PublishStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {styles as detailStyles} from '~/location/PointOfInterestDetails/styles';
@@ -306,15 +306,17 @@ export function PointOfInterestAdd() {
 						</View>
 
 						<View style={formStyles.buttonRow}>
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={[formStyles.button, formStyles.cancelButton]}
 								onPress={() => router.back()}
 								disabled={mutationLoading}
 							>
 								<Text style={formStyles.cancelButtonText}>Cancel</Text>
-							</TouchableOpacity>
+							</NEButton>
 
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={[formStyles.button, formStyles.saveButton, mutationLoading && formStyles.disabledButton]}
 								onPress={validateForm}
 								disabled={mutationLoading}
@@ -324,7 +326,7 @@ export function PointOfInterestAdd() {
 								) : (
 									<Text style={formStyles.saveButtonText}>Continue to Photos</Text>
 								)}
-							</TouchableOpacity>
+							</NEButton>
 						</View>
 					</>
 				)}
@@ -346,17 +348,18 @@ export function PointOfInterestAdd() {
 						<PhotoUploadCard pointOfInterestId={createdPoi.id} onPendingUploadsChange={setHasPendingPhotos} />
 
 						<View style={formStyles.buttonRow}>
-							<TouchableOpacity style={[formStyles.button, formStyles.secondaryButton]} onPress={() => setStep(3)}>
+							<NEButton unstyled style={[formStyles.button, formStyles.secondaryButton]} onPress={() => setStep(3)}>
 								<Text style={formStyles.secondaryButtonText}>Skip Photos</Text>
-							</TouchableOpacity>
+							</NEButton>
 
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={[formStyles.button, formStyles.saveButton, hasPendingPhotos && formStyles.disabledButton]}
 								onPress={() => setStep(3)}
 								disabled={hasPendingPhotos}
 							>
 								<Text style={formStyles.saveButtonText}>Continue to Review</Text>
-							</TouchableOpacity>
+							</NEButton>
 						</View>
 					</View>
 				)}
@@ -377,9 +380,9 @@ export function PointOfInterestAdd() {
 
 						<ReviewForm pointOfInterestId={createdPoi.id} onSuccess={() => setStep(4)} />
 
-						<TouchableOpacity style={formStyles.skipLink} onPress={() => setStep(4)}>
+						<NEButton unstyled style={formStyles.skipLink} onPress={() => setStep(4)}>
 							<Text style={formStyles.skipLinkText}>Skip review and finish submission →</Text>
-						</TouchableOpacity>
+						</NEButton>
 					</View>
 				)}
 
@@ -396,18 +399,30 @@ export function PointOfInterestAdd() {
 						</Text>
 
 						<View style={formStyles.successActions}>
-							<Pressable style={[formStyles.button, formStyles.saveButton]} onPress={() => router.replace('/map')}>
+							<NEButton
+								unstyled
+								primitive="pressable"
+								style={[formStyles.button, formStyles.saveButton]}
+								onPress={() => router.replace('/map')}
+							>
 								<Ionicons name="map-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
 								<Text style={formStyles.saveButtonText}>Explore Map</Text>
-							</Pressable>
+							</NEButton>
 
-							<Pressable style={[formStyles.button, formStyles.cancelButton]} onPress={() => router.replace('/')}>
+							<NEButton
+								unstyled
+								primitive="pressable"
+								style={[formStyles.button, formStyles.cancelButton]}
+								onPress={() => router.replace('/')}
+							>
 								<Ionicons name="home-outline" size={18} color="#3A3A3C" style={{marginRight: 6}} />
 								<Text style={formStyles.cancelButtonText}>Go to Dashboard</Text>
-							</Pressable>
+							</NEButton>
 
 							{isAdmin && (
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									style={[formStyles.button, formStyles.adminViewButton]}
 									onPress={() =>
 										router.replace({
@@ -423,7 +438,7 @@ export function PointOfInterestAdd() {
 								>
 									<Ionicons name="eye-outline" size={18} color="#0284c7" style={{marginRight: 6}} />
 									<Text style={formStyles.adminViewButtonText}>View POI Details</Text>
-								</Pressable>
+								</NEButton>
 							)}
 						</View>
 					</View>

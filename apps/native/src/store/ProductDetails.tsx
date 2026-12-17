@@ -1,7 +1,7 @@
-import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Image, StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
@@ -33,9 +33,9 @@ export function ProductDetails() {
 		return (
 			<View style={styles.stateContainer}>
 				<Text style={styles.message}>Product details couldn't be loaded.</Text>
-				<Pressable onPress={() => void refetch()} accessibilityRole="button">
+				<NEButton unstyled primitive="pressable" onPress={() => void refetch()} accessibilityRole="button">
 					<Text style={styles.linkText}>Try again</Text>
-				</Pressable>
+				</NEButton>
 			</View>
 		);
 	}
@@ -44,9 +44,9 @@ export function ProductDetails() {
 			<View style={styles.stateContainer}>
 				<Text style={styles.message}>This product could not be found.</Text>
 				<Link href="/store" asChild>
-					<Pressable accessibilityRole="link">
+					<NEButton unstyled primitive="pressable" accessibilityRole="link">
 						<Text style={styles.linkText}>Back to store</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			</View>
 		);
@@ -79,7 +79,9 @@ export function ProductDetails() {
 			</View>
 			<View style={styles.actions}>
 				{isLoggedIn ? (
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						onPress={() => void addProduct()}
 						disabled={!canAddToCart || addingToCart}
 						accessibilityRole="button"
@@ -87,18 +89,18 @@ export function ProductDetails() {
 						style={StyleSheet.flatten([styles.addButton, (!canAddToCart || addingToCart) && styles.disabledButton])}
 					>
 						<Text style={styles.addButtonText}>Add to cart</Text>
-					</Pressable>
+					</NEButton>
 				) : (
 					<Link href="/user/login" asChild>
-						<Pressable style={styles.addButton} accessibilityRole="link">
+						<NEButton unstyled primitive="pressable" style={styles.addButton} accessibilityRole="link">
 							<Text style={styles.addButtonText}>Sign in to add</Text>
-						</Pressable>
+						</NEButton>
 					</Link>
 				)}
 				<Link href="/store/cart" asChild>
-					<Pressable style={styles.cartLink} accessibilityRole="link">
+					<NEButton unstyled primitive="pressable" style={styles.cartLink} accessibilityRole="link">
 						<Text style={styles.linkText}>View cart ({cartQuantity})</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			</View>
 		</View>
@@ -123,9 +125,6 @@ const styles = StyleSheet.create({
 		color: '#64748b',
 		fontSize: 16,
 		textAlign: 'center',
-	},
-	backLink: {
-		alignSelf: 'flex-start',
 	},
 	linkText: {
 		color: '#0088cc',

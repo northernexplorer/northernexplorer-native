@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NEImageUpload} from '@northernexplorer/ui';
+import {NEButton, NEImageUpload} from '@northernexplorer/ui';
 import {FileUpload, ImageUploadStatus, UploadImageFileInput} from '@northernexplorer/types';
 import {alertStore} from '~/core/alertStore';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -171,7 +171,9 @@ export function PhotoUploadCard({pointOfInterestId, onPendingUploadsChange}: Pho
 			/>
 
 			{pendingUploads.length > 0 && (
-				<Pressable
+				<NEButton
+					unstyled
+					primitive="pressable"
 					style={[styles.submitButton, isUploading && styles.submitButtonDisabled]}
 					onPress={handleConfirmUpload}
 					disabled={isUploading}
@@ -186,7 +188,7 @@ export function PhotoUploadCard({pointOfInterestId, onPendingUploadsChange}: Pho
 							</Text>
 						</>
 					)}
-				</Pressable>
+				</NEButton>
 			)}
 		</View>
 	);

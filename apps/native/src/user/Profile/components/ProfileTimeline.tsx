@@ -1,7 +1,7 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {useMemo, useState} from 'react';
-import {NEImageView, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEImageView, NESpinner} from '@northernexplorer/ui';
 import {formatDate, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {Ionicons} from '@expo/vector-icons';
 import {Pagination} from '~/core/Pagination';
@@ -147,7 +147,9 @@ export function ProfileTimeline({username}: Props) {
 													if (!item.image) return null;
 													return (
 														<View key={item.image.id} style={styles.photoContainer}>
-															<Pressable
+															<NEButton
+																unstyled
+																primitive="pressable"
 																accessibilityRole="button"
 																accessibilityLabel={`View photo from ${group.formattedDate}`}
 																onPress={() => {
@@ -169,7 +171,7 @@ export function ProfileTimeline({username}: Props) {
 																	style={styles.timelineImage}
 																	resizeMode="cover"
 																/>
-															</Pressable>
+															</NEButton>
 
 															<View style={styles.likesRow}>
 																<Ionicons name="heart" size={15} color="#ef4444" />

@@ -5,6 +5,7 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {useRouter} from 'expo-router';
 import {getUrlSafeString} from '@northernexplorer/tools';
+import {NEButton} from '@northernexplorer/ui';
 import {BBox} from 'geojson';
 import Supercluster from 'supercluster';
 import {MapViewProps} from '../Map';
@@ -238,12 +239,20 @@ export function MapView({
 						</div>
 						<div style={{color: 'rgba(255,255,255,0.72)', fontSize: 12, marginTop: 4}}>Click the map to add points</div>
 						<div style={{display: 'flex', gap: 8, marginTop: 8}}>
-							<button type="button" style={styles.measurementButton} onClick={() => setMeasurePoints([])}>
-								Clear
-							</button>
-							<button type="button" style={styles.measurementButton} onClick={() => dispatch(setMeasuring(false))}>
-								Finish
-							</button>
+							<NEButton
+								unstyled
+								label="Clear"
+								style={styles.measurementButton}
+								textStyle={styles.measurementButtonText}
+								onPress={() => setMeasurePoints([])}
+							/>
+							<NEButton
+								unstyled
+								label="Finish"
+								style={styles.measurementButton}
+								textStyle={styles.measurementButtonText}
+								onPress={() => dispatch(setMeasuring(false))}
+							/>
 						</div>
 					</div>
 				</div>
@@ -254,15 +263,15 @@ export function MapView({
 
 const styles = {
 	measurementButton: {
-		background: '#0088cc',
-		border: 0,
+		backgroundColor: '#0088cc',
 		borderRadius: 8,
+		paddingVertical: 8,
+		paddingHorizontal: 12,
+	},
+	measurementButtonText: {
 		color: '#ffffff',
-		cursor: 'pointer',
-		fontFamily: 'inherit',
-		fontSize: 'inherit',
-		fontWeight: 700,
-		padding: '8px 12px',
+		fontSize: 14,
+		fontWeight: '700' as const,
 	},
 	popupContainer: {
 		background: '#fff',

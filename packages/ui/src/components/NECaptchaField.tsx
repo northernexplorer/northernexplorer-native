@@ -1,5 +1,6 @@
-import {View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Platform} from 'react-native';
+import {View, Text, Image, StyleSheet, ActivityIndicator, Platform} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import {NEButton} from './NEButton';
 import {NEFormField} from './NEFormField';
 
 export interface CaptchaFieldProps<T extends string = 'captchaAnswer'> {
@@ -79,7 +80,8 @@ export function NECaptchaField<T extends string = 'captchaAnswer'>({
 				{renderCaptchaImage()}
 
 				{onRefresh && (
-					<TouchableOpacity
+					<NEButton
+						unstyled
 						style={[styles.refreshButton, (loading || refreshing) && styles.disabledButton]}
 						onPress={onRefresh}
 						disabled={loading || refreshing}
@@ -89,7 +91,7 @@ export function NECaptchaField<T extends string = 'captchaAnswer'>({
 					>
 						<Ionicons name="refresh-outline" size={20} color="#0088cc" />
 						<Text style={styles.refreshText}>Refresh</Text>
-					</TouchableOpacity>
+					</NEButton>
 				)}
 			</View>
 

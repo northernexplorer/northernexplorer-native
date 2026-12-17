@@ -1,4 +1,5 @@
-import {View, Text, StyleSheet, Platform, Linking, Pressable} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {View, Text, StyleSheet, Platform, Linking} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 
 const IOS_APP_STORE_URL = 'https://apps.apple.com/app/idorg.northernexplorer.app';
@@ -35,23 +36,33 @@ export function Update() {
 			{/* Store Buttons Wrapper */}
 			<View style={styles.buttonContainer}>
 				{(isIos || isWeb) && (
-					<Pressable style={({pressed}) => [styles.storeBadge, pressed && styles.badgePressed]} onPress={() => handleOpenStore('ios')}>
+					<NEButton
+						unstyled
+						primitive="pressable"
+						style={({pressed}) => [styles.storeBadge, pressed && styles.badgePressed]}
+						onPress={() => handleOpenStore('ios')}
+					>
 						<MaterialCommunityIcons name="apple" size={26} color="#FFFFFF" style={styles.badgeIcon} />
 						<View style={styles.badgeTextContainer}>
 							<Text style={styles.badgeSubtext}>Download on the</Text>
 							<Text style={styles.badgeTitle}>App Store</Text>
 						</View>
-					</Pressable>
+					</NEButton>
 				)}
 
 				{(isAndroid || isWeb) && (
-					<Pressable style={({pressed}) => [styles.storeBadge, pressed && styles.badgePressed]} onPress={() => handleOpenStore('android')}>
+					<NEButton
+						unstyled
+						primitive="pressable"
+						style={({pressed}) => [styles.storeBadge, pressed && styles.badgePressed]}
+						onPress={() => handleOpenStore('android')}
+					>
 						<MaterialCommunityIcons name="google-play" size={24} color="#00F0FF" style={styles.badgeIcon} />
 						<View style={styles.badgeTextContainer}>
 							<Text style={styles.badgeSubtext}>GET IT ON</Text>
 							<Text style={styles.badgeTitle}>Google Play</Text>
 						</View>
-					</Pressable>
+					</NEButton>
 				)}
 			</View>
 		</View>

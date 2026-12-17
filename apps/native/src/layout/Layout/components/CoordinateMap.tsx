@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useRef, ComponentProps} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {Map as NativeMap, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {CoordinateMapStyleSelector} from '~/layout/Layout/components/CoordinateMapStyleSelector';
@@ -73,14 +74,15 @@ export function CoordinateMap({lat, lon, onSelectCoordinates, disabled}: Props) 
 				</View>
 
 				{userCoords ? (
-					<TouchableOpacity
+					<NEButton
+						unstyled
 						style={[styles.locationButton, disabled && styles.disabledButton]}
 						onPress={handleUseCurrentLocation}
 						disabled={disabled}
 					>
 						<Ionicons name="locate" size={16} color="#0088cc" />
 						<Text style={styles.locationButtonText}>My Location</Text>
-					</TouchableOpacity>
+					</NEButton>
 				) : null}
 			</View>
 		</View>

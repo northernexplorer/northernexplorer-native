@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {type ComponentType} from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {styles as pointOfInterestStyles} from '../styles';
 import {PointOfInterestListPickerForm} from './PointOfInterestListPickerForm';
@@ -19,7 +20,9 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: {pointOfInter
 	if (!authentication?.userId) return null;
 	return (
 		<View style={styles.actions}>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				onPress={() => {
 					const pickerForm: ComponentType = () => (
 						<PointOfInterestListPickerForm
@@ -37,7 +40,7 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: {pointOfInter
 				accessibilityLabel={isInAnyList ? 'Saved to a list' : 'Save to a list'}
 			>
 				<Ionicons name={isInAnyList ? 'bookmark' : 'bookmark-outline'} size={18} color={isInAnyList ? '#0088cc' : '#64748b'} />
-			</Pressable>
+			</NEButton>
 		</View>
 	);
 }

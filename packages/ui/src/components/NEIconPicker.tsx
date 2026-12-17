@@ -1,5 +1,6 @@
 import {Ionicons} from '@expo/vector-icons';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {NEButton} from './NEButton';
 
 export type IconPickerProps<T extends keyof typeof Ionicons.glyphMap> = {
 	icons: readonly T[];
@@ -16,7 +17,9 @@ export function NEIconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, v
 			{icons.map(icon => {
 				const selected = icon === value;
 				return (
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						key={icon}
 						style={({pressed}) => [
 							styles.option,
@@ -34,7 +37,7 @@ export function NEIconPicker<T extends keyof typeof Ionicons.glyphMap>({icons, v
 							size={20}
 							color={selected ? (isDark ? '#38bdf8' : '#0369a1') : isDark ? 'rgba(255, 255, 255, 0.7)' : '#64748b'}
 						/>
-					</Pressable>
+					</NEButton>
 				);
 			})}
 		</View>

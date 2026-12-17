@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useState} from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {formatName} from '@northernexplorer/tools';
 import {PointOfInterestType, PublishStatusEnum, ReportTypeEnum, ReviewStatusEnum, RolesEnum} from '@northernexplorer/types';
@@ -89,11 +90,16 @@ export function Reviews({data, refetch, targetReviewId, targetReplyId}: ReviewsP
 						<UserAvatar username={review.user.username} onPress={() => navigateToProfile(review.user.username)} />
 						<View style={reviewStyles.userDetails}>
 							<View style={reviewStyles.nameBadgeRow}>
-								<Pressable onPress={() => navigateToProfile(review.user.username)} style={reviewStyles.namePressable}>
+								<NEButton
+									unstyled
+									primitive="pressable"
+									onPress={() => navigateToProfile(review.user.username)}
+									style={reviewStyles.namePressable}
+								>
 									<Text style={globalStyles.userName} numberOfLines={1} ellipsizeMode="tail">
 										{formatName(review.user)}
 									</Text>
-								</Pressable>
+								</NEButton>
 								{isMine && (
 									<View style={reviewStyles.youBadge}>
 										<Text style={reviewStyles.youBadgeText}>Your Review</Text>
@@ -117,12 +123,20 @@ export function Reviews({data, refetch, targetReviewId, targetReplyId}: ReviewsP
 
 						{canManageReview && (
 							<>
-								<Pressable onPress={() => setEditingReviewId(review.id)} style={reviewStyles.editButton} hitSlop={8}>
+								<NEButton
+									unstyled
+									primitive="pressable"
+									onPress={() => setEditingReviewId(review.id)}
+									style={reviewStyles.editButton}
+									hitSlop={8}
+								>
 									<Ionicons name="pencil" size={14} color="#0088cc" />
 									<Text style={reviewStyles.editButtonText}>Edit</Text>
-								</Pressable>
+								</NEButton>
 
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									onPress={() => handleDelete(review.id)}
 									disabled={isDeleting}
 									style={reviewStyles.deleteButton}
@@ -133,19 +147,21 @@ export function Reviews({data, refetch, targetReviewId, targetReplyId}: ReviewsP
 									) : (
 										<Ionicons name="trash-outline" size={15} color="#ef4444" />
 									)}
-								</Pressable>
+								</NEButton>
 							</>
 						)}
 
 						{!isMine && (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								onPress={() => setReportingReviewId(review.id)}
 								style={reviewStyles.reportButton}
 								hitSlop={8}
 								accessibilityLabel="Report review"
 							>
 								<Ionicons name="flag-outline" size={14} color="#94a3b8" />
-							</Pressable>
+							</NEButton>
 						)}
 					</View>
 				</View>

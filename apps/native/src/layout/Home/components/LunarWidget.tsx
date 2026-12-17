@@ -1,4 +1,5 @@
-import {Text, Pressable, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {LunarCycleType} from '@northernexplorer/types';
@@ -10,7 +11,9 @@ export function LunarWidget({data}: {data: LunarCycleType}) {
 
 	return (
 		<Link href="/environment/lunar" asChild>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				style={{
 					...styles.tile,
 					padding: 16,
@@ -35,7 +38,7 @@ export function LunarWidget({data}: {data: LunarCycleType}) {
 						{Math.round(data.illumination_percentage)}% Illum
 					</Text>
 				</View>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

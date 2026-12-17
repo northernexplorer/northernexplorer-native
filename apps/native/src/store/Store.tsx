@@ -1,7 +1,7 @@
-import {Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useState} from 'react';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -31,9 +31,9 @@ export function Store() {
 		return (
 			<View style={styles.stateContainer}>
 				<Text style={styles.emptyMessage}>Products couldn't be loaded.</Text>
-				<Pressable onPress={() => void refetch()} accessibilityRole="button">
+				<NEButton unstyled primitive="pressable" onPress={() => void refetch()} accessibilityRole="button">
 					<Text style={styles.retryText}>Try again</Text>
-				</Pressable>
+				</NEButton>
 			</View>
 		);
 	}
@@ -61,7 +61,9 @@ export function Store() {
 						return (
 							<View key={product.id} style={[styles.productCard, {width: cardWidth}]}>
 								<Link href={`/store/${product.id}`} asChild>
-									<Pressable
+									<NEButton
+										unstyled
+										primitive="pressable"
 										style={styles.productLink}
 										accessibilityRole="link"
 										accessibilityLabel={`${product.name}, view product details`}
@@ -87,12 +89,14 @@ export function Store() {
 											)}
 											{product.status !== StatusEnum.ComingSoon && <Text style={styles.productPrice}>CAD {product.price}</Text>}
 										</View>
-									</Pressable>
+									</NEButton>
 								</Link>
 								<View style={styles.cardActions}>
 									{cartQuantity > 0 && <Text style={styles.inCartText}>In cart: {cartQuantity}</Text>}
 									{isLoggedIn ? (
-										<Pressable
+										<NEButton
+											unstyled
+											primitive="pressable"
 											onPress={() => void addProduct(product.id)}
 											disabled={!canAddToCart || addingToCart}
 											accessibilityRole="button"
@@ -100,12 +104,12 @@ export function Store() {
 											style={StyleSheet.flatten([styles.addButton, (!canAddToCart || addingToCart) && styles.disabledButton])}
 										>
 											<Text style={styles.addButtonText}>Add to cart</Text>
-										</Pressable>
+										</NEButton>
 									) : (
 										<Link href="/user/login" asChild>
-											<Pressable style={styles.addButton} accessibilityRole="link">
+											<NEButton unstyled primitive="pressable" style={styles.addButton} accessibilityRole="link">
 												<Text style={styles.addButtonText}>Sign in to add</Text>
-											</Pressable>
+											</NEButton>
 										</Link>
 									)}
 								</View>

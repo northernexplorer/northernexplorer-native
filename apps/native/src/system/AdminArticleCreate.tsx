@@ -1,8 +1,8 @@
 import {useMemo, useState} from 'react';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {AdminArticleCategoryType, RolesEnum} from '@northernexplorer/types';
-import {NEDropdownField, NEFormActions, NEFormField, NEFormattedTextAreaField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NEFormActions, NEFormField, NEFormattedTextAreaField, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
@@ -44,9 +44,9 @@ export function AdminArticleCreate() {
 		return (
 			<View style={styles.errorContainer}>
 				<Text style={styles.errorText}>{categoryError.message}</Text>
-				<TouchableOpacity style={styles.retryButton} onPress={refetch}>
+				<NEButton unstyled style={styles.retryButton} onPress={refetch}>
 					<Text style={styles.retryButtonText}>Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			</View>
 		);
 	}

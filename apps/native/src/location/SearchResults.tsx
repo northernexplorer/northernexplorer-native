@@ -1,4 +1,5 @@
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {type SearchFilters} from './Search';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -39,9 +40,9 @@ export function SearchResults({query, page, filters, onPageChange, onRetry}: Sea
 					<MaterialCommunityIcons name="alert-circle-outline" size={42} color="#dc2626" />
 					<Text style={styles.messageTitle}>Search failed</Text>
 					<Text style={styles.messageSubtitle}>We couldn’t load destinations. Check your connection and try again.</Text>
-					<Pressable accessibilityRole="button" onPress={onRetry} style={styles.retryButton}>
+					<NEButton unstyled primitive="pressable" accessibilityRole="button" onPress={onRetry} style={styles.retryButton}>
 						<Text style={styles.retryButtonText}>Try again</Text>
-					</Pressable>
+					</NEButton>
 				</View>
 			) : sites.length === 0 ? (
 				<View style={styles.messageCard}>
@@ -58,15 +59,27 @@ export function SearchResults({query, page, filters, onPageChange, onRetry}: Sea
 					</View>
 					<View style={styles.pagination}>
 						{page > 1 && (
-							<Pressable accessibilityRole="button" onPress={() => onPageChange(page - 1)} style={styles.pageButton}>
+							<NEButton
+								unstyled
+								primitive="pressable"
+								accessibilityRole="button"
+								onPress={() => onPageChange(page - 1)}
+								style={styles.pageButton}
+							>
 								<Text style={styles.pageButtonText}>Previous</Text>
-							</Pressable>
+							</NEButton>
 						)}
 						<Text style={styles.pageLabel}>Page {page}</Text>
 						{hasNextPage && (
-							<Pressable accessibilityRole="button" onPress={() => onPageChange(page + 1)} style={styles.pageButton}>
+							<NEButton
+								unstyled
+								primitive="pressable"
+								accessibilityRole="button"
+								onPress={() => onPageChange(page + 1)}
+								style={styles.pageButton}
+							>
 								<Text style={styles.pageButtonText}>Next</Text>
-							</Pressable>
+							</NEButton>
 						)}
 					</View>
 				</>

@@ -1,7 +1,7 @@
 import {useState} from 'react';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
-import {NEDropdownField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NESpinner} from '@northernexplorer/ui';
 import {OrderStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -30,9 +30,9 @@ export function AdminOrderDetails() {
 		<ScrollView style={styles.container} contentContainerStyle={styles.content}>
 			{isOffline && <Text style={styles.message}>Offline. Orders may be out of date.</Text>}
 			{!data ? (
-				<TouchableOpacity onPress={refetch} accessibilityRole="button">
+				<NEButton unstyled onPress={refetch} accessibilityRole="button">
 					<Text style={styles.message}>Orders unavailable. Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			) : !order ? (
 				<Text>Order not found.</Text>
 			) : (
@@ -119,7 +119,8 @@ export function AdminOrderDetails() {
 								<Text style={styles.itemName}>Total: CAD {order.pricing.total.toFixed(2)}</Text>
 							</View>
 						)}
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							style={[styles.saveButton, (isOffline || saving) && styles.saveButtonDisabled]}
 							disabled={isOffline || saving}
 							accessibilityRole="button"
@@ -132,7 +133,7 @@ export function AdminOrderDetails() {
 							}}
 						>
 							<Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save Order'}</Text>
-						</TouchableOpacity>
+						</NEButton>
 					</View>
 				</>
 			)}

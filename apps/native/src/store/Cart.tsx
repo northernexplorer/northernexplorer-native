@@ -1,8 +1,8 @@
-import {Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Image, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
-import {NERadioOptions, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NERadioOptions, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -100,9 +100,9 @@ export function Cart() {
 			<View style={styles.emptyState}>
 				<Text style={styles.emptyTitle}>Sign in to view your cart.</Text>
 				<Link href="/user/login" asChild>
-					<Pressable style={styles.primaryLink} accessibilityRole="link">
+					<NEButton unstyled primitive="pressable" style={styles.primaryLink} accessibilityRole="link">
 						<Text style={styles.primaryLinkText}>Sign in</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			</View>
 		);
@@ -115,9 +115,9 @@ export function Cart() {
 				<Text style={styles.message}>Order {completedOrder.id}</Text>
 				<Text style={styles.message}>No payment has been collected.</Text>
 				<Link href="/store" asChild>
-					<Pressable style={styles.primaryLink} accessibilityRole="link">
+					<NEButton unstyled primitive="pressable" style={styles.primaryLink} accessibilityRole="link">
 						<Text style={styles.primaryLinkText}>Browse store</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			</View>
 		);
@@ -130,9 +130,9 @@ export function Cart() {
 			<View style={styles.emptyState}>
 				<Text style={styles.message}>{isOffline ? 'Connect to the internet to view your cart.' : "Your cart couldn't be loaded."}</Text>
 				{!isOffline && (
-					<Pressable onPress={() => void refetchCart()} accessibilityRole="button">
+					<NEButton unstyled primitive="pressable" onPress={() => void refetchCart()} accessibilityRole="button">
 						<Text style={styles.linkText}>Try again</Text>
-					</Pressable>
+					</NEButton>
 				)}
 			</View>
 		);
@@ -144,9 +144,9 @@ export function Cart() {
 				<Text style={styles.emptyTitle}>Your cart is empty.</Text>
 				<Text style={styles.message}>Browse the store to find something to add.</Text>
 				<Link href="/store" asChild>
-					<Pressable style={styles.primaryLink} accessibilityRole="link">
+					<NEButton unstyled primitive="pressable" style={styles.primaryLink} accessibilityRole="link">
 						<Text style={styles.primaryLinkText}>Browse store</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			</View>
 		);
@@ -162,9 +162,9 @@ export function Cart() {
 						{productsLoading ? 'Checking current product availability…' : 'Product availability could not be checked.'}
 					</Text>
 					{!productsLoading && (
-						<Pressable onPress={() => void refetchProducts()} accessibilityRole="button">
+						<NEButton unstyled primitive="pressable" onPress={() => void refetchProducts()} accessibilityRole="button">
 							<Text style={styles.linkText}>Try again</Text>
-						</Pressable>
+						</NEButton>
 					)}
 				</View>
 			)}
@@ -214,7 +214,9 @@ export function Cart() {
 							</Text>
 							<View style={styles.itemActions}>
 								<View style={styles.quantityControls}>
-									<Pressable
+									<NEButton
+										unstyled
+										primitive="pressable"
 										onPress={() => void updateQuantity(item.productId, item.quantity - 1)}
 										disabled={item.quantity <= 1 || busy}
 										accessibilityRole="button"
@@ -222,9 +224,11 @@ export function Cart() {
 										style={StyleSheet.flatten([styles.quantityButton, (item.quantity <= 1 || busy) && styles.disabledControl])}
 									>
 										<Text style={styles.quantityButtonText}>−</Text>
-									</Pressable>
+									</NEButton>
 									<Text style={styles.quantityText}>Quantity: {item.quantity}</Text>
-									<Pressable
+									<NEButton
+										unstyled
+										primitive="pressable"
 										onPress={() => void updateQuantity(item.productId, item.quantity + 1)}
 										disabled={!canIncrease || busy}
 										accessibilityRole="button"
@@ -232,16 +236,18 @@ export function Cart() {
 										style={StyleSheet.flatten([styles.quantityButton, (!canIncrease || busy) && styles.disabledControl])}
 									>
 										<Text style={styles.quantityButtonText}>+</Text>
-									</Pressable>
+									</NEButton>
 								</View>
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									onPress={() => void removeItem(item.productId)}
 									disabled={busy}
 									accessibilityRole="button"
 									accessibilityLabel={`Remove ${product?.name ?? 'product'} from cart`}
 								>
 									<Text style={styles.removeText}>Remove</Text>
-								</Pressable>
+								</NEButton>
 							</View>
 						</View>
 					</View>
@@ -252,14 +258,16 @@ export function Cart() {
 				{discountCode ? (
 					<>
 						<Text>Applied: {discountCode}</Text>
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							onPress={() => void clearDiscount()}
 							disabled={isOffline || busy}
 							accessibilityRole="button"
 							style={(isOffline || busy) && styles.disabledControl}
 						>
 							<Text style={styles.removeText}>{removingDiscount ? 'Removing…' : 'Remove discount'}</Text>
-						</Pressable>
+						</NEButton>
 					</>
 				) : (
 					<>
@@ -271,14 +279,16 @@ export function Cart() {
 							editable={!isOffline && !busy}
 							autoCapitalize="characters"
 						/>
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							onPress={() => void submitDiscount()}
 							disabled={isOffline || busy || !discountInput.trim()}
 							accessibilityRole="button"
 							style={StyleSheet.flatten([styles.primaryLink, (isOffline || busy || !discountInput.trim()) && styles.disabledControl])}
 						>
 							<Text style={styles.primaryLinkText}>{applyingDiscount ? 'Applying…' : 'Apply discount'}</Text>
-						</Pressable>
+						</NEButton>
 					</>
 				)}
 			</View>
@@ -318,14 +328,16 @@ export function Cart() {
 				/>
 				<Text style={styles.message}>No payment is collected at checkout.</Text>
 			</View>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				onPress={() => void placeOrder()}
 				disabled={!canCheckout}
 				accessibilityRole="button"
 				style={StyleSheet.flatten([styles.primaryLink, !canCheckout && styles.disabledControl])}
 			>
 				<Text style={styles.primaryLinkText}>{checkingOut ? 'Creating order…' : 'Checkout'}</Text>
-			</Pressable>
+			</NEButton>
 		</ScrollView>
 	);
 }

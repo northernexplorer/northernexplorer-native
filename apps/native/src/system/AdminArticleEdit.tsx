@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {NEDropdownField, NEFormActions, NEFormattedTextAreaField, NEFormField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NEFormActions, NEFormattedTextAreaField, NEFormField, NESpinner} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -59,9 +59,9 @@ export function AdminArticleEdit() {
 		return (
 			<View style={styles.errorContainer}>
 				<Text style={styles.errorText}>{fetchError.message}</Text>
-				<TouchableOpacity style={styles.retryButton} onPress={refetch}>
+				<NEButton unstyled style={styles.retryButton} onPress={refetch}>
 					<Text style={styles.retryButtonText}>Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			</View>
 		);
 	}
@@ -113,9 +113,9 @@ export function AdminArticleEdit() {
 						isSearchable
 					/>
 					{!categories && categoryError && (
-						<TouchableOpacity onPress={refetchCategories}>
+						<NEButton unstyled onPress={refetchCategories}>
 							<Text style={styles.errorText}>{categoryError.message} — Retry</Text>
-						</TouchableOpacity>
+						</NEButton>
 					)}
 					<NEFormField
 						fieldName="title"

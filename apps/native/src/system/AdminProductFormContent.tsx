@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {NEDropdownField, NEFormActions, NEFormField, NESpinner, NETextAreaField} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NEFormActions, NEFormField, NESpinner, NETextAreaField} from '@northernexplorer/ui';
 import {RolesEnum, StatusEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -102,9 +102,9 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 			<Text style={styles.heading}>{editing ? 'Edit Product' : 'Add Product'}</Text>
 			{isOffline && <Text style={styles.message}>Offline. Reconnect to save changes.</Text>}
 			{editing && !data && (
-				<TouchableOpacity onPress={refetch}>
+				<NEButton unstyled onPress={refetch}>
 					<Text style={styles.message}>Products unavailable. Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			)}
 			{editing && data && !product && <Text style={styles.message}>Product not found.</Text>}
 			{(!editing || (product && loadedId === id)) && (
