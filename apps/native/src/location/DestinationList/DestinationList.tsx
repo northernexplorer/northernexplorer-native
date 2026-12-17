@@ -1,7 +1,7 @@
 import {View, Text, StyleSheet, ActivityIndicator} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';
 import {DestinationCard} from '~/location/DestinationList/DestinationCard';

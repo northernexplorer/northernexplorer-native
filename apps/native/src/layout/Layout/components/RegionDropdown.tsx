@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {DropdownField} from '@northernexplorer/tools-web';
+import {NEDropdownField as DropdownField} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 
 interface RegionDropdownProps<T extends string> extends ComponentProps<T> {

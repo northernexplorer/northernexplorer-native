@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {useRouter} from 'expo-router';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';

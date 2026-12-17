@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
-import {formatDate, Spinner} from '@northernexplorer/tools-web';
+import {formatDate, NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {showEditRolesForm} from './EditRolesForm';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';

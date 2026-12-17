@@ -1,5 +1,5 @@
 import {useLocalSearchParams, useRouter} from 'expo-router';
-import {Pagination as ControlledPagination} from '@northernexplorer/tools-web';
+import {NEPagination as ControlledPagination} from '@northernexplorer/tools-web';
 
 type PaginationProps = {
 	limit: number;

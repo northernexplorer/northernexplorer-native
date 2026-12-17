@@ -1,5 +1,5 @@
 import {Pressable, StyleProp, StyleSheet, Text, View, ViewStyle} from 'react-native';
-import {getImageUrl, ImageView} from '@northernexplorer/tools-web';
+import {getImageUrl, NEImageView as ImageView} from '@northernexplorer/tools-web';
 import {ImageStatusEnum, ImageType, PendingImageType} from '@northernexplorer/types';
 import {config} from '~/config';
 

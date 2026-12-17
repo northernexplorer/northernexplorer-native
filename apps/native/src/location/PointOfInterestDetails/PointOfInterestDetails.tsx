@@ -2,7 +2,14 @@ import {useMemo, useState} from 'react';
 import {Pressable, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView, openDirections, Spinner} from '@northernexplorer/tools-web';
+import {
+	calculateHaversineDistance,
+	getImageUrl,
+	getUrlSafeString,
+	NEImageView as ImageView,
+	openDirections,
+	NESpinner as Spinner,
+} from '@northernexplorer/tools-web';
 import {PublishStatusEnum, RejectionReasonEnum, RolesEnum} from '@northernexplorer/types';
 import {Reviews} from './components/Reviews';
 import {Photos} from './components/Photos';

@@ -2,7 +2,7 @@ import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {PointOfInterestTypeEnum, VisitedFilterEnum, EntranceCostEnum, SiteDifficultyEnum} from '@northernexplorer/types';
-import {DropdownField, SliderField} from '@northernexplorer/tools-web';
+import {NEDropdownField as DropdownField, NESliderField as SliderField} from '@northernexplorer/tools-web';
 import {PointOfInterestTypeDropdown} from '~/layout/Layout/components/PointOfInterestTypeDropdown';
 import {
 	setPoiTypes,

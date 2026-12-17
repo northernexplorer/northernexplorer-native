@@ -1,6 +1,6 @@
 import {StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';

@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {DropdownField, FormActions, FormField} from '@northernexplorer/tools-web';
+import {NEDropdownField as DropdownField, NEFormActions as FormActions, NEFormField as FormField} from '@northernexplorer/tools-web';
 import {DiscountKind, DiscountTarget, RolesEnum} from '@northernexplorer/types';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';

@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {ImageType} from '@northernexplorer/types';
-import {getImageUrl, ImageView} from '@northernexplorer/tools-web';
+import {getImageUrl, NEImageView as ImageView} from '@northernexplorer/tools-web';
 import {config} from '~/config';
 import {PhotoPreviewModal} from '~/location/PointOfInterestDetails/components/PhotoPreviewModal';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';

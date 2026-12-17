@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {formatMoney, Spinner} from '@northernexplorer/tools-web';
+import {formatMoney, NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';

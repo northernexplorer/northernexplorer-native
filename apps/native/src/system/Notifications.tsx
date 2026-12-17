@@ -1,6 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
 import {Href, useLocalSearchParams, useRouter} from 'expo-router';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';

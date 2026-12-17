@@ -1,6 +1,6 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
-import {Spinner} from '@northernexplorer/tools-web';
+import {NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';

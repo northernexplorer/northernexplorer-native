@@ -2,15 +2,15 @@ import {useEffect, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, router, useLocalSearchParams} from 'expo-router';
 import {
-	CoordinateField,
-	DropdownField,
-	FormActions,
-	FormattedTextAreaField,
-	FormField,
+	NECoordinateField as CoordinateField,
+	NEDropdownField as DropdownField,
+	NEFormActions as FormActions,
+	NEFormattedTextAreaField as FormattedTextAreaField,
+	NEFormField as FormField,
 	getImageUrl,
 	getUrlSafeString,
-	ImageView,
-	Spinner,
+	NEImageView as ImageView,
+	NESpinner as Spinner,
 } from '@northernexplorer/tools-web';
 import {
 	PointOfInterestEditType,

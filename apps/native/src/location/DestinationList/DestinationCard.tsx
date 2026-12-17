@@ -2,7 +2,7 @@ import {useMemo} from 'react';
 import {View, Text, StyleSheet, Pressable, useWindowDimensions} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView} from '@northernexplorer/tools-web';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString, NEImageView as ImageView} from '@northernexplorer/tools-web';
 import {PointOfInterestType} from '@northernexplorer/types';
 import {getSearchExcerpt, splitSearchMatches} from './searchHighlight';
 import {config} from '~/config';

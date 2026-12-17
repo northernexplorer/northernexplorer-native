@@ -1,4 +1,4 @@
-import {DropdownField} from '@northernexplorer/tools-web';
+import {NEDropdownField as DropdownField} from '@northernexplorer/tools-web';
 import {PointOfInterestTypeEnum} from '@northernexplorer/types';
 
 interface ComponentProps<T extends string> {

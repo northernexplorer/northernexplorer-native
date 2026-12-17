@@ -1,6 +1,6 @@
 import {View, Text, Animated, StyleSheet} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {NoticeCard} from '@northernexplorer/tools-web';
+import {NENoticeCard as NoticeCard} from '@northernexplorer/tools-web';
 import {usePermissions} from '~/user/state/subscription';
 import {useCompass} from '~/location/hooks/useCompass';
 

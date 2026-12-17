@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Pressable, Text, TextInput, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {IconPicker} from '@northernexplorer/tools-web';
+import {NEIconPicker as IconPicker} from '@northernexplorer/tools-web';
 import {POINT_OF_INTEREST_LIST_ICONS, PointOfInterestListIcon, PointOfInterestListType} from '@northernexplorer/types';
 import type {listStyles} from './FavoritesPointsOfInterest';
 import {useApiMutation} from '~/core/useApiMutation';

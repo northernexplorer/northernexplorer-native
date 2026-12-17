@@ -2,7 +2,13 @@ import {useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {AdminArticleCategoryType, RolesEnum} from '@northernexplorer/types';
-import {DropdownField, FormActions, FormField, FormattedTextAreaField, Spinner} from '@northernexplorer/tools-web';
+import {
+	NEDropdownField as DropdownField,
+	NEFormActions as FormActions,
+	NEFormField as FormField,
+	NEFormattedTextAreaField as FormattedTextAreaField,
+	NESpinner as Spinner,
+} from '@northernexplorer/tools-web';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';

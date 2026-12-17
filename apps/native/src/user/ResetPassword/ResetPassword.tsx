@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Pressable, ScrollView, Text} from 'react-native';
 import {Link, router, useLocalSearchParams} from 'expo-router';
-import {FormField} from '@northernexplorer/tools-web';
+import {NEFormField as FormField} from '@northernexplorer/tools-web';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 

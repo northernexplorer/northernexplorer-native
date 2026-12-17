@@ -1,7 +1,7 @@
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {formatName, getImageUrl, ImageView, Spinner} from '@northernexplorer/tools-web';
+import {formatName, getImageUrl, NEImageView as ImageView, NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {ReportReasonEnum, ReportStatusEnum, ReportTypeEnum} from '@northernexplorer/types';
 import {config} from '~/config';
 import {useApiFetch} from '~/core/useApiFetch';

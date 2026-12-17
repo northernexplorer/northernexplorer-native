@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, ImageView, Spinner} from '@northernexplorer/tools-web';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString, NEImageView as ImageView, NESpinner as Spinner} from '@northernexplorer/tools-web';
 import {PointOfInterestListType, SiteDifficultyEnum} from '@northernexplorer/types';
 import {PointOfInterestListForm} from './PointOfInterestListForm';
 import {config} from '~/config';
