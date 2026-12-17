@@ -165,9 +165,7 @@ export function Contact() {
 				refreshing={captchaLoading}
 			/>
 
-			<NEButton unstyled primitive="pressable" style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
-				<Text style={styles.buttonText}>{loading ? 'Sending Message...' : 'Send Message'}</Text>
-			</NEButton>
+			<NEButton primitive="pressable" label="Send Message" loading={loading} onPress={validateForm} />
 		</ScrollView>
 	);
 }

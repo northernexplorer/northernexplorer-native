@@ -1,9 +1,8 @@
 import {NEButton} from '@northernexplorer/ui';
 import {createElement, useState} from 'react';
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
-import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {formStore} from '~/core/formStore';
@@ -61,12 +60,8 @@ function EditRolesForm({
 				);
 			})}
 			<View style={roleStyles.actions}>
-				<NEButton unstyled primitive="pressable" style={styles.secondaryButton} disabled={saving} onPress={() => formStore.clearForm()}>
-					<Text style={styles.secondaryButtonText}>Cancel</Text>
-				</NEButton>
-				<NEButton unstyled primitive="pressable" style={styles.button} disabled={saving} onPress={saveRoles}>
-					{saving ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.buttonText}>Save</Text>}
-				</NEButton>
+				<NEButton type="secondary" primitive="pressable" label="Cancel" disabled={saving} onPress={() => formStore.clearForm()} />
+				<NEButton primitive="pressable" label="Save" loading={saving} onPress={saveRoles} />
 			</View>
 		</>
 	);

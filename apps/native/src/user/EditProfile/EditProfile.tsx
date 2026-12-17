@@ -209,20 +209,10 @@ export function EditProfile() {
 				</>
 			)}
 
-			<NEButton
-				unstyled
-				primitive="pressable"
-				style={[styles.button, mutationLoading && {opacity: 0.6}]}
-				onPress={validateForm}
-				disabled={mutationLoading}
-			>
-				<Text style={styles.buttonText}>{mutationLoading ? 'Saving Changes...' : 'Save Changes'}</Text>
-			</NEButton>
+			<NEButton primitive="pressable" label="Save Changes" loading={mutationLoading} onPress={validateForm} />
 
 			<Link href={`/user/${username}`} asChild>
-				<NEButton unstyled primitive="pressable" style={styles.secondaryButton} disabled={mutationLoading}>
-					<Text style={styles.secondaryButtonText}>Cancel</Text>
-				</NEButton>
+				<NEButton type="secondary" primitive="pressable" label="Cancel" disabled={mutationLoading} />
 			</Link>
 		</ScrollView>
 	);

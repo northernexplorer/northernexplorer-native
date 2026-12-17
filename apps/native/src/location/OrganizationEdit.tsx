@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
-import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {NEButton, NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/ui';
@@ -228,28 +228,16 @@ export function OrganizationEdit() {
 
 							<View style={styles.buttonRow}>
 								<NEButton
-									unstyled
-									style={[styles.button, styles.cancelButton]}
+									type="secondary"
+									label="Cancel"
+									style={styles.button}
 									onPress={() => router.push('/admin')}
 									disabled={mutationLoading}
-								>
-									<Text style={styles.cancelButtonText}>Cancel</Text>
-								</NEButton>
+								/>
 
-								<NEButton
-									unstyled
-									style={[styles.button, styles.submitButton, mutationLoading && styles.buttonDisabled]}
-									onPress={handleSubmit}
-									disabled={mutationLoading}
-								>
-									{mutationLoading ? (
-										<ActivityIndicator size="small" color="#ffffff" />
-									) : (
-										<>
-											<Ionicons name="checkmark-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
-											<Text style={styles.submitButtonText}>Save Changes</Text>
-										</>
-									)}
+								<NEButton label="Save Changes" loading={mutationLoading} style={styles.button} onPress={handleSubmit}>
+									<Ionicons name="checkmark-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
+									<Text style={styles.submitButtonText}>Save Changes</Text>
 								</NEButton>
 							</View>
 						</View>
@@ -343,31 +331,10 @@ const styles = StyleSheet.create({
 		marginTop: 24,
 	},
 	button: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'center',
-		paddingVertical: 12,
-		paddingHorizontal: 20,
-		borderRadius: 8,
 		minWidth: 120,
-	},
-	cancelButton: {
-		backgroundColor: '#f1f3f5',
-	},
-	cancelButtonText: {
-		color: '#495057',
-		fontWeight: '600',
-		fontSize: 14,
-	},
-	submitButton: {
-		backgroundColor: '#0088cc',
 	},
 	submitButtonText: {
 		color: '#ffffff',
 		fontWeight: '600',
-		fontSize: 14,
-	},
-	buttonDisabled: {
-		opacity: 0.6,
 	},
 });

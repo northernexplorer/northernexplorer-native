@@ -243,9 +243,7 @@ export function Register() {
 			</View>
 			{errors.acceptCodeOfConduct && <Text style={styles.errorText}>{errors.acceptCodeOfConduct}</Text>}
 
-			<NEButton unstyled primitive="pressable" style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
-				<Text style={styles.buttonText}>{loading ? 'Creating Account...' : 'Create Account'}</Text>
-			</NEButton>
+			<NEButton primitive="pressable" label="Create Account" loading={loading} onPress={validateForm} />
 
 			<Link href="/user/login" asChild>
 				<NEButton unstyled primitive="pressable" disabled={loading}>

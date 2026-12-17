@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react';
-import {View, Text, StyleSheet, ScrollView, ActivityIndicator} from 'react-native';
+import {View, Text, StyleSheet, ScrollView} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {NEButton, NEDropdownField, NEFormField} from '@northernexplorer/ui';
@@ -138,24 +138,11 @@ export function OrganizationAdd() {
 				)}
 
 				<View style={styles.buttonRow}>
-					<NEButton unstyled style={[styles.button, styles.cancelButton]} onPress={() => router.push('/admin')} disabled={loading}>
-						<Text style={styles.cancelButtonText}>Cancel</Text>
-					</NEButton>
+					<NEButton type="secondary" label="Cancel" style={styles.button} onPress={() => router.push('/admin')} disabled={loading} />
 
-					<NEButton
-						unstyled
-						style={[styles.button, styles.submitButton, loading && styles.buttonDisabled]}
-						onPress={handleSubmit}
-						disabled={loading}
-					>
-						{loading ? (
-							<ActivityIndicator size="small" color="#ffffff" />
-						) : (
-							<>
-								<Ionicons name="add-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
-								<Text style={styles.submitButtonText}>Create Organization</Text>
-							</>
-						)}
+					<NEButton label="Create Organization" loading={loading} style={styles.button} onPress={handleSubmit}>
+						<Ionicons name="add-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
+						<Text style={styles.submitButtonText}>Create Organization</Text>
 					</NEButton>
 				</View>
 			</View>
@@ -244,32 +231,10 @@ const styles = StyleSheet.create({
 		marginTop: 24,
 	},
 	button: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'center',
-		paddingVertical: 12,
-		paddingHorizontal: 20,
-		borderRadius: 8,
 		minWidth: 120,
-	},
-	cancelButton: {
-		backgroundColor: '#f1f3f5',
-		minWidth: 120,
-	},
-	cancelButtonText: {
-		color: '#495057',
-		fontWeight: '600',
-		fontSize: 14,
-	},
-	submitButton: {
-		backgroundColor: '#0088cc',
 	},
 	submitButtonText: {
 		color: '#ffffff',
 		fontWeight: '600',
-		fontSize: 14,
-	},
-	buttonDisabled: {
-		opacity: 0.6,
 	},
 });
