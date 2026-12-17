@@ -126,9 +126,6 @@ const styles = StyleSheet.create({
 		fontSize: 16,
 		textAlign: 'center',
 	},
-	backLink: {
-		alignSelf: 'flex-start',
-	},
 	linkText: {
 		color: '#0088cc',
 		fontSize: 15,
