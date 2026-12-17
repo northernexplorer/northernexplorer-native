@@ -71,9 +71,7 @@ export function ForgotPassword() {
 			/>
 
 			{/* Submit Button */}
-			<NEButton unstyled primitive="pressable" style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
-				<Text style={styles.buttonText}>{loading ? 'Sending Link...' : 'Send Reset Link'}</Text>
-			</NEButton>
+			<NEButton primitive="pressable" label={loading ? 'Sending Link...' : 'Send Reset Link'} onPress={validateForm} disabled={loading} />
 
 			{/* Navigation Link */}
 			<Link href="/user/login" asChild>

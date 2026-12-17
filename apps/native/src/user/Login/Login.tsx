@@ -99,9 +99,7 @@ export function Login() {
 				<Switch value={formData.rememberMe} onValueChange={val => updateField('rememberMe', val)} disabled={loading} />
 			</View>
 
-			<NEButton unstyled primitive="pressable" style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
-				<Text style={styles.buttonText}>{loading ? 'Signing In...' : 'Sign In'}</Text>
-			</NEButton>
+			<NEButton primitive="pressable" label={loading ? 'Signing In...' : 'Sign In'} onPress={validateForm} disabled={loading} />
 
 			<Link href="/user/forgot-password" asChild>
 				<NEButton unstyled primitive="pressable" disabled={loading}>

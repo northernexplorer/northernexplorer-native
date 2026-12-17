@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {ActivityIndicator, Modal, Pressable, StyleSheet, Text, View, ScrollView} from 'react-native';
+import {Modal, Pressable, StyleSheet, Text, View, ScrollView} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {NEButton, NETextAreaField} from '@northernexplorer/ui';
 import {ReportReasonEnum, ReportTypeEnum} from '@northernexplorer/types';
@@ -157,22 +157,15 @@ export function ReportModal({visible, type, targetId, onClose, onSuccess}: Repor
 					</ScrollView>
 
 					<View style={styles.footer}>
-						<NEButton unstyled primitive="pressable" style={styles.cancelButton} onPress={onClose} disabled={loading}>
-							<Text style={styles.cancelButtonText}>Cancel</Text>
-						</NEButton>
+						<NEButton type="secondary" primitive="pressable" label="Cancel" onPress={onClose} disabled={loading} />
 						<NEButton
-							unstyled
+							type="negative"
 							primitive="pressable"
-							style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+							label="Submit Report"
+							loading={loading}
+							style={styles.submitButton}
 							onPress={handleSubmit}
-							disabled={loading}
-						>
-							{loading ? (
-								<ActivityIndicator size="small" color="#ffffff" />
-							) : (
-								<Text style={styles.submitButtonText}>Submit Report</Text>
-							)}
-						</NEButton>
+						/>
 					</View>
 				</Pressable>
 			</View>
@@ -305,31 +298,7 @@ const styles = StyleSheet.create({
 		borderTopColor: '#f1f5f9',
 		backgroundColor: '#f8fafc',
 	},
-	cancelButton: {
-		paddingVertical: 10,
-		paddingHorizontal: 16,
-		borderRadius: 8,
-	},
-	cancelButtonText: {
-		fontSize: 14,
-		fontWeight: '600',
-		color: '#64748b',
-	},
 	submitButton: {
-		backgroundColor: '#ef4444',
-		paddingVertical: 10,
-		paddingHorizontal: 20,
-		borderRadius: 8,
-		alignItems: 'center',
-		justifyContent: 'center',
 		minWidth: 120,
-	},
-	submitButtonDisabled: {
-		opacity: 0.6,
-	},
-	submitButtonText: {
-		fontSize: 14,
-		fontWeight: '600',
-		color: '#ffffff',
 	},
 });
