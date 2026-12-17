@@ -3,7 +3,7 @@ import {View, Text, StyleSheet, Pressable, useWindowDimensions} from 'react-nati
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {NEImageView} from '@northernexplorer/ui';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString} from '@northernexplorer/tools/helpers';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestType} from '@northernexplorer/types';
 import {getSearchExcerpt, splitSearchMatches} from './searchHighlight';
 import {config} from '~/config';

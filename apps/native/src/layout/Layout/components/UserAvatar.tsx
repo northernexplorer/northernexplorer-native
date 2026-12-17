@@ -1,7 +1,7 @@
 import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useCallback} from 'react';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {getImageUrl} from '@northernexplorer/tools/helpers';
+import {getImageUrl} from '@northernexplorer/tools';
 import {AvatarDetails} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {config} from '~/config';

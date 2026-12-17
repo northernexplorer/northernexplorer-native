@@ -2,6 +2,7 @@
 	"extends": ["expo/tsconfig.base", "../../tsconfig.base.json"],
 	"compilerOptions": {
 		"module": "preserve",
+		"types": ["node"],
 		"paths": {
 			"~/*": ["./src/*"]
 		},

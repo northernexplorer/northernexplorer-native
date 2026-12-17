@@ -3,7 +3,7 @@ import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from '
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {NEImageView, NESpinner} from '@northernexplorer/ui';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString} from '@northernexplorer/tools/helpers';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestListType, SiteDifficultyEnum} from '@northernexplorer/types';
 import {PointOfInterestListForm} from './PointOfInterestListForm';
 import {config} from '~/config';

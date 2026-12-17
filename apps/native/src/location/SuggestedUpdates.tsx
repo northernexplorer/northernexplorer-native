@@ -3,7 +3,7 @@ import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {Column, NESpinner, NETable} from '@northernexplorer/ui';
-import {formatName} from '@northernexplorer/tools/helpers';
+import {formatName} from '@northernexplorer/tools';
 import {PointOfInterestSuggestionType, RolesEnum, SuggestionStatusEnum} from '@northernexplorer/types';
 import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';

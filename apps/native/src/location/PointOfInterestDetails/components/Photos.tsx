@@ -4,7 +4,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
 import {Link} from 'expo-router';
 import {NEImageView} from '@northernexplorer/ui';
-import {formatDate, getImageUrl} from '@northernexplorer/tools/helpers';
+import {formatDate, getImageUrl} from '@northernexplorer/tools';
 import {PhotoUploadCard} from './PhotoUploadCard';
 import {PhotoGridItem} from './PhotoGridItem';
 import {PhotoPreviewModal} from './PhotoPreviewModal';

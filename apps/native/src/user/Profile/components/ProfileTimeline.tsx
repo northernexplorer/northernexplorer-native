@@ -2,7 +2,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {useMemo, useState} from 'react';
 import {NEImageView, NESpinner} from '@northernexplorer/ui';
-import {formatDate, getImageUrl, getUrlSafeString} from '@northernexplorer/tools/helpers';
+import {formatDate, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {Ionicons} from '@expo/vector-icons';
 import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';

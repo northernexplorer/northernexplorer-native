@@ -2,7 +2,7 @@ import {View, Text, StyleSheet} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {NESpinner, Column, NETable, NEImageView} from '@northernexplorer/ui';
-import {getUrlSafeString, getImageUrl} from '@northernexplorer/tools/helpers';
+import {getUrlSafeString, getImageUrl} from '@northernexplorer/tools';
 import {RejectionReasonEnum, RolesEnum} from '@northernexplorer/types';
 import {Pagination} from '~/core/Pagination';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';

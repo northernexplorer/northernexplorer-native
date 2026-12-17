@@ -3,7 +3,7 @@ import {ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View} from
 import {Ionicons} from '@expo/vector-icons';
 import {AvatarHeaderType, FileUpload, UploadImageFileInput} from '@northernexplorer/types';
 import {NEImageUpload} from '@northernexplorer/ui';
-import {getImageUrl} from '@northernexplorer/tools/helpers';
+import {getImageUrl} from '@northernexplorer/tools';
 import {useApiMutation} from '~/core/useApiMutation';
 import {config} from '~/config';
 import {updateCachedAvatar} from '~/user/state/avatar/avatarSlice';

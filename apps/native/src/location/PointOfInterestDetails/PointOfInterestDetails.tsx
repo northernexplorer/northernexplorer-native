@@ -3,7 +3,7 @@ import {Pressable, StyleSheet, Text, TouchableOpacity, View} from 'react-native'
 import {Link, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {NEImageView, NESpinner} from '@northernexplorer/ui';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString, openDirections} from '@northernexplorer/tools/helpers';
+import {calculateHaversineDistance, getImageUrl, getUrlSafeString, openDirections} from '@northernexplorer/tools';
 import {PublishStatusEnum, RejectionReasonEnum, RolesEnum} from '@northernexplorer/types';
 import {Reviews} from './components/Reviews';
 import {Photos} from './components/Photos';

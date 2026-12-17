@@ -1,7 +1,7 @@
 import {Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {NESpinner} from '@northernexplorer/ui';
-import {formatDate} from '@northernexplorer/tools/helpers';
+import {formatDate} from '@northernexplorer/tools';
 import {Markdown} from '~/layout/Layout';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {useApiFetch} from '~/core/useApiFetch';

@@ -3,7 +3,7 @@ import {ScrollView, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator,
 import {Redirect, router} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {NEFormField, NEFormattedTextAreaField, NEDropdownField, NECoordinateField} from '@northernexplorer/ui';
-import {getUrlSafeString} from '@northernexplorer/tools/helpers';
+import {getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestCreateType, PointOfInterestTypeEnum, PublishStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {styles as detailStyles} from '~/location/PointOfInterestDetails/styles';
 import {Markdown} from '~/layout/Layout';

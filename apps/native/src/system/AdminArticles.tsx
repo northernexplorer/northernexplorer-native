@@ -1,7 +1,7 @@
 import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Column, NESpinner, NETable} from '@northernexplorer/ui';
-import {formatDate} from '@northernexplorer/tools/helpers';
+import {formatDate} from '@northernexplorer/tools';
 import {AdminArticleListItemType, RolesEnum} from '@northernexplorer/types';
 import {Pagination} from '~/core/Pagination';
 import {useApiFetch} from '~/core/useApiFetch';

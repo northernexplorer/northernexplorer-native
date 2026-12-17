@@ -2,7 +2,7 @@ import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from '
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {NEImageView, NESpinner} from '@northernexplorer/ui';
-import {formatName, getImageUrl} from '@northernexplorer/tools/helpers';
+import {formatName, getImageUrl} from '@northernexplorer/tools';
 import {ReportReasonEnum, ReportStatusEnum, ReportTypeEnum} from '@northernexplorer/types';
 import {config} from '~/config';
 import {useApiFetch} from '~/core/useApiFetch';

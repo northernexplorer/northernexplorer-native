@@ -3,7 +3,7 @@ import {ActivityIndicator, GestureResponderEvent, Modal, Platform, Pressable, St
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Feather, Ionicons} from '@expo/vector-icons';
 import {NEImageView} from '@northernexplorer/ui';
-import {formatName, getImageUrl, getUrlSafeString} from '@northernexplorer/tools/helpers';
+import {formatName, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {ReportTypeEnum} from '@northernexplorer/types';
 import {useRouter} from 'expo-router';
 import Animated, {useAnimatedStyle, useSharedValue, withSpring} from 'react-native-reanimated';

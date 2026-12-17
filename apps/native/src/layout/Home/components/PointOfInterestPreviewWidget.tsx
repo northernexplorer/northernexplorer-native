@@ -1,6 +1,6 @@
 import {GestureResponderEvent, Pressable} from 'react-native';
 import {Link} from 'expo-router';
-import {getUrlSafeString} from '@northernexplorer/tools/helpers';
+import {getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestPreview, PreviewProps} from './PointOfInterestPreview';
 import {useIsOffline} from '~/core/ConnectivityContext';
 
