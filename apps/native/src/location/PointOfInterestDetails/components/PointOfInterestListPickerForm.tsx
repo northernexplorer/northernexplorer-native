@@ -1,4 +1,5 @@
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {type ComponentType, useState} from 'react';
 import {formStore} from '~/core/formStore';
@@ -100,9 +101,15 @@ export function PointOfInterestListPickerForm({
 		<View>
 			<View style={styles.modalHeader}>
 				<Text style={styles.modalTitle}>Save to a list</Text>
-				<Pressable onPress={() => formStore.clearForm()} accessibilityRole="button" accessibilityLabel="Close list picker">
+				<NEButton
+					unstyled
+					primitive="pressable"
+					onPress={() => formStore.clearForm()}
+					accessibilityRole="button"
+					accessibilityLabel="Close list picker"
+				>
 					<Ionicons name="close" size={22} color="rgba(255, 255, 255, 0.7)" />
-				</Pressable>
+				</NEButton>
 			</View>
 			{listsLoading && !lists ? (
 				<View style={styles.loadingContainer}>
@@ -111,7 +118,9 @@ export function PointOfInterestListPickerForm({
 			) : (
 				<ScrollView style={{maxHeight: Math.min(480, Math.max(100, height - 260))}}>
 					{(lists ?? []).map(list => (
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							key={list.id}
 							onPress={() =>
 								setDraftMembership(current => ({
@@ -152,11 +161,13 @@ export function PointOfInterestListPickerForm({
 								{list.name}
 							</Text>
 							{list.isDefault && <Text style={styles.defaultListLabel}>Default</Text>}
-						</Pressable>
+						</NEButton>
 					))}
 				</ScrollView>
 			)}
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				onPress={saveMembershipChanges}
 				disabled={isSaving || !hasChanges}
 				style={({pressed}) => [styles.saveButton, pressed && styles.listRowPressed, (isSaving || !hasChanges) && styles.disabledButton]}
@@ -165,7 +176,7 @@ export function PointOfInterestListPickerForm({
 				accessibilityState={{disabled: isSaving || !hasChanges}}
 			>
 				{isSaving ? <ActivityIndicator size="small" color="#ffffff" /> : <Text style={styles.saveButtonText}>Save</Text>}
-			</Pressable>
+			</NEButton>
 		</View>
 	);
 }

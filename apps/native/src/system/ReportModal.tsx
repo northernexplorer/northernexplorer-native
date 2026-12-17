@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ActivityIndicator, Modal, Pressable, StyleSheet, Text, View, ScrollView} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NETextAreaField} from '@northernexplorer/ui';
+import {NEButton, NETextAreaField} from '@northernexplorer/ui';
 import {ReportReasonEnum, ReportTypeEnum} from '@northernexplorer/types';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
@@ -108,9 +108,9 @@ export function ReportModal({visible, type, targetId, onClose, onSuccess}: Repor
 							<Ionicons name="flag-outline" size={20} color="#ef4444" />
 							<Text style={styles.title}>Report {type}</Text>
 						</View>
-						<Pressable onPress={onClose} hitSlop={8} style={styles.closeBtn}>
+						<NEButton unstyled primitive="pressable" onPress={onClose} hitSlop={8} style={styles.closeBtn}>
 							<Ionicons name="close" size={22} color="#64748b" />
-						</Pressable>
+						</NEButton>
 					</View>
 
 					<ScrollView style={styles.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -124,7 +124,9 @@ export function ReportModal({visible, type, targetId, onClose, onSuccess}: Repor
 							).map(item => {
 								const isSelected = selectedReason === item.key;
 								return (
-									<Pressable
+									<NEButton
+										unstyled
+										primitive="pressable"
 										key={item.key}
 										style={[styles.reasonOption, isSelected && styles.reasonOptionSelected]}
 										onPress={() => setSelectedReason(item.key)}
@@ -136,7 +138,7 @@ export function ReportModal({visible, type, targetId, onClose, onSuccess}: Repor
 											<Text style={[styles.reasonLabel, isSelected && styles.reasonLabelSelected]}>{item.label}</Text>
 											<Text style={styles.reasonDescription}>{item.description}</Text>
 										</View>
-									</Pressable>
+									</NEButton>
 								);
 							})}
 						</View>
@@ -155,16 +157,22 @@ export function ReportModal({visible, type, targetId, onClose, onSuccess}: Repor
 					</ScrollView>
 
 					<View style={styles.footer}>
-						<Pressable style={styles.cancelButton} onPress={onClose} disabled={loading}>
+						<NEButton unstyled primitive="pressable" style={styles.cancelButton} onPress={onClose} disabled={loading}>
 							<Text style={styles.cancelButtonText}>Cancel</Text>
-						</Pressable>
-						<Pressable style={[styles.submitButton, loading && styles.submitButtonDisabled]} onPress={handleSubmit} disabled={loading}>
+						</NEButton>
+						<NEButton
+							unstyled
+							primitive="pressable"
+							style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+							onPress={handleSubmit}
+							disabled={loading}
+						>
 							{loading ? (
 								<ActivityIndicator size="small" color="#ffffff" />
 							) : (
 								<Text style={styles.submitButtonText}>Submit Report</Text>
 							)}
-						</Pressable>
+						</NEButton>
 					</View>
 				</Pressable>
 			</View>

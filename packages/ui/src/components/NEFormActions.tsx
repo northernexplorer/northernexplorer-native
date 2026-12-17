@@ -1,4 +1,5 @@
-import {ActivityIndicator, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
+import {NEButton} from './NEButton';
 
 interface FormActionsProps {
 	onCancel: () => void;
@@ -12,16 +13,23 @@ export function NEFormActions({onCancel, onSubmit, loading, submitLabel = 'Save 
 	const isSubmitDisabled = Boolean(loading || submitDisabled);
 	return (
 		<View style={styles.buttonRow}>
-			<TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={onCancel} disabled={loading}>
-				<Text style={styles.cancelButtonText}>Cancel</Text>
-			</TouchableOpacity>
-			<TouchableOpacity
+			<NEButton
+				unstyled
+				label="Cancel"
+				textStyle={styles.cancelButtonText}
+				style={[styles.button, styles.cancelButton]}
+				onPress={onCancel}
+				disabled={loading}
+			/>
+			<NEButton
+				unstyled
+				label={submitLabel}
+				textStyle={styles.saveButtonText}
+				loading={loading}
 				style={[styles.button, styles.saveButton, isSubmitDisabled && styles.disabledButton]}
 				onPress={onSubmit}
 				disabled={isSubmitDisabled}
-			>
-				{loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.saveButtonText}>{submitLabel}</Text>}
-			</TouchableOpacity>
+			/>
 		</View>
 	);
 }

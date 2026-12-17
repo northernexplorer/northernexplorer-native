@@ -1,8 +1,8 @@
 import {useMemo, useState} from 'react';
-import {Pressable, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEImageView, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEImageView, NESpinner} from '@northernexplorer/ui';
 import {calculateHaversineDistance, getImageUrl, getUrlSafeString, openDirections} from '@northernexplorer/tools';
 import {PublishStatusEnum, RejectionReasonEnum, RolesEnum} from '@northernexplorer/types';
 import {Reviews} from './components/Reviews';
@@ -74,7 +74,9 @@ export function PointOfInterestDetails() {
 	return (
 		<View>
 			<View style={styles.bannerContainer}>
-				<Pressable
+				<NEButton
+					unstyled
+					primitive="pressable"
 					disabled={!hasPermission}
 					onPress={() => {
 						if (data.image.id) {
@@ -97,7 +99,7 @@ export function PointOfInterestDetails() {
 						style={styles.banner}
 						blurRadius={hasPermission ? 0 : 10}
 					/>
-				</Pressable>
+				</NEButton>
 				{hasPermission && (
 					<View style={styles.mapCard}>
 						<Map site={data} />
@@ -112,7 +114,8 @@ export function PointOfInterestDetails() {
 						</Text>
 						<View style={styles.headerActions}>
 							{!isNaN(data.lat) && !isNaN(data.lon) && (
-								<TouchableOpacity
+								<NEButton
+									unstyled
 									style={styles.directionsButton}
 									onPress={() => openDirections(data.lat, data.lon, data.name)}
 									accessibilityRole="button"
@@ -120,7 +123,7 @@ export function PointOfInterestDetails() {
 								>
 									<Ionicons name="navigate-outline" size={16} color="#059669" style={{marginRight: 4}} />
 									<Text style={styles.directionsButtonText}>Directions</Text>
-								</TouchableOpacity>
+								</NEButton>
 							)}
 							{auth && (
 								<Link
@@ -135,7 +138,7 @@ export function PointOfInterestDetails() {
 									}}
 									asChild
 								>
-									<TouchableOpacity style={styles.editButton}>
+									<NEButton unstyled style={styles.editButton}>
 										<Ionicons
 											name={auth.roles?.includes(RolesEnum.Admin) ? 'create-outline' : 'bulb-outline'}
 											size={16}
@@ -143,7 +146,7 @@ export function PointOfInterestDetails() {
 											style={{marginRight: 4}}
 										/>
 										<Text style={styles.editButtonText}>{auth.roles?.includes(RolesEnum.Admin) ? 'Edit' : 'Suggest Edit'}</Text>
-									</TouchableOpacity>
+									</NEButton>
 								</Link>
 							)}
 							<AddNewPointOfInterestFavorite pointOfInterestId={data.id} />
@@ -238,10 +241,10 @@ export function PointOfInterestDetails() {
 			) : (
 				<View style={styles.content}>
 					<Link href={auth?.username ? `/user/${auth.username}/change-subscription` : '/user/login'} asChild>
-						<TouchableOpacity style={restrictedStyles.container}>
+						<NEButton unstyled style={restrictedStyles.container}>
 							<SubscriptionRequiredNotice theme="light" />
 							<Text style={restrictedStyles.linkText}>Tap to view subscription options</Text>
-						</TouchableOpacity>
+						</NEButton>
 					</Link>
 				</View>
 			)}

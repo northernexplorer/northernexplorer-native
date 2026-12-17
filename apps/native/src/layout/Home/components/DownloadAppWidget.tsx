@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {ComponentProps} from 'react';
-import {View, Text, Pressable, StyleSheet, Linking, Platform} from 'react-native';
+import {View, Text, StyleSheet, Linking, Platform} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {styles as globalStyles} from '~/layout/Home/styles';
 
@@ -82,7 +83,9 @@ export function DownloadAppWidget() {
 
 	return (
 		<View style={globalStyles.sectionContainer}>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				style={({pressed}) => [globalStyles.tile, styles.container, pressed && styles.cardPressed]}
 				onPress={handleDownload}
 				accessibilityRole="button"
@@ -107,7 +110,7 @@ export function DownloadAppWidget() {
 						</View>
 					</View>
 				</View>
-			</Pressable>
+			</NEButton>
 		</View>
 	);
 }

@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import {NEButton} from './NEButton';
 
 export interface Column<T> {
 	/** Unique key for the column */
@@ -61,7 +62,9 @@ export function NETable<T>({data, columns, keyExtractor, emptyText = 'No items f
 					const isStripe = index % 2 === 1;
 
 					return (
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							key={keyExtractor(item, index)}
 							disabled={!onRowPress}
 							style={({pressed}) => [styles.row, isStripe && styles.stripeRow, pressed && styles.rowPressed]}
@@ -80,7 +83,7 @@ export function NETable<T>({data, columns, keyExtractor, emptyText = 'No items f
 									</View>
 								);
 							})}
-						</Pressable>
+						</NEButton>
 					);
 				})
 			)}

@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator} from 'react-native';
+import {View, Text, StyleSheet, ScrollView, ActivityIndicator} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField} from '@northernexplorer/ui';
+import {NEButton, NEFormField} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -82,11 +82,12 @@ export function RegionAdd() {
 				/>
 
 				<View style={styles.buttonRow}>
-					<TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={() => router.push('/admin')} disabled={loading}>
+					<NEButton unstyled style={[styles.button, styles.cancelButton]} onPress={() => router.push('/admin')} disabled={loading}>
 						<Text style={styles.cancelButtonText}>Cancel</Text>
-					</TouchableOpacity>
+					</NEButton>
 
-					<TouchableOpacity
+					<NEButton
+						unstyled
 						style={[styles.button, styles.submitButton, loading && styles.buttonDisabled]}
 						onPress={handleSubmit}
 						disabled={loading}
@@ -99,7 +100,7 @@ export function RegionAdd() {
 								<Text style={styles.submitButtonText}>Create Region</Text>
 							</>
 						)}
-					</TouchableOpacity>
+					</NEButton>
 				</View>
 			</View>
 		</ScrollView>

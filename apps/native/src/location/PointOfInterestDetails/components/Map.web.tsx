@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useState, useEffect} from 'react';
-import {Pressable, StyleSheet} from 'react-native';
+import {StyleSheet} from 'react-native';
 import MapGL from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {Link} from 'expo-router';
@@ -43,7 +44,7 @@ export function Map({site}: Props) {
 			}}
 			asChild
 		>
-			<Pressable style={styles.mapContainer}>
+			<NEButton unstyled primitive="pressable" style={styles.mapContainer}>
 				<MapGL {...viewState} style={{width: '100%', height: '100%', pointerEvents: 'none'}} mapStyle={baseLayer} attributionControl={false}>
 					<MapMarkerWeb
 						key={site.id}
@@ -55,7 +56,7 @@ export function Map({site}: Props) {
 						image={site.image}
 					/>
 				</MapGL>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

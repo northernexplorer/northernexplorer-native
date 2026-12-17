@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {NEDropdownField, NEFormActions, NEFormField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NEFormActions, NEFormField, NESpinner} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -82,9 +82,9 @@ export function AdminArticleCategoryForm({editing}: {editing: boolean}) {
 			<Text style={styles.heading}>{editing ? 'Edit Category' : 'Add Category'}</Text>
 			{isOffline && <Text style={styles.message}>Offline. Reconnect to save changes.</Text>}
 			{error && (
-				<TouchableOpacity onPress={refetch}>
+				<NEButton unstyled onPress={refetch}>
 					<Text style={styles.message}>{error.message} — Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			)}
 			{!categories && !error && <Text style={styles.message}>Categories are unavailable. Connect to the server and try again.</Text>}
 			{(editing ? editError : createError) && <Text style={styles.message}>{(editing ? editError : createError)?.message}</Text>}

@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
-import {View, Text, TextInput, Pressable, ScrollView} from 'react-native';
-import {NEFormField, NETextAreaField, NECaptchaField} from '@northernexplorer/ui';
+import {View, Text, TextInput, ScrollView} from 'react-native';
+import {NEButton, NEFormField, NETextAreaField, NECaptchaField} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -165,9 +165,9 @@ export function Contact() {
 				refreshing={captchaLoading}
 			/>
 
-			<Pressable style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
+			<NEButton unstyled primitive="pressable" style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
 				<Text style={styles.buttonText}>{loading ? 'Sending Message...' : 'Send Message'}</Text>
-			</Pressable>
+			</NEButton>
 		</ScrollView>
 	);
 }

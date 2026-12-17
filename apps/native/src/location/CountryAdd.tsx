@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator} from 'react-native';
+import {View, Text, StyleSheet, ScrollView} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField} from '@northernexplorer/ui';
+import {NEButton, NEFormField} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -62,24 +62,26 @@ export function CountryAdd() {
 				/>
 
 				<View style={styles.buttonRow}>
-					<TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={() => router.push('/admin')} disabled={loading}>
-						<Text style={styles.cancelButtonText}>Cancel</Text>
-					</TouchableOpacity>
+					<NEButton
+						unstyled
+						label="Cancel"
+						textStyle={styles.cancelButtonText}
+						style={[styles.button, styles.cancelButton]}
+						onPress={() => router.push('/admin')}
+						disabled={loading}
+					/>
 
-					<TouchableOpacity
+					<NEButton
+						unstyled
+						accessibilityLabel="Create Country"
+						loading={loading}
 						style={[styles.button, styles.submitButton, loading && styles.buttonDisabled]}
 						onPress={handleSubmit}
 						disabled={loading}
 					>
-						{loading ? (
-							<ActivityIndicator size="small" color="#ffffff" />
-						) : (
-							<>
-								<Ionicons name="add-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
-								<Text style={styles.submitButtonText}>Create Country</Text>
-							</>
-						)}
-					</TouchableOpacity>
+						<Ionicons name="add-circle-outline" size={18} color="#ffffff" style={{marginRight: 6}} />
+						<Text style={styles.submitButtonText}>Create Country</Text>
+					</NEButton>
 				</View>
 			</View>
 		</ScrollView>

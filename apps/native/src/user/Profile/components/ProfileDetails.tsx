@@ -1,7 +1,7 @@
-import {Pressable, StyleSheet, Text} from 'react-native';
+import {StyleSheet, Text} from 'react-native';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {formatDate} from '@northernexplorer/tools';
 import {showEditRolesForm} from './EditRolesForm';
 import styles from '~/user/styles';
@@ -35,19 +35,21 @@ export function ProfileDetails({username}: Props) {
 			{isAdmin && <ProfileField label="Roles" value={data.roles?.join(', ')} />}
 			{(isOwner || isAdmin) && (
 				<Link href={`/user/${username}/edit-profile`} asChild>
-					<Pressable style={StyleSheet.flatten([styles.button, {marginTop: 16}])}>
+					<NEButton unstyled primitive="pressable" style={StyleSheet.flatten([styles.button, {marginTop: 16}])}>
 						<Text style={styles.buttonText}>Edit Profile</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			)}
 			{isAdmin && (
 				<>
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						style={StyleSheet.flatten([styles.secondaryButton, {marginTop: 10}])}
 						onPress={() => showEditRolesForm(data.id, data.username, data.roles ?? [], refetch)}
 					>
 						<Text style={styles.secondaryButtonText}>Edit Roles</Text>
-					</Pressable>
+					</NEButton>
 				</>
 			)}
 		</ProfileSection>

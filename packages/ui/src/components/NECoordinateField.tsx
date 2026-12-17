@@ -1,6 +1,7 @@
 import {useState, type ComponentType, type ReactNode} from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
+import {NEButton} from './NEButton';
 import {NEFormField} from './NEFormField';
 
 export interface CoordinateMapProps {
@@ -82,23 +83,25 @@ export function NECoordinateField<TLat extends string = string, TLon extends str
 				<Text style={styles.sectionLabel}>Coordinates</Text>
 				{showMapToggle ? (
 					<View style={styles.toggleContainer}>
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							style={[styles.toggleButton, mode === 'map' && styles.toggleButtonActive]}
 							onPress={() => setMode('map')}
 							activeOpacity={0.7}
 						>
 							<Ionicons name="map-outline" size={14} color={mode === 'map' ? '#FFFFFF' : '#4B5563'} />
 							<Text style={[styles.toggleText, mode === 'map' && styles.toggleTextActive]}>Select on Map</Text>
-						</TouchableOpacity>
+						</NEButton>
 
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							style={[styles.toggleButton, mode === 'manual' && styles.toggleButtonActive]}
 							onPress={() => setMode('manual')}
 							activeOpacity={0.7}
 						>
 							<Ionicons name="create-outline" size={14} color={mode === 'manual' ? '#FFFFFF' : '#4B5563'} />
 							<Text style={[styles.toggleText, mode === 'manual' && styles.toggleTextActive]}>Text Input</Text>
-						</TouchableOpacity>
+						</NEButton>
 					</View>
 				) : null}
 			</View>

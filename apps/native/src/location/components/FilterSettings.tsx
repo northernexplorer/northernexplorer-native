@@ -1,8 +1,8 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {PointOfInterestTypeEnum, VisitedFilterEnum, EntranceCostEnum, SiteDifficultyEnum} from '@northernexplorer/types';
-import {NEDropdownField, NESliderField} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NESliderField} from '@northernexplorer/ui';
 import {PointOfInterestTypeDropdown} from '~/layout/Layout/components/PointOfInterestTypeDropdown';
 import {
 	setPoiTypes,
@@ -81,7 +81,8 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 						{VISITED_OPTIONS.map(option => {
 							const isActive = visitedFilter === option.key;
 							return (
-								<TouchableOpacity
+								<NEButton
+									unstyled
 									key={option.key}
 									activeOpacity={0.8}
 									onPress={() => dispatch(setVisitedFilter(option.key))}
@@ -98,7 +99,7 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 									>
 										{option.label}
 									</Text>
-								</TouchableOpacity>
+								</NEButton>
 							);
 						})}
 					</View>
@@ -118,14 +119,15 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 						darkMode
 					/>
 					{selectedListIds.length > 0 && (
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							accessibilityRole="button"
 							accessibilityLabel="Clear selected list filters"
 							style={styles.clearListFilter}
 							onPress={() => handleListIdsChange('listIds', [])}
 						>
 							<Text style={styles.clearListFilterText}>Clear list filter</Text>
-						</TouchableOpacity>
+						</NEButton>
 					)}
 				</View>
 			)}
@@ -135,7 +137,8 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 					{RATING_OPTIONS.map(option => {
 						const isActive = minRating === option.value;
 						return (
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								key={String(option.value)}
 								activeOpacity={0.8}
 								onPress={() => dispatch(setMinRating(option.value))}
@@ -151,7 +154,7 @@ export function FilterSettings({map = false}: {map?: boolean}) {
 								>
 									{option.label}
 								</Text>
-							</TouchableOpacity>
+							</NEButton>
 						);
 					})}
 				</View>

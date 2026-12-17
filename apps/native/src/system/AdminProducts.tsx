@@ -1,6 +1,6 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
-import {Column, NESpinner, NETable} from '@northernexplorer/ui';
+import {NEButton, Column, NESpinner, NETable} from '@northernexplorer/ui';
 import {ProductType, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -41,9 +41,9 @@ export function AdminProducts() {
 					onRowPress={product => router.push(`/admin/products/${product.id}`)}
 				/>
 			) : (
-				<TouchableOpacity onPress={refetch} accessibilityRole="button">
+				<NEButton unstyled onPress={refetch} accessibilityRole="button">
 					<Text style={styles.message}>Products unavailable. Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			)}
 		</View>
 	);

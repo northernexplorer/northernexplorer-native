@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useRef} from 'react';
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {Map as NativeMap, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useRouter} from 'expo-router';
@@ -24,7 +25,14 @@ export function NotFoundMap() {
 
 	return (
 		<View style={styles.container}>
-			<Pressable onPress={handleOpenMap} style={styles.mapWrapper} accessibilityRole="button" accessibilityLabel="Open Full Interactive Map">
+			<NEButton
+				unstyled
+				primitive="pressable"
+				onPress={handleOpenMap}
+				style={styles.mapWrapper}
+				accessibilityRole="button"
+				accessibilityLabel="Open Full Interactive Map"
+			>
 				<NativeMap style={styles.map} mapStyle={baseLayer} attribution={false} logo={false}>
 					<Camera ref={cameraRef} zoom={4} center={[centerLon, centerLat]} />
 
@@ -59,7 +67,7 @@ export function NotFoundMap() {
 						{centerLat.toFixed(4)}° N, {Math.abs(centerLon).toFixed(4)}° W • Off-Trail Territory
 					</Text>
 				</View>
-			</Pressable>
+			</NEButton>
 		</View>
 	);
 }

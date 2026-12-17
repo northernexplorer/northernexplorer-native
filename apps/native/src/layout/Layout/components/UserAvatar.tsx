@@ -1,4 +1,5 @@
-import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {Image, StyleSheet, Text, View} from 'react-native';
 import {useCallback} from 'react';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {getImageUrl} from '@northernexplorer/tools';
@@ -156,9 +157,9 @@ export function UserAvatar(props: Props) {
 
 	if (onPress && !disabled) {
 		return (
-			<TouchableOpacity onPress={onPress} activeOpacity={0.8} style={{width: size, height: size}}>
+			<NEButton unstyled onPress={onPress} activeOpacity={0.8} style={{width: size, height: size}}>
 				{avatarContent}
-			</TouchableOpacity>
+			</NEButton>
 		);
 	}
 

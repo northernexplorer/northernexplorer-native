@@ -1,6 +1,7 @@
-import {Text, TextInput, TouchableOpacity, TextInputProps, View, StyleSheet} from 'react-native';
+import {Text, TextInput, TextInputProps, View, StyleSheet} from 'react-native';
 import {useState} from 'react';
 import {Ionicons} from '@expo/vector-icons';
+import {NEButton} from './NEButton';
 
 interface Props<T extends string> extends Omit<TextInputProps, 'onChangeText' | 'value'> {
 	fieldName: T;
@@ -59,7 +60,9 @@ export function NEFormField<T extends string>({
 					submitBehavior={multiline ? (submitBehavior ?? 'newline') : submitBehavior}
 				/>
 				{secureTextEntry && !multiline && (
-					<TouchableOpacity
+					<NEButton
+						unstyled
+						accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
 						onPress={() => setIsPasswordVisible(prev => !prev)}
 						style={styles.toggleButton}
 						disabled={loading}
@@ -67,7 +70,7 @@ export function NEFormField<T extends string>({
 						activeOpacity={0.7}
 					>
 						<Ionicons name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size={20} color="#888888" />
-					</TouchableOpacity>
+					</NEButton>
 				)}
 			</View>
 

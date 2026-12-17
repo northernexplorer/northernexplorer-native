@@ -1,7 +1,7 @@
 import {useState} from 'react';
-import {Text, Pressable, ScrollView} from 'react-native';
+import {Text, ScrollView} from 'react-native';
 import {Link, router} from 'expo-router';
-import {NEFormField} from '@northernexplorer/ui';
+import {NEButton, NEFormField} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 
@@ -71,15 +71,15 @@ export function ForgotPassword() {
 			/>
 
 			{/* Submit Button */}
-			<Pressable style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
+			<NEButton unstyled primitive="pressable" style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
 				<Text style={styles.buttonText}>{loading ? 'Sending Link...' : 'Send Reset Link'}</Text>
-			</Pressable>
+			</NEButton>
 
 			{/* Navigation Link */}
 			<Link href="/user/login" asChild>
-				<Pressable disabled={loading}>
+				<NEButton unstyled primitive="pressable" disabled={loading}>
 					<Text style={styles.link}>Back to Sign In</Text>
-				</Pressable>
+				</NEButton>
 			</Link>
 		</ScrollView>
 	);

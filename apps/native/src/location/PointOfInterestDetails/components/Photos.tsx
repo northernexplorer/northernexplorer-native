@@ -1,9 +1,9 @@
 import {useMemo, useState} from 'react';
-import {Platform, Pressable, StyleSheet, Text, View, LayoutChangeEvent, DimensionValue, TouchableOpacity} from 'react-native';
+import {Platform, StyleSheet, Text, View, LayoutChangeEvent, DimensionValue} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
 import {Link} from 'expo-router';
-import {NEImageView} from '@northernexplorer/ui';
+import {NEButton, NEImageView} from '@northernexplorer/ui';
 import {formatDate, getImageUrl} from '@northernexplorer/tools';
 import {PhotoUploadCard} from './PhotoUploadCard';
 import {PhotoGridItem} from './PhotoGridItem';
@@ -142,10 +142,10 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 		<View style={styles.container}>
 			{!authentication ? (
 				<Link href="user/login" asChild>
-					<Pressable style={styles.loggedOutCard}>
+					<NEButton unstyled primitive="pressable" style={styles.loggedOutCard}>
 						<Ionicons name="images-outline" size={24} color="#64748b" />
 						<Text style={styles.loggedOutText}>Log in to share photos</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			) : (
 				<PhotoUploadCard pointOfInterestId={data.id} />
@@ -156,27 +156,30 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 
 				<View style={styles.tabBarContainer}>
 					<View style={styles.tabBarContent}>
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							style={[styles.tabButton, visibleTab === 'top' && styles.activeTabButton]}
 							onPress={() => setActiveTab('top')}
 						>
 							<Text style={visibleTab === 'top' ? styles.activeTabText : styles.tabText}>Top Images</Text>
-						</TouchableOpacity>
+						</NEButton>
 
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							style={[styles.tabButton, visibleTab === 'timeline' && styles.activeTabButton]}
 							onPress={() => setActiveTab('timeline')}
 						>
 							<Text style={visibleTab === 'timeline' ? styles.activeTabText : styles.tabText}>Timeline</Text>
-						</TouchableOpacity>
+						</NEButton>
 
 						{myImages.length > 0 && (
-							<TouchableOpacity
+							<NEButton
+								unstyled
 								style={[styles.tabButton, visibleTab === 'mine' && styles.activeTabButton]}
 								onPress={() => setActiveTab('mine')}
 							>
 								<Text style={visibleTab === 'mine' ? styles.activeTabText : styles.tabText}>My Images</Text>
-							</TouchableOpacity>
+							</NEButton>
 						)}
 					</View>
 				</View>
@@ -237,7 +240,7 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 										<View style={styles.photosContainer}>
 											{group.images.map(image => (
 												<View key={image.id} style={styles.photoContainer}>
-													<Pressable onPress={() => setSelectedImageId(image.id)}>
+													<NEButton unstyled primitive="pressable" onPress={() => setSelectedImageId(image.id)}>
 														<NEImageView
 															source={{
 																uri: getImageUrl({
@@ -250,7 +253,7 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 															style={styles.timelineImage}
 															resizeMode="cover"
 														/>
-													</Pressable>
+													</NEButton>
 
 													<View style={styles.likesRow}>
 														<Ionicons name="heart" size={15} color="#ef4444" />

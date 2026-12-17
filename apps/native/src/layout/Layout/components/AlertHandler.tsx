@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useEffect, useState, ReactNode} from 'react';
-import {StyleSheet, View, Text, TouchableOpacity, Modal} from 'react-native';
+import {StyleSheet, View, Text, Modal} from 'react-native';
 import {router} from 'expo-router';
 import {useDispatch} from 'react-redux';
 import {alertStore, AlertState} from '~/core/alertStore';
@@ -93,7 +94,8 @@ export function AlertHandler({children}: {children: ReactNode}) {
 										const isCancel = btn.style === 'cancel';
 
 										return (
-											<TouchableOpacity
+											<NEButton
+												unstyled
 												key={btn.text || index}
 												style={[
 													styles.actionButton,
@@ -103,14 +105,14 @@ export function AlertHandler({children}: {children: ReactNode}) {
 												onPress={() => handleButtonPress(btn.onPress)}
 											>
 												<Text style={[styles.buttonText, isDestructive && styles.destructiveButtonText]}>{btn.text}</Text>
-											</TouchableOpacity>
+											</NEButton>
 										);
 									})}
 								</View>
 							) : (
-								<TouchableOpacity style={styles.button} onPress={() => handleButtonPress()}>
+								<NEButton unstyled style={styles.button} onPress={() => handleButtonPress()}>
 									<Text style={styles.buttonText}>Dismiss</Text>
-								</TouchableOpacity>
+								</NEButton>
 							)}
 						</View>
 					</View>

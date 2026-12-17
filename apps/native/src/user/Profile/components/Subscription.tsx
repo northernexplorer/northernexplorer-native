@@ -1,5 +1,5 @@
-import {Pressable, StyleSheet, Text} from 'react-native';
-import {NESpinner} from '@northernexplorer/ui';
+import {StyleSheet, Text} from 'react-native';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {formatMoney} from '@northernexplorer/tools';
 import {Link} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
@@ -33,9 +33,9 @@ export function Subscription({username}: Props) {
 			<ProfileField label="Description" value={data.subscriptionLevel.description} />
 			{(isOwner || isAdmin) && (
 				<Link href={`/user/${username}/change-subscription`} asChild>
-					<Pressable style={StyleSheet.flatten([styles.button, {marginTop: 16}])}>
+					<NEButton unstyled primitive="pressable" style={StyleSheet.flatten([styles.button, {marginTop: 16}])}>
 						<Text style={styles.buttonText}>Change Subscription</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			)}
 		</ProfileSection>

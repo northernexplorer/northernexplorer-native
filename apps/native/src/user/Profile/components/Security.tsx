@@ -1,7 +1,7 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {Link} from 'expo-router';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -70,14 +70,16 @@ export function Security({username}: Props) {
 								<Text style={securityStyles.ipAddress}>{session.ipAddress}</Text>
 							</View>
 							{!session.active && (
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									accessibilityRole="button"
 									accessibilityLabel={`Revoke session for ${session.osName} ${session.clientName}`}
 									style={({pressed}) => [securityStyles.revokeButton, pressed && securityStyles.pressed]}
 									onPress={() => handleSubmit(session.id)}
 								>
 									<Ionicons name="trash-outline" size={19} color="#c92a2a" />
-								</Pressable>
+								</NEButton>
 							)}
 						</View>
 					))
@@ -85,9 +87,9 @@ export function Security({username}: Props) {
 			</ProfileSection>
 			<ProfileSection title="Password" description="Keep your account secure with a unique password.">
 				<Link href={`/user/${username}/change-password`} asChild>
-					<Pressable style={styles.button}>
+					<NEButton unstyled primitive="pressable" style={styles.button}>
 						<Text style={styles.buttonText}>Change Password</Text>
-					</Pressable>
+					</NEButton>
 				</Link>
 			</ProfileSection>
 		</>

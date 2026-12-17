@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
-import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEFormField, NESpinner} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -120,15 +120,17 @@ export function CountryEdit() {
 							/>
 
 							<View style={styles.buttonRow}>
-								<TouchableOpacity
+								<NEButton
+									unstyled
 									style={[styles.button, styles.cancelButton]}
 									onPress={() => router.push('/admin')}
 									disabled={mutationLoading}
 								>
 									<Text style={styles.cancelButtonText}>Cancel</Text>
-								</TouchableOpacity>
+								</NEButton>
 
-								<TouchableOpacity
+								<NEButton
+									unstyled
 									style={[styles.button, styles.submitButton, mutationLoading && styles.buttonDisabled]}
 									onPress={handleSubmit}
 									disabled={mutationLoading}
@@ -141,7 +143,7 @@ export function CountryEdit() {
 											<Text style={styles.submitButtonText}>Save Changes</Text>
 										</>
 									)}
-								</TouchableOpacity>
+								</NEButton>
 							</View>
 						</View>
 					)

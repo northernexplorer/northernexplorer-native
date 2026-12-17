@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {Column, NESpinner, NETable} from '@northernexplorer/ui';
+import {NEButton, Column, NESpinner, NETable} from '@northernexplorer/ui';
 import {formatName} from '@northernexplorer/tools';
 import {PointOfInterestSuggestionType, RolesEnum, SuggestionStatusEnum} from '@northernexplorer/types';
 import {Pagination} from '~/core/Pagination';
@@ -119,7 +119,8 @@ export function SuggestedUpdates() {
 				{(['ALL', SuggestionStatusEnum.Pending, SuggestionStatusEnum.Approved, SuggestionStatusEnum.Rejected] as const).map(status => {
 					const isSelected = statusFilter === status;
 					return (
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							key={status}
 							style={[styles.filterButton, isSelected && styles.filterButtonActive]}
 							onPress={() => {
@@ -131,7 +132,7 @@ export function SuggestedUpdates() {
 							<Text style={[styles.filterButtonText, isSelected && styles.filterButtonTextActive]}>
 								{status === 'ALL' ? 'All' : status}
 							</Text>
-						</TouchableOpacity>
+						</NEButton>
 					);
 				})}
 			</View>

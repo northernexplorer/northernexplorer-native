@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
-import {Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Linking, Platform, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
 import Purchases from 'react-native-purchases';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {formatMoney} from '@northernexplorer/tools';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
@@ -179,7 +179,9 @@ export function ChangeSubscription() {
 					const isCurrent = currentPlanId === plan.id;
 
 					return (
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							key={plan.id}
 							disabled={!canChangeLevelAsAdmin && (!plan.enabled || !isNativePlatform)}
 							style={[
@@ -228,12 +230,14 @@ export function ChangeSubscription() {
 									</View>
 								))}
 							</View>
-						</Pressable>
+						</NEButton>
 					);
 				})}
 			</View>
 
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				style={[styles.button, isSubmitDisabled && {opacity: 0.6}]}
 				onPress={canChangeLevelAsAdmin ? handleSetSubscriptionLevel : handleSubmit}
 				disabled={isSubmitDisabled}
@@ -251,12 +255,12 @@ export function ChangeSubscription() {
 									? 'Current Plan Selected'
 									: 'Confirm Subscription'}
 				</Text>
-			</Pressable>
+			</NEButton>
 
 			<Link href={canChangeLevelAsAdmin ? `/user/${username}?tab=subscription` : `/user/${username}`} asChild>
-				<Pressable style={{...styles.secondaryButton, ...cardStyles.cancelButton}} disabled={isPurchasing}>
+				<NEButton unstyled primitive="pressable" style={{...styles.secondaryButton, ...cardStyles.cancelButton}} disabled={isPurchasing}>
 					<Text style={styles.secondaryButtonText}>Cancel</Text>
-				</Pressable>
+				</NEButton>
 			</Link>
 		</ScrollView>
 	);

@@ -1,7 +1,7 @@
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {formatName} from '@northernexplorer/tools';
 import {SuggestionStatusEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -331,7 +331,9 @@ export function SuggestedUpdateDetails() {
 			{/* Actions Footer */}
 			{isPending && (
 				<View style={styles.actionRow}>
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						style={[styles.button, styles.rejectButton, isActionLoading && styles.disabledButton]}
 						onPress={handleRejectPress}
 						disabled={isActionLoading}
@@ -344,9 +346,11 @@ export function SuggestedUpdateDetails() {
 								<Text style={styles.buttonText}>Reject Suggestion</Text>
 							</>
 						)}
-					</Pressable>
+					</NEButton>
 
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						style={[styles.button, styles.approveButton, isActionLoading && styles.disabledButton]}
 						onPress={handleApprovePress}
 						disabled={isActionLoading}
@@ -359,7 +363,7 @@ export function SuggestedUpdateDetails() {
 								<Text style={styles.buttonText}>Approve & Apply</Text>
 							</>
 						)}
-					</Pressable>
+					</NEButton>
 				</View>
 			)}
 		</ScrollView>

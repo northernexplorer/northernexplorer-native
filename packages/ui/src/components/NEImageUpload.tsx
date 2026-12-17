@@ -1,20 +1,8 @@
 import {useState, type ChangeEvent, type CSSProperties, type ReactNode} from 'react';
-import {
-	ActivityIndicator,
-	Alert,
-	FlatList,
-	Image,
-	Platform,
-	StyleProp,
-	StyleSheet,
-	Text,
-	TextStyle,
-	TouchableOpacity,
-	View,
-	ViewStyle,
-} from 'react-native';
+import {ActivityIndicator, Alert, FlatList, Image, Platform, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {launchImageLibraryAsync, MediaTypeOptions, requestMediaLibraryPermissionsAsync} from 'expo-image-picker';
+import {NEButton} from './NEButton';
 
 export interface ImageUploadFile {
 	filename: string;
@@ -200,14 +188,15 @@ export function NEImageUpload<T extends string>({
 								<Image source={{uri: item.uri}} style={styles.previewImage} />
 								{renderOverlay ? renderOverlay(item, index) : null}
 								{!loading && (
-									<TouchableOpacity
+									<NEButton
+										unstyled
 										style={styles.removeButton}
 										onPress={() => handleRemoveImage(index)}
 										hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
 										activeOpacity={0.8}
 									>
 										<Ionicons name="close-circle" size={20} color="#ef4444" />
-									</TouchableOpacity>
+									</NEButton>
 								)}
 							</View>
 						)}
@@ -215,7 +204,8 @@ export function NEImageUpload<T extends string>({
 				)}
 
 				{showPickButton && (
-					<TouchableOpacity
+					<NEButton
+						unstyled
 						style={[
 							styles.uploadButton,
 							value.length > 0 && styles.uploadButtonCompact,
@@ -265,7 +255,7 @@ export function NEImageUpload<T extends string>({
 								</Text>
 							</>
 						)}
-					</TouchableOpacity>
+					</NEButton>
 				)}
 			</View>
 

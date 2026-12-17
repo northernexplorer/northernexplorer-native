@@ -1,7 +1,7 @@
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEImageView, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEImageView, NESpinner} from '@northernexplorer/ui';
 import {formatName, getImageUrl} from '@northernexplorer/tools';
 import {ReportReasonEnum, ReportStatusEnum, ReportTypeEnum} from '@northernexplorer/types';
 import {config} from '~/config';
@@ -130,10 +130,10 @@ export function ReportDetails() {
 	return (
 		<ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
 			{/* Back Button */}
-			<Pressable style={styles.backButton} onPress={() => router.back()}>
+			<NEButton unstyled primitive="pressable" style={styles.backButton} onPress={() => router.back()}>
 				<Ionicons name="arrow-back" size={18} color="#0284c7" />
 				<Text style={styles.backButtonText}>Back to Reports</Text>
-			</Pressable>
+			</NEButton>
 
 			{/* Report Meta Card */}
 			<View style={styles.card}>
@@ -261,7 +261,9 @@ export function ReportDetails() {
 				<View style={styles.actionButtonGroup}>
 					{report.status === ReportStatusEnum.Pending && (
 						<>
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								style={[styles.btn, styles.dismissBtn, isActionLoading && styles.btnDisabled]}
 								onPress={handleDismiss}
 								disabled={isActionLoading}
@@ -274,9 +276,11 @@ export function ReportDetails() {
 										<Text style={styles.dismissBtnText}>Dismiss Report</Text>
 									</>
 								)}
-							</Pressable>
+							</NEButton>
 
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								style={[styles.btn, styles.resolveKeepBtn, isActionLoading && styles.btnDisabled]}
 								onPress={() => handleResolve(false)}
 								disabled={isActionLoading}
@@ -289,9 +293,11 @@ export function ReportDetails() {
 										<Text style={styles.resolveKeepBtnText}>Resolve (Keep Content)</Text>
 									</>
 								)}
-							</Pressable>
+							</NEButton>
 
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								style={[styles.btn, styles.resolveDeleteBtn, isActionLoading && styles.btnDisabled]}
 								onPress={() => handleResolve(true)}
 								disabled={isActionLoading}
@@ -304,11 +310,13 @@ export function ReportDetails() {
 										<Text style={styles.resolveDeleteBtnText}>Resolve & Delete Content</Text>
 									</>
 								)}
-							</Pressable>
+							</NEButton>
 						</>
 					)}
 
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						style={[styles.btn, styles.deleteReportBtn, isActionLoading && styles.btnDisabled]}
 						onPress={handleDeleteReport}
 						disabled={isActionLoading}
@@ -321,7 +329,7 @@ export function ReportDetails() {
 								<Text style={styles.deleteReportBtnText}>Delete Report Record</Text>
 							</>
 						)}
-					</Pressable>
+					</NEButton>
 				</View>
 			</View>
 		</ScrollView>

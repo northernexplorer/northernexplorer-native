@@ -2,7 +2,7 @@ import {ComponentRef, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, GestureResponderEvent, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Feather, Ionicons} from '@expo/vector-icons';
-import {NEImageView} from '@northernexplorer/ui';
+import {NEButton, NEImageView} from '@northernexplorer/ui';
 import {formatName, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
 import {ReportTypeEnum} from '@northernexplorer/types';
 import {useRouter} from 'expo-router';
@@ -447,7 +447,9 @@ export function PhotoPreviewModal({
 
 							{/* Zoom Action Controls */}
 							<View style={styles.zoomControlPill}>
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									style={styles.zoomButton}
 									onPress={e => {
 										e.stopPropagation();
@@ -457,11 +459,13 @@ export function PhotoPreviewModal({
 									accessibilityLabel="Zoom in"
 								>
 									<Feather name="zoom-in" size={16} color="#ffffff" />
-								</Pressable>
+								</NEButton>
 
 								{isZoomed && (
 									<>
-										<Pressable
+										<NEButton
+											unstyled
+											primitive="pressable"
 											style={styles.zoomButton}
 											onPress={e => {
 												e.stopPropagation();
@@ -471,11 +475,13 @@ export function PhotoPreviewModal({
 											accessibilityLabel="Zoom out"
 										>
 											<Feather name="zoom-out" size={16} color="#ffffff" />
-										</Pressable>
+										</NEButton>
 
 										<View style={styles.zoomDivider} />
 
-										<Pressable
+										<NEButton
+											unstyled
+											primitive="pressable"
 											style={styles.zoomButton}
 											onPress={e => {
 												e.stopPropagation();
@@ -486,13 +492,15 @@ export function PhotoPreviewModal({
 											accessibilityLabel="Reset zoom"
 										>
 											<Ionicons name="refresh-outline" size={14} color="#94a3b8" />
-										</Pressable>
+										</NEButton>
 									</>
 								)}
 							</View>
 						</View>
 
-						<Pressable
+						<NEButton
+							unstyled
+							primitive="pressable"
 							style={styles.modalCloseButton}
 							onPress={e => {
 								e.stopPropagation();
@@ -501,13 +509,15 @@ export function PhotoPreviewModal({
 							hitSlop={12}
 						>
 							<Ionicons name="close" size={24} color="#ffffff" />
-						</Pressable>
+						</NEButton>
 					</Pressable>
 
 					{/* Middle Area */}
 					<View style={styles.modalBody}>
 						{selectedIndex > 0 && !isZoomed && (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								style={[styles.navButton, styles.navButtonLeft]}
 								onPress={e => {
 									e.stopPropagation();
@@ -516,7 +526,7 @@ export function PhotoPreviewModal({
 								hitSlop={12}
 							>
 								<Ionicons name="chevron-back" size={28} color="#ffffff" />
-							</Pressable>
+							</NEButton>
 						)}
 
 						<GestureDetector gesture={composedGesture}>
@@ -542,7 +552,9 @@ export function PhotoPreviewModal({
 						</GestureDetector>
 
 						{selectedIndex < totalImages - 1 && !isZoomed && (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								style={[styles.navButton, styles.navButtonRight]}
 								onPress={e => {
 									e.stopPropagation();
@@ -551,7 +563,7 @@ export function PhotoPreviewModal({
 								hitSlop={12}
 							>
 								<Ionicons name="chevron-forward" size={28} color="#ffffff" />
-							</Pressable>
+							</NEButton>
 						)}
 					</View>
 
@@ -559,14 +571,16 @@ export function PhotoPreviewModal({
 					<Pressable style={styles.modalFooter} onPress={e => e.stopPropagation()}>
 						<View style={styles.userInfo}>
 							<UserAvatar username={imageData.user.username} onPress={handleUserProfileNavigation} />
-							<Pressable style={styles.userDetails} onPress={handleUserProfileNavigation}>
+							<NEButton unstyled primitive="pressable" style={styles.userDetails} onPress={handleUserProfileNavigation}>
 								<Text style={styles.userName}>{formatName(imageData.user)}</Text>
 								{imageData.altText && <Text style={styles.altText}>{imageData.altText}</Text>}
-							</Pressable>
+							</NEButton>
 						</View>
 
 						{imageData.pointOfInterest?.name ? (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								style={({pressed}) => [styles.poiButton, pressed && styles.poiButtonPressed]}
 								onPress={handlePoiNavigation}
 								accessibilityRole="button"
@@ -576,13 +590,15 @@ export function PhotoPreviewModal({
 								<Text style={styles.poiName} numberOfLines={1}>
 									{imageData.pointOfInterest.name}
 								</Text>
-							</Pressable>
+							</NEButton>
 						) : null}
 
 						<View style={styles.modalActions}>
 							{/* Admin Moderation Actions */}
 							{isAdmin && onApprove && (
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									style={[styles.actionButton, styles.approveButton]}
 									onPress={handleApprove}
 									disabled={isApproving || isDeleting}
@@ -595,11 +611,13 @@ export function PhotoPreviewModal({
 											<Text style={styles.actionButtonText}>Approve</Text>
 										</>
 									)}
-								</Pressable>
+								</NEButton>
 							)}
 
 							{isAdmin && onReject && (
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									style={[styles.actionButton, styles.rejectButton]}
 									onPress={handleReject}
 									disabled={isApproving || isDeleting}
@@ -612,18 +630,25 @@ export function PhotoPreviewModal({
 											<Text style={styles.actionButtonText}>Reject</Text>
 										</>
 									)}
-								</Pressable>
+								</NEButton>
 							)}
 
 							{/* Like Button */}
-							<Pressable style={[styles.likeButton, isLiked && styles.likeButtonActive]} onPress={handleLikeToggle}>
+							<NEButton
+								unstyled
+								primitive="pressable"
+								style={[styles.likeButton, isLiked && styles.likeButtonActive]}
+								onPress={handleLikeToggle}
+							>
 								<Ionicons name={isLiked ? 'heart' : 'heart-outline'} size={20} color={isLiked ? '#ef4444' : '#ffffff'} />
 								<Text style={styles.likeCount}>{hasLikedData?.likeCount ?? imageData.likes}</Text>
-							</Pressable>
+							</NEButton>
 
 							{/* Report Button */}
 							{imageData.user.id !== currentUserId && (
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									style={styles.modalReportButton}
 									onPress={e => {
 										e.stopPropagation();
@@ -633,18 +658,24 @@ export function PhotoPreviewModal({
 									accessibilityLabel="Report photo"
 								>
 									<Ionicons name="flag-outline" size={18} color="#94a3b8" />
-								</Pressable>
+								</NEButton>
 							)}
 
 							{/* Delete Button */}
 							{canManage && !onReject && (
-								<Pressable style={styles.modalDeleteButton} onPress={handleDelete} disabled={isDeleting || isApproving}>
+								<NEButton
+									unstyled
+									primitive="pressable"
+									style={styles.modalDeleteButton}
+									onPress={handleDelete}
+									disabled={isDeleting || isApproving}
+								>
 									{isDeleting ? (
 										<ActivityIndicator size="small" color="#ef4444" />
 									) : (
 										<Ionicons name="trash-outline" size={20} color="#ef4444" />
 									)}
-								</Pressable>
+								</NEButton>
 							)}
 						</View>
 					</Pressable>

@@ -1,7 +1,7 @@
 import {useState} from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField} from '@northernexplorer/ui';
+import {NEButton, NEFormField} from '@northernexplorer/ui';
 import {EntranceCostEnum, ReviewRatingEnum, ReviewSummary, ReviewType, SiteConditionEnum, SiteDifficultyEnum} from '@northernexplorer/types';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {CONDITION_OPTIONS, COST_OPTIONS, DIFFICULTY_GROUPS, DifficultyCategory, RATING_MAPPING} from './reviewOptions';
@@ -180,7 +180,9 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 							const isSelected = formData.rating !== ReviewRatingEnum.DEFAULT && formData.rating >= item.rating;
 
 							return (
-								<Pressable
+								<NEButton
+									unstyled
+									primitive="pressable"
 									key={item.rating}
 									onPress={() => updateField('rating', item.rating)}
 									hitSlop={8}
@@ -189,7 +191,7 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 									<View style={[cardStyles.starIconContainer, isSelected && cardStyles.activeStarHalo]}>
 										<Ionicons name={isSelected ? 'star' : 'star-outline'} size={24} color={isSelected ? '#f59e0b' : '#94a3b8'} />
 									</View>
-								</Pressable>
+								</NEButton>
 							);
 						})}
 					</View>
@@ -215,7 +217,9 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 					{DIFFICULTY_GROUPS.map(group => {
 						const selected = difficultyCategory === group.id;
 						return (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								key={group.id}
 								accessibilityRole="radio"
 								accessibilityLabel={group.label}
@@ -228,7 +232,7 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 									{selected && <Ionicons name="checkmark" size={14} color="#ffffff" />}
 									<Text style={[cardStyles.chipText, selected && cardStyles.chipTextSelected]}>{group.label}</Text>
 								</View>
-							</Pressable>
+							</NEButton>
 						);
 					})}
 				</View>
@@ -241,7 +245,9 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 							{DIFFICULTY_GROUPS.find(({id}) => id === difficultyCategory)?.options.map(opt => {
 								const selected = formData.difficulty === opt.value;
 								return (
-									<Pressable
+									<NEButton
+										unstyled
+										primitive="pressable"
 										key={opt.value}
 										accessibilityRole="radio"
 										accessibilityLabel={opt.label}
@@ -260,7 +266,7 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 											{selected && <Ionicons name="checkmark" size={14} color={opt.color} />}
 											<Text style={[cardStyles.chipText, selected && {color: opt.color}]}>{opt.levelLabel}</Text>
 										</View>
-									</Pressable>
+									</NEButton>
 								);
 							})}
 						</View>
@@ -278,13 +284,15 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 					{COST_OPTIONS.map(opt => {
 						const selected = formData.entranceCost === opt.value;
 						return (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								key={opt.value}
 								onPress={() => updateField('entranceCost', opt.value)}
 								style={[cardStyles.chip, selected && cardStyles.chipSelected]}
 							>
 								<Text style={[cardStyles.chipText, selected && cardStyles.chipTextSelected]}>{opt.label}</Text>
-							</Pressable>
+							</NEButton>
 						);
 					})}
 				</View>
@@ -297,14 +305,16 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 					{CONDITION_OPTIONS.map(opt => {
 						const selected = formData.conditions.includes(opt.value);
 						return (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								key={opt.value}
 								onPress={() => toggleCondition(opt.value)}
 								style={[cardStyles.chip, cardStyles.iconChip, selected && cardStyles.chipSelectedWarning]}
 							>
 								<Ionicons name={opt.icon} size={14} color={selected ? '#ffffff' : '#64748b'} />
 								<Text style={[cardStyles.chipText, selected && cardStyles.chipTextSelectedWarning]}>{opt.label}</Text>
-							</Pressable>
+							</NEButton>
 						);
 					})}
 				</View>
@@ -328,7 +338,9 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 			</View>
 
 			{/* Submit Button */}
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				onPress={validateForm}
 				style={({pressed}) => [
 					globalStyles.submitButton,
@@ -343,13 +355,13 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 				) : (
 					<Text style={globalStyles.submitButtonText}>{isEditing ? 'Save Changes' : 'Submit Review'}</Text>
 				)}
-			</Pressable>
+			</NEButton>
 
 			{/* Cancel Action for Edit Mode */}
 			{isEditing && onCancel && (
-				<Pressable onPress={onCancel} style={cardStyles.cancelButton} disabled={isLoading}>
+				<NEButton unstyled primitive="pressable" onPress={onCancel} style={cardStyles.cancelButton} disabled={isLoading}>
 					<Text style={cardStyles.cancelButtonText}>Cancel</Text>
-				</Pressable>
+				</NEButton>
 			)}
 		</View>
 	);

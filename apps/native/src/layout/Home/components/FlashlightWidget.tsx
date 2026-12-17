@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {useState, useEffect} from 'react';
-import {View, Text, Platform, Pressable} from 'react-native';
+import {View, Text, Platform} from 'react-native';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {styles} from '~/layout/Home/styles';
@@ -29,7 +30,9 @@ export function FlashlightWidget() {
 
 	if (isDisabled) {
 		return (
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				disabled
 				style={{
 					...styles.tile,
@@ -46,12 +49,14 @@ export function FlashlightWidget() {
 				<Text style={{color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: '700', marginTop: 2, textAlign: 'center'}} numberOfLines={1}>
 					N/A
 				</Text>
-			</Pressable>
+			</NEButton>
 		);
 	}
 
 	return (
-		<Pressable
+		<NEButton
+			unstyled
+			primitive="pressable"
 			onPress={handleToggle}
 			style={{
 				...styles.tile,
@@ -78,6 +83,6 @@ export function FlashlightWidget() {
 			>
 				{torchOn ? 'ON' : 'OFF'}
 			</Text>
-		</Pressable>
+		</NEButton>
 	);
 }

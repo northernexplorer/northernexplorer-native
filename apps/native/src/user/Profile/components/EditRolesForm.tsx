@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {createElement, useState} from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
@@ -44,7 +45,9 @@ function EditRolesForm({
 			{Object.values(RolesEnum).map(role => {
 				const checked = roles.includes(role);
 				return (
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						key={role}
 						accessibilityRole="checkbox"
 						accessibilityState={{checked, disabled: saving}}
@@ -54,16 +57,16 @@ function EditRolesForm({
 					>
 						<Ionicons name={checked ? 'checkbox' : 'square-outline'} size={22} color="#0088cc" />
 						<Text style={roleStyles.text}>{role}</Text>
-					</Pressable>
+					</NEButton>
 				);
 			})}
 			<View style={roleStyles.actions}>
-				<Pressable style={styles.secondaryButton} disabled={saving} onPress={() => formStore.clearForm()}>
+				<NEButton unstyled primitive="pressable" style={styles.secondaryButton} disabled={saving} onPress={() => formStore.clearForm()}>
 					<Text style={styles.secondaryButtonText}>Cancel</Text>
-				</Pressable>
-				<Pressable style={styles.button} disabled={saving} onPress={saveRoles}>
+				</NEButton>
+				<NEButton unstyled primitive="pressable" style={styles.button} disabled={saving} onPress={saveRoles}>
 					{saving ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.buttonText}>Save</Text>}
-				</Pressable>
+				</NEButton>
 			</View>
 		</>
 	);

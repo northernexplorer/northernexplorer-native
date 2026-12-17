@@ -1,7 +1,7 @@
 import {useState} from 'react';
-import {Pressable, Text, TextInput, View} from 'react-native';
+import {Text, TextInput, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {NEIconPicker} from '@northernexplorer/ui';
+import {NEButton, NEIconPicker} from '@northernexplorer/ui';
 import {POINT_OF_INTEREST_LIST_ICONS, PointOfInterestListIcon, PointOfInterestListType} from '@northernexplorer/types';
 import type {listStyles} from './FavoritesPointsOfInterest';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -80,7 +80,9 @@ export function PointOfInterestListForm({list, listStyles, onSaved, onDeleted}: 
 			<NEIconPicker icons={POINT_OF_INTEREST_LIST_ICONS} value={icon} onChange={setIcon} appearance="dark" />
 			<View style={listStyles.modalActions}>
 				{list && !list.isDefault && (
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						onPress={confirmDelete}
 						disabled={isDeleting}
 						style={listStyles.deleteButton}
@@ -89,12 +91,20 @@ export function PointOfInterestListForm({list, listStyles, onSaved, onDeleted}: 
 					>
 						<Ionicons name="trash-outline" size={16} color="#fca5a5" />
 						<Text style={listStyles.deleteButtonText}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
-					</Pressable>
+					</NEButton>
 				)}
-				<Pressable onPress={() => formStore.clearForm()} style={listStyles.cancelButton} accessibilityRole="button">
+				<NEButton
+					unstyled
+					primitive="pressable"
+					onPress={() => formStore.clearForm()}
+					style={listStyles.cancelButton}
+					accessibilityRole="button"
+				>
 					<Text style={listStyles.cancelButtonText}>Cancel</Text>
-				</Pressable>
-				<Pressable
+				</NEButton>
+				<NEButton
+					unstyled
+					primitive="pressable"
 					onPress={handleSave}
 					disabled={isDisabled}
 					style={[listStyles.saveButton, isDisabled && listStyles.saveButtonDisabled]}
@@ -102,7 +112,7 @@ export function PointOfInterestListForm({list, listStyles, onSaved, onDeleted}: 
 				>
 					<Ionicons name={list ? 'checkmark' : 'add'} size={18} color="#ffffff" />
 					<Text style={listStyles.saveButtonText}>{isCreating ? 'Creating…' : isUpdating ? 'Saving…' : list ? 'Save' : 'Create'}</Text>
-				</Pressable>
+				</NEButton>
 			</View>
 		</>
 	);

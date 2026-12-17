@@ -1,8 +1,8 @@
 import {useMemo, useState} from 'react';
-import {View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator} from 'react-native';
+import {View, Text, StyleSheet, ScrollView, ActivityIndicator} from 'react-native';
 import {Redirect, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEDropdownField, NEFormField} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NEFormField} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -123,13 +123,14 @@ export function OrganizationAdd() {
 										{region.name}
 										{region.country?.name ? ` (${region.country.name})` : ''}
 									</Text>
-									<TouchableOpacity
+									<NEButton
+										unstyled
 										onPress={() => setSelectedRegionIds(prev => prev.filter(id => id !== region.id))}
 										hitSlop={{top: 6, bottom: 6, left: 6, right: 6}}
 										style={styles.chipRemove}
 									>
 										<Ionicons name="close-circle" size={16} color="#6c757d" />
-									</TouchableOpacity>
+									</NEButton>
 								</View>
 							))}
 						</View>
@@ -137,11 +138,12 @@ export function OrganizationAdd() {
 				)}
 
 				<View style={styles.buttonRow}>
-					<TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={() => router.push('/admin')} disabled={loading}>
+					<NEButton unstyled style={[styles.button, styles.cancelButton]} onPress={() => router.push('/admin')} disabled={loading}>
 						<Text style={styles.cancelButtonText}>Cancel</Text>
-					</TouchableOpacity>
+					</NEButton>
 
-					<TouchableOpacity
+					<NEButton
+						unstyled
 						style={[styles.button, styles.submitButton, loading && styles.buttonDisabled]}
 						onPress={handleSubmit}
 						disabled={loading}
@@ -154,7 +156,7 @@ export function OrganizationAdd() {
 								<Text style={styles.submitButtonText}>Create Organization</Text>
 							</>
 						)}
-					</TouchableOpacity>
+					</NEButton>
 				</View>
 			</View>
 		</ScrollView>

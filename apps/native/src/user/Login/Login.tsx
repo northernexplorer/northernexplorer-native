@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {View, Text, Pressable, Switch, ScrollView} from 'react-native';
+import {View, Text, Switch, ScrollView} from 'react-native';
 import {Link, Redirect} from 'expo-router';
 import {useDispatch} from 'react-redux';
-import {NEFormField} from '@northernexplorer/ui';
+import {NEButton, NEFormField} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';
 import {setAuthentication} from '~/user/state/authentication/authenticationSlice';
@@ -99,20 +99,20 @@ export function Login() {
 				<Switch value={formData.rememberMe} onValueChange={val => updateField('rememberMe', val)} disabled={loading} />
 			</View>
 
-			<Pressable style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
+			<NEButton unstyled primitive="pressable" style={[styles.button, loading && {opacity: 0.6}]} onPress={validateForm} disabled={loading}>
 				<Text style={styles.buttonText}>{loading ? 'Signing In...' : 'Sign In'}</Text>
-			</Pressable>
+			</NEButton>
 
 			<Link href="/user/forgot-password" asChild>
-				<Pressable disabled={loading}>
+				<NEButton unstyled primitive="pressable" disabled={loading}>
 					<Text style={styles.link}>Forgot Password?</Text>
-				</Pressable>
+				</NEButton>
 			</Link>
 
 			<Link href="/user/register" asChild>
-				<Pressable disabled={loading}>
+				<NEButton unstyled primitive="pressable" disabled={loading}>
 					<Text style={styles.link}>Create Account</Text>
-				</Pressable>
+				</NEButton>
 			</Link>
 		</ScrollView>
 	);

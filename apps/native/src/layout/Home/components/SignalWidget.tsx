@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {ComponentProps, useEffect, useState} from 'react';
-import {Text, Pressable, Platform} from 'react-native';
+import {Text, Platform} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import {Link} from 'expo-router';
@@ -46,7 +47,9 @@ export function SignalWidget() {
 
 	if (isWeb) {
 		return (
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				disabled
 				style={{
 					...styles.tile,
@@ -63,7 +66,7 @@ export function SignalWidget() {
 				<Text style={{color: 'rgba(255,255,255,0.5)', fontSize: 10, fontWeight: '700', marginTop: 2, textAlign: 'center'}} numberOfLines={1}>
 					N/A
 				</Text>
-			</Pressable>
+			</NEButton>
 		);
 	}
 
@@ -84,7 +87,9 @@ export function SignalWidget() {
 
 	return (
 		<Link href="/location/signal" asChild>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				style={{
 					...styles.tile,
 					padding: 6,
@@ -108,7 +113,7 @@ export function SignalWidget() {
 				>
 					{gpsInfo.label}
 				</Text>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

@@ -1,4 +1,5 @@
-import {View, Text, Pressable} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {View, Text} from 'react-native';
 import {Link} from 'expo-router';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {WeatherType} from '@northernexplorer/types';
@@ -12,7 +13,7 @@ export function WeatherWidget({data}: {data: WeatherType}) {
 
 	return (
 		<Link href="/environment/weather" asChild>
-			<Pressable style={{...styles.tile, padding: 16, justifyContent: 'space-between', flex: 1}}>
+			<NEButton unstyled primitive="pressable" style={{...styles.tile, padding: 16, justifyContent: 'space-between', flex: 1}}>
 				<View>
 					<Text style={styles.hourDay} numberOfLines={1}>
 						{data.location.name}
@@ -38,7 +39,7 @@ export function WeatherWidget({data}: {data: WeatherType}) {
 						<Text style={styles.metricText}>{current.humidity}%</Text>
 					</View>
 				</View>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

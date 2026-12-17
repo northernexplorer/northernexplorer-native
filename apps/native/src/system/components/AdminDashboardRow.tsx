@@ -1,6 +1,7 @@
+import {NEButton} from '@northernexplorer/ui';
 import {ComponentProps} from 'react';
 import {Ionicons} from '@expo/vector-icons';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 
 export type AdminDashboardItem = {
 	name: string;
@@ -13,7 +14,9 @@ export type AdminDashboardItem = {
 
 export function AdminDashboardRow({name, description, icon, amount, urgent = false, onPress}: AdminDashboardItem) {
 	return (
-		<Pressable
+		<NEButton
+			unstyled
+			primitive="pressable"
 			accessibilityRole="button"
 			accessibilityLabel={`${name}. ${description}${amount !== undefined ? `. ${amount} total` : ''}`}
 			style={({pressed}) => [styles.row, pressed && styles.pressed]}
@@ -32,7 +35,7 @@ export function AdminDashboardRow({name, description, icon, amount, urgent = fal
 				</View>
 			)}
 			<Ionicons name="chevron-forward" size={17} color="#9aa3ad" />
-		</Pressable>
+		</NEButton>
 	);
 }
 

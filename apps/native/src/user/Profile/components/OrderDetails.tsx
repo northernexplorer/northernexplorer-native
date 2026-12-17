@@ -1,6 +1,6 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -21,9 +21,9 @@ export function OrderDetails() {
 		<View style={styles.container}>
 			{isOffline && <Text style={styles.secondary}>Offline. Orders may be out of date.</Text>}
 			{!orders ? (
-				<Pressable onPress={refetch} accessibilityRole="button" disabled={isOffline}>
+				<NEButton unstyled primitive="pressable" onPress={refetch} accessibilityRole="button" disabled={isOffline}>
 					<Text style={styles.link}>Retry</Text>
-				</Pressable>
+				</NEButton>
 			) : !order ? (
 				<Text>Order not found.</Text>
 			) : (

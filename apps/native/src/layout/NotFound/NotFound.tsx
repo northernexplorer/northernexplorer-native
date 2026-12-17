@@ -1,4 +1,5 @@
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {View, Text, StyleSheet} from 'react-native';
 import {Link} from 'expo-router';
 import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
 import {NotFoundMap} from './components/NotFoundMap';
@@ -34,25 +35,25 @@ export function NotFound() {
 				{/* Navigation Waypoints / Action Buttons */}
 				<View style={styles.actionsContainer}>
 					<Link href="/map" asChild style={styles.primaryLink}>
-						<Pressable style={styles.primaryButton}>
+						<NEButton unstyled primitive="pressable" style={styles.primaryButton}>
 							<Ionicons name="map-outline" size={18} color="#ffffff" style={styles.buttonIcon} />
 							<Text style={styles.primaryButtonText}>Explore Map & Nearby Points</Text>
-						</Pressable>
+						</NEButton>
 					</Link>
 
 					<View style={styles.secondaryActionsRow}>
 						<Link href="/" asChild style={styles.secondaryLink}>
-							<Pressable style={styles.secondaryButton}>
+							<NEButton unstyled primitive="pressable" style={styles.secondaryButton}>
 								<Ionicons name="grid-outline" size={18} color="#0f172a" style={styles.buttonIcon} />
 								<Text style={styles.secondaryButtonText}>Return to Dashboard</Text>
-							</Pressable>
+							</NEButton>
 						</Link>
 
 						<Link href="/destinations" asChild style={styles.secondaryLink}>
-							<Pressable style={styles.secondaryButton}>
+							<NEButton unstyled primitive="pressable" style={styles.secondaryButton}>
 								<Ionicons name="compass-outline" size={18} color="#0f172a" style={styles.buttonIcon} />
 								<Text style={styles.secondaryButtonText}>Browse Destinations</Text>
-							</Pressable>
+							</NEButton>
 						</Link>
 					</View>
 				</View>

@@ -1,5 +1,6 @@
 import {useState, useRef, useMemo, type ComponentRef} from 'react';
-import {View, Text, TextInput, TouchableOpacity, StyleSheet, Modal, Pressable, Dimensions, ScrollView} from 'react-native';
+import {View, Text, TextInput, StyleSheet, Modal, Pressable, Dimensions, ScrollView} from 'react-native';
+import {NEButton} from './NEButton';
 
 interface Option<V> {
 	label: string;
@@ -117,7 +118,8 @@ export function NEDropdownField<T extends string, V>(props: Props<T, V>) {
 			<Text style={[styles.label, darkMode && styles.labelDark]}>{label}</Text>
 
 			<View style={styles.fieldWrapper} ref={inputRef}>
-				<TouchableOpacity
+				<NEButton
+					unstyled
 					style={[styles.input, darkMode && styles.inputDark, error ? styles.inputError : null, (loading || disabled) && styles.disabled]}
 					onPress={toggleDropdown}
 					activeOpacity={0.7}
@@ -130,7 +132,7 @@ export function NEDropdownField<T extends string, V>(props: Props<T, V>) {
 						{getDisplayText()}
 					</Text>
 					<Text style={[styles.chevron, darkMode && styles.chevronDark]}>▾</Text>
-				</TouchableOpacity>
+				</NEButton>
 			</View>
 
 			<Modal visible={isOpen} transparent animationType="none" onRequestClose={closeDropdown}>
@@ -172,9 +174,9 @@ export function NEDropdownField<T extends string, V>(props: Props<T, V>) {
 									{getDisplayText()}
 								</Text>
 							)}
-							<TouchableOpacity onPress={closeDropdown} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
+							<NEButton unstyled onPress={closeDropdown} hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
 								<Text style={[styles.chevron, darkMode && styles.chevronDark, styles.chevronOpen]}>▾</Text>
-							</TouchableOpacity>
+							</NEButton>
 						</View>
 
 						<View
@@ -196,7 +198,8 @@ export function NEDropdownField<T extends string, V>(props: Props<T, V>) {
 										const selected = isSelected(item.value);
 										const isLast = index === filteredOptions.length - 1;
 										return (
-											<TouchableOpacity
+											<NEButton
+												unstyled
 												key={String(item.value)}
 												style={[
 													styles.optionRow,
@@ -218,7 +221,7 @@ export function NEDropdownField<T extends string, V>(props: Props<T, V>) {
 													{item.label}
 												</Text>
 												{isMultiSelect ? <Text style={styles.checkbox}>{selected ? '☑' : '☐'}</Text> : null}
-											</TouchableOpacity>
+											</NEButton>
 										);
 									})
 								)}

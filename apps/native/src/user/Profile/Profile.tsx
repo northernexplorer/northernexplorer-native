@@ -1,6 +1,6 @@
 import {Ionicons} from '@expo/vector-icons';
-import {NESpinner} from '@northernexplorer/ui';
-import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
+import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
 import {FavoritePointsOfInterest} from './components/FavoritesPointsOfInterest';
@@ -79,7 +79,9 @@ export function Profile() {
 				<View style={headerStyles.tabsContainer}>
 					<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={headerStyles.tabsContent}>
 						{tabs.map(profileTab => (
-							<Pressable
+							<NEButton
+								unstyled
+								primitive="pressable"
 								key={profileTab.key}
 								accessibilityRole="tab"
 								accessibilityState={{selected: activeTab === profileTab.key}}
@@ -89,7 +91,7 @@ export function Profile() {
 								<Text style={[headerStyles.tabText, activeTab === profileTab.key && headerStyles.activeTabText]}>
 									{profileTab.label}
 								</Text>
-							</Pressable>
+							</NEButton>
 						))}
 					</ScrollView>
 				</View>

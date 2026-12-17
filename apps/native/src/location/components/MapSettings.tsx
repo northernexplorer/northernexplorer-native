@@ -1,4 +1,5 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {StyleSheet, Text, View} from 'react-native';
 import {useDispatch} from 'react-redux';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {Link} from 'expo-router';
@@ -34,7 +35,8 @@ export function MapSettings() {
 				{LAYER_TILES.map(item => {
 					const isActive = JSON.stringify(baseLayer) === JSON.stringify(item.layer);
 					return (
-						<TouchableOpacity
+						<NEButton
+							unstyled
 							key={item.key}
 							activeOpacity={0.8}
 							disabled={!canChangeMapStyle}
@@ -45,13 +47,14 @@ export function MapSettings() {
 								<MaterialCommunityIcons name={item.icon} size={28} color={isActive ? 'white' : 'rgba(255,255,255,0.72)'} />
 							</View>
 							<Text style={[styles.menuText, isActive && styles.activeText]}>{item.label}</Text>
-						</TouchableOpacity>
+						</NEButton>
 					);
 				})}
 			</View>
 			<Text style={[styles.label, styles.labelDark]}>Map Clustering</Text>
 			<View style={styles.tileGroup}>
-				<TouchableOpacity
+				<NEButton
+					unstyled
 					activeOpacity={0.8}
 					accessibilityRole="switch"
 					accessibilityLabel="Map clustering"
@@ -73,11 +76,12 @@ export function MapSettings() {
 					<Text style={[styles.segmentText, canDisableMapClustering && isClusteringEnabled && styles.segmentTextActive]}>
 						Clustering {isClusteringEnabled ? 'On' : 'Off'}
 					</Text>
-				</TouchableOpacity>
+				</NEButton>
 			</View>
 			<Text style={[styles.label, styles.labelDark]}>Tools</Text>
 			<View style={[styles.tileGroup, !canChangeMapStyle && styles.disabledGroup]}>
-				<TouchableOpacity
+				<NEButton
+					unstyled
 					activeOpacity={0.8}
 					accessibilityRole="button"
 					accessibilityState={{selected: canChangeMapStyle && measuring, disabled: !canChangeMapStyle}}
@@ -87,16 +91,16 @@ export function MapSettings() {
 				>
 					<MaterialCommunityIcons name="ruler" size={18} color={measuring ? 'white' : 'rgba(255,255,255,0.72)'} />
 					<Text style={[styles.segmentText, measuring && styles.segmentTextActive]}>Measure distance</Text>
-				</TouchableOpacity>
+				</NEButton>
 			</View>
 			{!canChangeMapStyle && (
 				<Link href={bannerHref} asChild>
-					<TouchableOpacity activeOpacity={0.8}>
+					<NEButton unstyled activeOpacity={0.8}>
 						<View style={styles.banner}>
 							<Text style={styles.bannerTitle}>Upgrade Required to Access Advanced Map Tools</Text>
 							<Text style={styles.bannerSubtitle}>{bannerSubtitle}</Text>
 						</View>
-					</TouchableOpacity>
+					</NEButton>
 				</Link>
 			)}
 		</>

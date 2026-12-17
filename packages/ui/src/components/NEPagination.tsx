@@ -1,6 +1,7 @@
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {getPaginationState} from '@northernexplorer/tools';
+import {NEButton} from './NEButton';
 
 export type PaginationProps = {
 	limit: number;
@@ -15,13 +16,15 @@ export function NEPagination({limit, itemCount, totalCount, currentPage, onPageC
 
 	return (
 		<View style={styles.container}>
-			<TouchableOpacity
+			<NEButton
+				unstyled
+				accessibilityLabel="Previous page"
 				style={[styles.button, currentPage === 1 && styles.disabledButton]}
 				onPress={() => currentPage > 1 && onPageChange(currentPage - 1)}
 				disabled={currentPage === 1}
 			>
 				<Ionicons name="chevron-back" size={18} color={currentPage === 1 ? '#94a3b8' : '#0f172a'} />
-			</TouchableOpacity>
+			</NEButton>
 
 			<View style={styles.pageLabelContainer}>
 				<Text style={styles.pageText}>
@@ -30,13 +33,15 @@ export function NEPagination({limit, itemCount, totalCount, currentPage, onPageC
 				</Text>
 			</View>
 
-			<TouchableOpacity
+			<NEButton
+				unstyled
+				accessibilityLabel="Next page"
 				style={[styles.button, !hasNextPage && styles.disabledButton]}
 				onPress={() => hasNextPage && onPageChange(currentPage + 1)}
 				disabled={!hasNextPage}
 			>
 				<Ionicons name="chevron-forward" size={18} color={!hasNextPage ? '#94a3b8' : '#0f172a'} />
-			</TouchableOpacity>
+			</NEButton>
 		</View>
 	);
 }

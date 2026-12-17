@@ -1,4 +1,5 @@
-import {Pressable, StyleSheet} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {StyleSheet} from 'react-native';
 import {Map as NativeMap, Camera} from '@maplibre/maplibre-react-native';
 import {PointOfInterestType} from '@northernexplorer/types';
 import {Link} from 'expo-router';
@@ -27,7 +28,7 @@ export function Map({site}: Props) {
 			}}
 			asChild
 		>
-			<Pressable style={styles.mapContainer}>
+			<NEButton unstyled primitive="pressable" style={styles.mapContainer}>
 				<NativeMap style={styles.map} mapStyle={baseLayer} attribution={false} logo={false}>
 					<Camera zoom={13} center={isValidCoord ? [site.lon, site.lat] : undefined} />
 					<MapMarkerNative
@@ -40,7 +41,7 @@ export function Map({site}: Props) {
 						image={site.image}
 					/>
 				</NativeMap>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

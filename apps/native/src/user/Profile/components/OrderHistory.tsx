@@ -1,5 +1,5 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {NESpinner} from '@northernexplorer/ui';
+import {StyleSheet, Text, View} from 'react-native';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useRouter} from 'expo-router';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -19,7 +19,9 @@ export function OrderHistory() {
 				<Text style={styles.secondary}>You have no orders yet.</Text>
 			) : (
 				orders?.map(order => (
-					<Pressable
+					<NEButton
+						unstyled
+						primitive="pressable"
 						key={order.id}
 						style={styles.order}
 						accessibilityRole="link"
@@ -41,7 +43,7 @@ export function OrderHistory() {
 						))}
 						{order.pricing && <Text style={styles.total}>Total: CAD {order.pricing.total.toFixed(2)}</Text>}
 						<Text style={styles.link}>View order details</Text>
-					</Pressable>
+					</NEButton>
 				))
 			)}
 		</ProfileSection>

@@ -1,6 +1,6 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect} from 'expo-router';
-import {Column, NESpinner, NETable} from '@northernexplorer/ui';
+import {NEButton, Column, NESpinner, NETable} from '@northernexplorer/ui';
 import {RateType, RateTypeEnum, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -33,9 +33,9 @@ export function AdminRates() {
 			{data ? (
 				<NETable data={data} columns={columns} keyExtractor={rate => rate.id} emptyText="No rates found." />
 			) : (
-				<TouchableOpacity onPress={refetch} accessibilityRole="button">
+				<NEButton unstyled onPress={refetch} accessibilityRole="button">
 					<Text style={styles.message}>Retry</Text>
-				</TouchableOpacity>
+				</NEButton>
 			)}
 		</View>
 	);

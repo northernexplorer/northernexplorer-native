@@ -1,4 +1,5 @@
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {NEButton} from '@northernexplorer/ui';
+import {View, Text, StyleSheet} from 'react-native';
 import {Link, Href} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {styles as globalStyles} from '~/layout/Home/styles';
@@ -11,7 +12,7 @@ type Props = {
 export function SeeMoreCard({href = '/destinations', title = 'See More'}: Props) {
 	return (
 		<Link href={href} asChild>
-			<Pressable style={({pressed}) => [{opacity: pressed ? 0.85 : 1}]}>
+			<NEButton unstyled primitive="pressable" style={({pressed}) => [{opacity: pressed ? 0.85 : 1}]}>
 				<View style={[globalStyles.tile, styles.card]}>
 					<View style={styles.iconCircle}>
 						<Ionicons name="arrow-forward" size={28} color="#38bdf8" />
@@ -21,7 +22,7 @@ export function SeeMoreCard({href = '/destinations', title = 'See More'}: Props)
 						<Ionicons name="arrow-forward" size={14} color="#38bdf8" />
 					</View>
 				</View>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }

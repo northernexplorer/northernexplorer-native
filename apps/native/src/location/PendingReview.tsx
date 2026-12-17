@@ -1,7 +1,7 @@
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {formatName} from '@northernexplorer/tools';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -110,21 +110,25 @@ export function PendingReview() {
 			<Text style={globalStyles.description}>{review.description}</Text>
 
 			<View style={pendingStyles.actionRow}>
-				<Pressable
+				<NEButton
+					unstyled
+					primitive="pressable"
 					style={[pendingStyles.button, pendingStyles.rejectButton, isActionLoading && pendingStyles.disabledButton]}
 					onPress={handleRejectPress}
 					disabled={isActionLoading}
 				>
 					{isRejecting ? <ActivityIndicator size="small" color="#ef4444" /> : <Text style={pendingStyles.rejectButtonText}>Reject</Text>}
-				</Pressable>
+				</NEButton>
 
-				<Pressable
+				<NEButton
+					unstyled
+					primitive="pressable"
 					style={[pendingStyles.button, pendingStyles.approveButton, isActionLoading && pendingStyles.disabledButton]}
 					onPress={handleApprovePress}
 					disabled={isActionLoading}
 				>
 					{isApproving ? <ActivityIndicator size="small" color="#ffffff" /> : <Text style={pendingStyles.approveButtonText}>Approve</Text>}
-				</Pressable>
+				</NEButton>
 			</View>
 		</View>
 	);

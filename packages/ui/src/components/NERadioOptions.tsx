@@ -1,4 +1,5 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
+import {NEButton} from './NEButton';
 
 interface Props<T extends string> {
 	options: {label: string; value: T}[];
@@ -11,7 +12,9 @@ export function NERadioOptions<T extends string>({options, value, onChange, disa
 	return (
 		<View accessibilityRole="radiogroup" style={styles.group}>
 			{options.map(option => (
-				<Pressable
+				<NEButton
+					unstyled
+					primitive="pressable"
 					key={option.value}
 					accessibilityRole="radio"
 					accessibilityLabel={option.label}
@@ -30,7 +33,7 @@ export function NERadioOptions<T extends string>({options, value, onChange, disa
 						{value === option.value && <View style={styles.dot} />}
 					</View>
 					<Text style={styles.label}>{option.label}</Text>
-				</Pressable>
+				</NEButton>
 			))}
 		</View>
 	);

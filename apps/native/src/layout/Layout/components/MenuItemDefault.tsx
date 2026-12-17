@@ -1,5 +1,6 @@
+import {NEButton} from '@northernexplorer/ui';
 import {Link, usePathname} from 'expo-router';
-import {Pressable, StyleSheet, Text} from 'react-native';
+import {StyleSheet, Text} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {ComponentProps} from 'react';
 import {styles} from '~/layout/Layout/styles';
@@ -18,7 +19,9 @@ export function MenuItemDefault({route, icon, isMobileDrawer, label, setIsMenuOp
 
 	return (
 		<Link href={route} asChild>
-			<Pressable
+			<NEButton
+				unstyled
+				primitive="pressable"
 				onPress={() => setIsMenuOpen(false)}
 				style={StyleSheet.flatten([styles.menuItem, isActive && styles.activeItem, isMobileDrawer && styles.drawerMenuItem])}
 			>
@@ -26,7 +29,7 @@ export function MenuItemDefault({route, icon, isMobileDrawer, label, setIsMenuOp
 				<Text style={StyleSheet.flatten([styles.menuText, isActive && styles.activeText, isMobileDrawer && styles.drawerMenuText])}>
 					{label}
 				</Text>
-			</Pressable>
+			</NEButton>
 		</Link>
 	);
 }
