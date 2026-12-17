@@ -23,7 +23,5 @@ export function Pagination({limit, itemCount, totalCount, onPageChange}: Paginat
 		onPageChange?.(newPage);
 	};
 
-	return (
-		<NEPagination limit={limit} itemCount={itemCount} totalCount={totalCount} currentPage={currentPage} onPageChange={handlePageChange} />
-	);
+	return <NEPagination limit={limit} itemCount={itemCount} totalCount={totalCount} currentPage={currentPage} onPageChange={handlePageChange} />;
 }
