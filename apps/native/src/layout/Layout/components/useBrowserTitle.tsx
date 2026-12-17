@@ -1,4 +1,4 @@
-import {createContext, createElement, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {createContext, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import {useFocusEffect, usePathname} from 'expo-router';
 
@@ -34,7 +34,7 @@ export function BrowserTitleProvider({title, children}: {title?: string; childre
 		}, [pageTitleVersion, pathname, title]),
 	);
 
-	return createElement(BrowserTitleContext.Provider, {value: contextValue}, children);
+	return <BrowserTitleContext.Provider value={contextValue}>{children}</BrowserTitleContext.Provider>;
 }
 
 export function useBrowserTitle(title: string | undefined, fallbackTitle: string) {

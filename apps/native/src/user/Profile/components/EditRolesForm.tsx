@@ -1,5 +1,5 @@
 import {NEButton} from '@northernexplorer/ui';
-import {createElement, useState} from 'react';
+import {useState} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
@@ -8,7 +8,15 @@ import {alertStore} from '~/core/alertStore';
 import {formStore} from '~/core/formStore';
 
 export function showEditRolesForm(userId: string, username: string, initialRoles: RolesEnum[], onSaved: () => Promise<unknown>) {
-	const roleForm = () => createElement(EditRolesForm, {userId, username, initialRoles, onSaved, isActive: () => formStore.isActive(roleForm)});
+	const roleForm = () => (
+		<EditRolesForm
+			userId={userId}
+			username={username}
+			initialRoles={initialRoles}
+			onSaved={onSaved}
+			isActive={() => formStore.isActive(roleForm)}
+		/>
+	);
 	formStore.showForm(roleForm);
 }
 
