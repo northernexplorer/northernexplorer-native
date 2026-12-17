@@ -1,6 +1,6 @@
 import {View, Text, StyleSheet, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {useLunar} from '~/environment/state/lunar/useLunar';
 import {getMoonIcon} from '~/environment/lib/getMoonIcon';
 

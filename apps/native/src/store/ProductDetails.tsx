@@ -1,7 +1,7 @@
 import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Link, useLocalSearchParams} from 'expo-router';
 import {StatusEnum} from '@northernexplorer/types';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {getBrowserTitleFromSlug, useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';

@@ -2,7 +2,7 @@ import {useState, Fragment} from 'react';
 import {ScrollView, View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Pressable} from 'react-native';
 import {Redirect, router} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {NEFormField, NEFormattedTextAreaField, NEDropdownField, getUrlSafeString, NECoordinateField} from '@northernexplorer/tools-web';
+import {NEFormField, NEFormattedTextAreaField, NEDropdownField, getUrlSafeString, NECoordinateField} from '@northernexplorer/ui';
 import {PointOfInterestCreateType, PointOfInterestTypeEnum, PublishStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {styles as detailStyles} from '~/location/PointOfInterestDetails/styles';
 import {Markdown} from '~/layout/Layout';

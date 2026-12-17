@@ -3,7 +3,7 @@ import {View, Text, StyleSheet, Platform, ScrollView} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import NetInfo, {NetInfoStateType, NetInfoState} from '@react-native-community/netinfo';
 import {Accuracy, LocationObjectCoords, LocationSubscription, requestForegroundPermissionsAsync, watchPositionAsync} from 'expo-location';
-import {NENoticeCard} from '@northernexplorer/tools-web';
+import {NENoticeCard} from '@northernexplorer/ui';
 import {usePermissions} from '~/user/state/subscription';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];

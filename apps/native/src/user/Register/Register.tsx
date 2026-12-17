@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {View, Text, TextInput, Pressable, Switch, ScrollView} from 'react-native';
 import {Link, router} from 'expo-router';
-import {NEDateField, NEDropdownField, NEFormField, NECaptchaField} from '@northernexplorer/tools-web';
+import {NEDateField, NEDropdownField, NEFormField, NECaptchaField} from '@northernexplorer/ui';
 import {GenderEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useApiMutation} from '~/core/useApiMutation';

@@ -1,6 +1,6 @@
 import {Text, View} from 'react-native';
 import {Link} from 'expo-router';
-import {formatDate, NESpinner} from '@northernexplorer/tools-web';
+import {formatDate, NESpinner} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 

@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Pressable, ScrollView, Text} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
-import {NEDateField, NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/tools-web';
+import {NEDateField, NEDropdownField, NEFormField, NESpinner} from '@northernexplorer/ui';
 import {GenderEnum, RolesEnum} from '@northernexplorer/types';
 import {AvatarUpload} from './components/AvatarUpload';
 import styles from '~/user/styles';

@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {formatName} from '@northernexplorer/tools-web';
+import {formatName} from '@northernexplorer/ui';
 import {PointOfInterestType, PublishStatusEnum, ReportTypeEnum, ReviewStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {useRouter} from 'expo-router';
 import {ReviewForm} from './ReviewForm';

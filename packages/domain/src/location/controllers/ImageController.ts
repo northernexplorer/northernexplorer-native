@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {ImageStatusEnum, ImageUploadStatus, Params, PublishStatusEnum, Response, RouteDefinition, ROUTES} from '@northernexplorer/types';
-import {SpacesManagementService} from '@northernexplorer/tools-server';
+import {SpacesManagementService} from '@northernexplorer/tools';
 import {Repositories} from '../../core/repositories';
 import {BaseController} from '../../core/BaseController';
 import {AuthContext} from '../../core/types';

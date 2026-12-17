@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
 import Purchases from 'react-native-purchases';
-import {formatMoney, NESpinner} from '@northernexplorer/tools-web';
+import {formatMoney, NESpinner} from '@northernexplorer/ui';
 import {RolesEnum} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';

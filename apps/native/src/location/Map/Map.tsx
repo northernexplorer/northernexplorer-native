@@ -4,7 +4,7 @@ import {useLocalSearchParams} from 'expo-router';
 import {BBox, Point, Feature} from 'geojson';
 import Supercluster, {AnyProps} from 'supercluster';
 import useSupercluster from 'use-supercluster';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {PointOfInterestType, RolesEnum} from '@northernexplorer/types';
 import {MapView} from './components/MapView';
 import {useApiFetch} from '~/core/useApiFetch';

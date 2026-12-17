@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Pressable, Text, ScrollView} from 'react-native';
 import {Link, Redirect, router, useLocalSearchParams} from 'expo-router';
-import {NEFormField} from '@northernexplorer/tools-web';
+import {NEFormField} from '@northernexplorer/ui';
 import styles from '~/user/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiMutation} from '~/core/useApiMutation';

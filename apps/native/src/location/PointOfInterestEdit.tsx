@@ -11,7 +11,7 @@ import {
 	getUrlSafeString,
 	NEImageView,
 	NESpinner,
-} from '@northernexplorer/tools-web';
+} from '@northernexplorer/ui';
 import {
 	PointOfInterestEditType,
 	PointOfInterestSuggestionCreateType,

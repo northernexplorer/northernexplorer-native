@@ -3,7 +3,7 @@ import {NativeSyntheticEvent, Platform, Pressable, StyleSheet, Text, View} from 
 import {useDispatch} from 'react-redux';
 import {Camera, CameraRef, GeoJSONSource, Layer, Map as NativeMap, Marker, ViewStateChangeEvent} from '@maplibre/maplibre-react-native';
 import {useRouter} from 'expo-router';
-import {getUrlSafeString} from '@northernexplorer/tools-web';
+import {getUrlSafeString} from '@northernexplorer/ui';
 import {PointOfInterestType} from '@northernexplorer/types';
 import {Ionicons} from '@expo/vector-icons';
 import {BBox} from 'geojson';

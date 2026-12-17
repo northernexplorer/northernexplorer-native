@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import {Text, View} from 'react-native';
 import {Link} from 'expo-router';
-import {NESpinner} from '@northernexplorer/tools-web';
+import {NESpinner} from '@northernexplorer/ui';
 import {ArticleHeadingType} from '@northernexplorer/types';
 import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';

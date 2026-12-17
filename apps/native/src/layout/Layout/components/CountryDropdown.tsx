@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {NEDropdownField} from '@northernexplorer/tools-web';
+import {NEDropdownField} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 
 interface ComponentProps<T extends string> {

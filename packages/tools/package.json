@@ -1,5 +1,5 @@
 {
-	"name": "@northernexplorer/tools-server",
+	"name": "@northernexplorer/tools",
 	"version": "2026.12.16",
 	"private": true,
 	"exports": {
