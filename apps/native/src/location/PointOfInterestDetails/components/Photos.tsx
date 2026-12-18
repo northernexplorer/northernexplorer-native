@@ -9,7 +9,7 @@ import {PhotoUploadCard} from './PhotoUploadCard';
 import {PhotoGridItem} from './PhotoGridItem';
 import {PhotoPreviewModal} from './PhotoPreviewModal';
 import {useApiMutation} from '~/core/useApiMutation';
-import {styles as globalStyles} from '~/location/PointOfInterestDetails/styles';
+import {styles} from '~/location/PointOfInterestDetails/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {config} from '~/config';
 
@@ -139,46 +139,46 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 	};
 
 	return (
-		<View style={styles.container}>
+		<View style={localStyles.container}>
 			{!authentication ? (
 				<Link href="user/login" asChild>
-					<NEButton unstyled primitive="pressable" style={styles.loggedOutCard}>
+					<NEButton unstyled primitive="pressable" style={localStyles.loggedOutCard}>
 						<Ionicons name="images-outline" size={24} color="#64748b" />
-						<Text style={styles.loggedOutText}>Log in to share photos</Text>
+						<Text style={localStyles.loggedOutText}>Log in to share photos</Text>
 					</NEButton>
 				</Link>
 			) : (
 				<PhotoUploadCard pointOfInterestId={data.id} />
 			)}
 
-			<View style={styles.headerSection}>
-				<Text style={globalStyles.reviewTitle}>Community Photos ({images.length})</Text>
+			<View style={localStyles.headerSection}>
+				<Text style={styles.reviewTitle}>Community Photos ({images.length})</Text>
 
-				<View style={styles.tabBarContainer}>
-					<View style={styles.tabBarContent}>
+				<View style={localStyles.tabBarContainer}>
+					<View style={localStyles.tabBarContent}>
 						<NEButton
 							unstyled
-							style={[styles.tabButton, visibleTab === 'top' && styles.activeTabButton]}
+							style={[localStyles.tabButton, visibleTab === 'top' && localStyles.activeTabButton]}
 							onPress={() => setActiveTab('top')}
 						>
-							<Text style={visibleTab === 'top' ? styles.activeTabText : styles.tabText}>Top Images</Text>
+							<Text style={visibleTab === 'top' ? localStyles.activeTabText : localStyles.tabText}>Top Images</Text>
 						</NEButton>
 
 						<NEButton
 							unstyled
-							style={[styles.tabButton, visibleTab === 'timeline' && styles.activeTabButton]}
+							style={[localStyles.tabButton, visibleTab === 'timeline' && localStyles.activeTabButton]}
 							onPress={() => setActiveTab('timeline')}
 						>
-							<Text style={visibleTab === 'timeline' ? styles.activeTabText : styles.tabText}>Timeline</Text>
+							<Text style={visibleTab === 'timeline' ? localStyles.activeTabText : localStyles.tabText}>Timeline</Text>
 						</NEButton>
 
 						{myImages.length > 0 && (
 							<NEButton
 								unstyled
-								style={[styles.tabButton, visibleTab === 'mine' && styles.activeTabButton]}
+								style={[localStyles.tabButton, visibleTab === 'mine' && localStyles.activeTabButton]}
 								onPress={() => setActiveTab('mine')}
 							>
-								<Text style={visibleTab === 'mine' ? styles.activeTabText : styles.tabText}>My Images</Text>
+								<Text style={visibleTab === 'mine' ? localStyles.activeTabText : localStyles.tabText}>My Images</Text>
 							</NEButton>
 						)}
 					</View>
@@ -186,13 +186,13 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 			</View>
 
 			{images.length === 0 ? (
-				<View style={styles.emptyState}>
+				<View style={localStyles.emptyState}>
 					<Ionicons name="images-outline" size={44} color="#cbd5e1" />
-					<Text style={styles.emptyTitle}>No photos yet</Text>
-					<Text style={styles.emptySubtitle}>Be the first to share photos of this location with the community.</Text>
+					<Text style={localStyles.emptyTitle}>No photos yet</Text>
+					<Text style={localStyles.emptySubtitle}>Be the first to share photos of this location with the community.</Text>
 				</View>
 			) : visibleTab !== 'timeline' ? (
-				<View style={styles.gridContainer} onLayout={handleLayout}>
+				<View style={localStyles.gridContainer} onLayout={handleLayout}>
 					{containerWidth > 0 &&
 						displayedImages.map((image, index) => {
 							const isMine = Boolean(authentication?.userId && image.user.id === authentication.userId);
@@ -210,36 +210,36 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 						})}
 				</View>
 			) : (
-				<View style={styles.timelineList}>
+				<View style={localStyles.timelineList}>
 					{timelineGroups.map((group, index) => {
 						const isLast = index === timelineGroups.length - 1;
 
 						return (
-							<View key={`${group.date}-${index}`} style={styles.timelineRow}>
+							<View key={`${group.date}-${index}`} style={localStyles.timelineRow}>
 								{/* Left: Prominent Date Axis */}
-								<View style={styles.dateColumn}>
-									<Text style={styles.dateText}>{group.formattedDate}</Text>
+								<View style={localStyles.dateColumn}>
+									<Text style={localStyles.dateText}>{group.formattedDate}</Text>
 								</View>
 
 								{/* Middle: Vertical Spine & Node Bullet */}
-								<View style={styles.spineColumn}>
-									<View style={[styles.nodeBullet, styles.imageNodeBullet]} />
-									{!isLast && <View style={styles.spineLine} />}
+								<View style={localStyles.spineColumn}>
+									<View style={[localStyles.nodeBullet, localStyles.imageNodeBullet]} />
+									{!isLast && <View style={localStyles.spineLine} />}
 								</View>
 
 								{/* Right: Content Section */}
-								<View style={styles.contentColumn}>
-									<View style={styles.eventBody}>
-										<View style={styles.eventHeader}>
+								<View style={localStyles.contentColumn}>
+									<View style={localStyles.eventBody}>
+										<View style={localStyles.eventHeader}>
 											<Ionicons name="camera-sharp" size={16} color="#059669" />
-											<Text style={styles.eventTypeLabel}>
+											<Text style={localStyles.eventTypeLabel}>
 												{group.images.length > 1 ? `${group.images.length} Photo Uploads` : 'Photo Upload'}
 											</Text>
 										</View>
 
-										<View style={styles.photosContainer}>
+										<View style={localStyles.photosContainer}>
 											{group.images.map(image => (
-												<View key={image.id} style={styles.photoContainer}>
+												<View key={image.id} style={localStyles.photoContainer}>
 													<NEButton unstyled primitive="pressable" onPress={() => setSelectedImageId(image.id)}>
 														<NEImageView
 															source={{
@@ -250,14 +250,14 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 																	cdn: config.CONTENT_DELIVERY_NETWORK,
 																}),
 															}}
-															style={styles.timelineImage}
+															style={localStyles.timelineImage}
 															resizeMode="cover"
 														/>
 													</NEButton>
 
-													<View style={styles.likesRow}>
+													<View style={localStyles.likesRow}>
 														<Ionicons name="heart" size={15} color="#ef4444" />
-														<Text style={styles.likesCount}>{image.likes}</Text>
+														<Text style={localStyles.likesCount}>{image.likes}</Text>
 													</View>
 												</View>
 											))}
@@ -288,7 +288,7 @@ export function Photos({data, refetch, selectedImageId: externalSelectedImageId,
 	);
 }
 
-const styles = StyleSheet.create({
+const localStyles = StyleSheet.create({
 	container: {
 		marginVertical: 10,
 	},

@@ -6,7 +6,7 @@ import {EntranceCostEnum, ReviewRatingEnum, ReviewSummary, ReviewType, SiteCondi
 import {Link, useLocalSearchParams} from 'expo-router';
 import {CONDITION_OPTIONS, COST_OPTIONS, DIFFICULTY_GROUPS, DifficultyCategory, RATING_MAPPING} from './reviewOptions';
 import {useApiMutation} from '~/core/useApiMutation';
-import {styles as globalStyles} from '~/location/PointOfInterestDetails/styles';
+import {styles} from '~/location/PointOfInterestDetails/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
 type Props = {
@@ -166,8 +166,8 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 	return (
 		<View style={cardStyles.card}>
 			{submissionError && (
-				<View style={globalStyles.errorBanner}>
-					<Text style={globalStyles.errorBannerText}>{submissionError}</Text>
+				<View style={styles.errorBanner}>
+					<Text style={styles.errorBannerText}>{submissionError}</Text>
 				</View>
 			)}
 
@@ -343,9 +343,9 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 				primitive="pressable"
 				onPress={validateForm}
 				style={({pressed}) => [
-					globalStyles.submitButton,
-					pressed && globalStyles.submitButtonPressed,
-					isLoading && globalStyles.submitButtonDisabled,
+					styles.submitButton,
+					pressed && styles.submitButtonPressed,
+					isLoading && styles.submitButtonDisabled,
 					cardStyles.submitButton,
 				]}
 				disabled={isLoading}
@@ -353,7 +353,7 @@ export function ReviewForm({refetch, initialData, onCancel, pointOfInterestId: p
 				{isLoading ? (
 					<ActivityIndicator color="#ffffff" size="small" />
 				) : (
-					<Text style={globalStyles.submitButtonText}>{isEditing ? 'Save Changes' : 'Submit Review'}</Text>
+					<Text style={styles.submitButtonText}>{isEditing ? 'Save Changes' : 'Submit Review'}</Text>
 				)}
 			</NEButton>
 

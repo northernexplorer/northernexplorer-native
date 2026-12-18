@@ -13,7 +13,7 @@ import {
 } from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {config} from '~/config';
-import {styles, styles as detailStyles} from '~/location/PointOfInterestDetails/styles';
+import {styles} from '~/location/PointOfInterestDetails/styles';
 import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
 import {Markdown} from '~/layout/Layout';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -253,8 +253,8 @@ export function PointOfInterestEdit() {
 					/>
 				</View>
 			</View>
-			<View style={detailStyles.content}>
-				<Text style={detailStyles.breadcrumbs}>
+			<View style={styles.content}>
+				<Text style={styles.breadcrumbs}>
 					{data.country.name} › {data.region.name}
 				</Text>
 
