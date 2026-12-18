@@ -42,11 +42,6 @@ export function AdminTopExplorers() {
 	return (
 		<View style={styles.container}>
 			<Text style={styles.title}>{title}</Text>
-			{period !== 'allTime' && (
-				<Text style={styles.note}>
-					{days}-day totals include score changes recorded since score tracking was installed; earlier score history is unavailable.
-				</Text>
-			)}
 			<NETable
 				data={explorers}
 				columns={columns}
@@ -62,5 +57,4 @@ const styles = StyleSheet.create({
 	title: {fontSize: 20, fontWeight: '700', color: '#212529'},
 	name: {fontSize: 14, fontWeight: '600', color: '#212529'},
 	username: {fontSize: 12, color: '#6c757d'},
-	note: {fontSize: 13, lineHeight: 18, color: '#6c757d'},
 });
