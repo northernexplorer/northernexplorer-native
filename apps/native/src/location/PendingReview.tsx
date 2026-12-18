@@ -7,7 +7,7 @@ import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {useBrowserTitle} from '~/layout/Layout/components/useBrowserTitle';
-import {styles as globalStyles} from '~/location/PointOfInterestDetails/styles';
+import {styles} from '~/location/PointOfInterestDetails/styles';
 import {ReviewMetadataBadges} from '~/location/PointOfInterestDetails/components/ReviewMetadataBadges';
 import {RenderStars} from '~/location/PointOfInterestDetails/components/RenderStars';
 
@@ -80,7 +80,7 @@ export function PendingReview() {
 	const isActionLoading = isApproving || isRejecting;
 
 	return (
-		<View style={[globalStyles.reviewCard, pendingStyles.card]}>
+		<View style={[styles.reviewCard, pendingStyles.card]}>
 			<View style={pendingStyles.poiHeaderRow}>
 				<Text style={pendingStyles.poiName}>{review.pointOfInterest.name}</Text>
 				<View style={pendingStyles.pendingBadge}>
@@ -88,13 +88,13 @@ export function PendingReview() {
 				</View>
 			</View>
 
-			<View style={globalStyles.headerRow}>
+			<View style={styles.headerRow}>
 				<View style={pendingStyles.userInfo}>
 					<View style={pendingStyles.avatarCircle}>
 						<Text style={pendingStyles.avatarText}>{review.user.username.charAt(0).toUpperCase() || 'U'}</Text>
 					</View>
 					<View>
-						<Text style={globalStyles.userName}>{formatName(review.user)}</Text>
+						<Text style={styles.userName}>{formatName(review.user)}</Text>
 						<RenderStars rating={review.rating} />
 					</View>
 				</View>
@@ -107,7 +107,7 @@ export function PendingReview() {
 
 			<ReviewMetadataBadges difficulty={review.difficulty} entranceCost={review.entranceCost} conditions={review.conditions} />
 
-			<Text style={globalStyles.description}>{review.description}</Text>
+			<Text style={styles.description}>{review.description}</Text>
 
 			<View style={pendingStyles.actionRow}>
 				<NEButton

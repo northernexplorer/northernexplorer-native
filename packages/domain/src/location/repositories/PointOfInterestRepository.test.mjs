@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as types from '@northernexplorer/types';
+import types from '@northernexplorer/types';
 import {PointOfInterestRepository} from './PointOfInterestRepository.ts';
 
-const {EntranceCostEnum, ReviewRatingEnum, ReviewStatusEnum, SiteConditionEnum, SiteDifficultyEnum} = types.default;
+const {EntranceCostEnum, ReviewRatingEnum, ReviewStatusEnum, SiteConditionEnum, SiteDifficultyEnum} = types;
 const repository = Object.create(PointOfInterestRepository.prototype);
 
 function createPointOfInterest(reviews) {

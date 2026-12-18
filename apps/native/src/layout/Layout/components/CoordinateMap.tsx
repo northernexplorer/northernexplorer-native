@@ -1,7 +1,7 @@
 import {NEButton} from '@northernexplorer/ui';
 import {useRef, ComponentProps} from 'react';
 import {View, Text, StyleSheet} from 'react-native';
-import {Map as NativeMap, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
+import {Map, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {CoordinateMapStyleSelector} from '~/layout/Layout/components/CoordinateMapStyleSelector';
 import {useMap} from '~/location/state/map/useMap';
@@ -28,7 +28,7 @@ export function CoordinateMap({lat, lon, onSelectCoordinates, disabled}: Props) 
 	const initialLon = isValidCoord ? lon : (userCoords?.lon ?? DEFAULT_LON);
 	const initialZoom = isValidCoord ? 12 : userCoords?.lat ? 9 : 3.5;
 
-	const handlePress: ComponentProps<typeof NativeMap>['onPress'] = event => {
+	const handlePress: ComponentProps<typeof Map>['onPress'] = event => {
 		if (disabled) return;
 		const [selectedLon, selectedLat] = event.nativeEvent.lngLat;
 		if (!isNaN(selectedLat) && !isNaN(selectedLon)) {
@@ -50,7 +50,7 @@ export function CoordinateMap({lat, lon, onSelectCoordinates, disabled}: Props) 
 		<View style={styles.container}>
 			<CoordinateMapStyleSelector disabled={disabled} />
 			<View style={styles.mapWrapper}>
-				<NativeMap style={styles.map} mapStyle={baseLayer} onPress={handlePress} attribution={false} logo={false}>
+				<Map style={styles.map} mapStyle={baseLayer} onPress={handlePress} attribution={false} logo={false}>
 					<Camera ref={cameraRef} zoom={initialZoom} center={isValidCoord ? [lon, lat] : [initialLon, initialLat]} />
 					{isValidCoord && (
 						<Marker lngLat={[lon, lat]} anchor="bottom">
@@ -59,7 +59,7 @@ export function CoordinateMap({lat, lon, onSelectCoordinates, disabled}: Props) 
 							</View>
 						</Marker>
 					)}
-				</NativeMap>
+				</Map>
 
 				<View style={styles.hintOverlay}>
 					<Ionicons name="information-circle-outline" size={16} color="#4B5563" />

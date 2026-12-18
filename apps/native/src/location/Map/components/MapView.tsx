@@ -2,7 +2,7 @@ import {NEButton} from '@northernexplorer/ui';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {NativeSyntheticEvent, Platform, StyleSheet, Text, View} from 'react-native';
 import {useDispatch} from 'react-redux';
-import {Camera, CameraRef, GeoJSONSource, Layer, Map as NativeMap, Marker, ViewStateChangeEvent} from '@maplibre/maplibre-react-native';
+import {Camera, CameraRef, GeoJSONSource, Layer, Map, Marker, ViewStateChangeEvent} from '@maplibre/maplibre-react-native';
 import {useRouter} from 'expo-router';
 import {getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestType} from '@northernexplorer/types';
@@ -85,7 +85,7 @@ export function MapView({
 
 	return (
 		<View style={{flex: 1}} onLayout={event => setMapHeight(event.nativeEvent.layout.height)}>
-			<NativeMap
+			<Map
 				style={{width: '100%', height: '100%'}}
 				mapStyle={baseLayer}
 				scaleBar={canUseDistanceScale && (Platform.OS !== 'android' || mapHeight > 0)}
@@ -232,7 +232,7 @@ export function MapView({
 						)}
 					</>
 				)}
-			</NativeMap>
+			</Map>
 			{measuring && (
 				<View style={styles.measurementControls}>
 					<>
