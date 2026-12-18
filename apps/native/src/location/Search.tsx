@@ -26,9 +26,9 @@ export type SearchFilters = {
 
 export function Search() {
 	const router = useRouter();
-	const params = useLocalSearchParams<{query?: string; page?: string; submitted?: string}>();
+	const params = useLocalSearchParams<{query?: string; page?: string}>();
 	const query = params.query ?? '';
-	const hasSubmitted = params.submitted === '1' || params.query !== undefined;
+	const hasSubmitted = params.query !== undefined;
 	const parsedPage = params.page && /^\d+$/.test(params.page) ? Number(params.page) : 1;
 	const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 	const [searchText, setSearchText] = useState(query);
@@ -67,7 +67,7 @@ export function Search() {
 	const handleSearch = () => {
 		const trimmedQuery = searchText.trim();
 		setSearchText(trimmedQuery);
-		router.setParams({query: trimmedQuery, submitted: '1', page: undefined});
+		router.setParams({query: trimmedQuery, page: undefined});
 		setSearchVersion(version => version + 1);
 	};
 
