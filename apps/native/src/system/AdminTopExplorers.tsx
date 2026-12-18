@@ -11,14 +11,15 @@ export function AdminTopExplorers() {
 	const params = useLocalSearchParams<{period?: string}>();
 	const authentication = useAuthentication();
 	const isAdmin = Boolean(authentication?.roles?.includes(RolesEnum.Admin));
-	const period: TopExplorerPeriod = params.period === 'last30Days' ? 'last30Days' : 'allTime';
+	const period: TopExplorerPeriod = params.period === 'last30Days' ? 'last30Days' : params.period === 'last90Days' ? 'last90Days' : 'allTime';
 	const {data, loading} = useApiFetch('user', 'UserController', 'getTopExplorers', isAdmin ? {period} : null);
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
 	if (loading && !data) return <NESpinner />;
 
-	const title = period === 'allTime' ? 'Top Explorers - All Time' : 'Top Explorers - Last 30 days';
+	const days = period === 'last30Days' ? 30 : 90;
+	const title = period === 'allTime' ? 'Top Explorers - All Time' : `Top Explorers - Last ${days} days`;
 	const explorers: RankedExplorer[] = (data ?? []).map((explorer, index) => ({...explorer, rank: index + 1}));
 	const columns: Column<RankedExplorer>[] = [
 		{key: 'rank', title: 'Rank', width: 70, render: explorer => <Text>{explorer.rank}</Text>},
@@ -41,16 +42,16 @@ export function AdminTopExplorers() {
 	return (
 		<View style={styles.container}>
 			<Text style={styles.title}>{title}</Text>
-			{period === 'last30Days' && (
+			{period !== 'allTime' && (
 				<Text style={styles.note}>
-					30-day totals include score changes recorded since score tracking was installed; earlier score history is unavailable.
+					{days}-day totals include score changes recorded since score tracking was installed; earlier score history is unavailable.
 				</Text>
 			)}
 			<NETable
 				data={explorers}
 				columns={columns}
 				keyExtractor={explorer => explorer.id}
-				emptyText={period === 'allTime' ? 'No explorers found.' : 'No score changes recorded in the last 30 days.'}
+				emptyText={period === 'allTime' ? 'No explorers found.' : `No score changes recorded in the last ${days} days.`}
 			/>
 		</View>
 	);

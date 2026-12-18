@@ -1,7 +1,7 @@
 export const m20261218b: string[] = [
 	`create table "user_score_change" (
 		"id" uuid not null default gen_random_uuid(),
-		"user_id" varchar(255) not null,
+		"user_id" uuid not null,
 		"score_delta" integer not null,
 		"changed_at" timestamptz not null default CURRENT_TIMESTAMP,
 		constraint "user_score_change_pkey" primary key ("id"),

@@ -479,7 +479,8 @@ export class UserController extends BaseController {
 
 	getTopExplorers(params: Params<Route<'getTopExplorers'>>, auth?: AuthContext): Promise<Response<Route<'getTopExplorers'>>> {
 		this.permissionService.canAccessAdmin(auth);
-		if (params.period !== 'allTime' && params.period !== 'last30Days') throw new Error('Invalid top explorers report period.');
+		if (params.period !== 'allTime' && params.period !== 'last30Days' && params.period !== 'last90Days')
+			throw new Error('Invalid top explorers report period.');
 		return this.repos.user.getTopExplorers(params.period);
 	}
 

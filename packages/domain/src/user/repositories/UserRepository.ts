@@ -80,22 +80,23 @@ export class UserRepository extends BaseRepository<User> {
 	}
 
 	async getTopExplorers(period: TopExplorerPeriod): Promise<TopExplorerType[]> {
+		const days = period === 'last30Days' ? 30 : 90;
 		const query =
 			period === 'allTime'
 				? `
-					SELECT id, user_name AS username, first_name AS "firstName", last_name AS "lastName", score
+					SELECT id, username, first_name AS "firstName", last_name AS "lastName", score
 					FROM "user"
-					ORDER BY score DESC, user_name ASC, id ASC
+					ORDER BY score DESC, username ASC, id ASC
 					LIMIT 100
 				`
 				: `
-					SELECT u.id, u.user_name AS username, u.first_name AS "firstName", u.last_name AS "lastName", SUM(c.score_delta)::integer AS score
+					SELECT u.id, u.username, u.first_name AS "firstName", u.last_name AS "lastName", SUM(c.score_delta)::integer AS score
 					FROM "user_score_change" c
 					JOIN "user" u ON u.id = c.user_id
-					WHERE c.changed_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
-					GROUP BY u.id, u.user_name, u.first_name, u.last_name
+					WHERE c.changed_at >= CURRENT_TIMESTAMP - INTERVAL '${days} days'
+					GROUP BY u.id, u.username, u.first_name, u.last_name
 					HAVING SUM(c.score_delta) <> 0
-					ORDER BY score DESC, u.user_name ASC, u.id ASC
+					ORDER BY score DESC, u.username ASC, u.id ASC
 					LIMIT 100
 				`;
 

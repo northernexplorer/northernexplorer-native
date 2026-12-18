@@ -161,7 +161,7 @@ export type UserEvents = {
 	pointOfInterest?: PointOfInterestSummary;
 };
 
-export type TopExplorerPeriod = 'allTime' | 'last30Days';
+export type TopExplorerPeriod = 'allTime' | 'last30Days' | 'last90Days';
 
 export type TopExplorerType = {
 	id: string;

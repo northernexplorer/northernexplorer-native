@@ -198,6 +198,12 @@ export function Admin() {
 					icon: 'stats-chart-outline',
 					onPress: () => router.push({pathname: '/admin/top-explorers', params: {period: 'last30Days'}}),
 				},
+				{
+					name: 'Top Explorers - Last 90 days',
+					description: 'Rank users by score changes in the last 90 days.',
+					icon: 'stats-chart-outline',
+					onPress: () => router.push({pathname: '/admin/top-explorers', params: {period: 'last90Days'}}),
+				},
 			],
 		},
 	];
