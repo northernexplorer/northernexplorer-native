@@ -243,10 +243,12 @@ export function FavoritePointsOfInterest() {
 
 					return (
 						<View key={favorite.id} style={styles.favoriteRow}>
-							<DestinationCard
-								site={{...poi, image: favorite.image, country: {name: poi.country}, region: {name: poi.region}}}
-								userCoords={coords}
-							/>
+							<View style={styles.favoriteCard}>
+								<DestinationCard
+									site={{...poi, image: favorite.image, country: {name: poi.country}, region: {name: poi.region}}}
+									userCoords={coords}
+								/>
+							</View>
 							<NEButton
 								unstyled
 								primitive="pressable"
@@ -260,10 +262,7 @@ export function FavoritePointsOfInterest() {
 								{isCurrentlyRemoving ? (
 									<ActivityIndicator size="small" color="#be123c" />
 								) : (
-									<>
-										<Ionicons name="trash-outline" size={15} color="#be123c" />
-										<Text style={styles.removeButtonText}>Remove</Text>
-									</>
+									<Ionicons name="close" size={20} color="#be123c" />
 								)}
 							</NEButton>
 						</View>
@@ -345,16 +344,20 @@ const styles = StyleSheet.create({
 		fontWeight: '600',
 	},
 	favoriteRow: {
+		flexDirection: 'row',
+		alignItems: 'flex-start',
+		gap: 8,
 		marginBottom: 16,
 	},
+	favoriteCard: {
+		flex: 1,
+		minWidth: 0,
+	},
 	removeButton: {
-		alignSelf: 'flex-end',
+		width: 36,
 		minHeight: 36,
-		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		gap: 5,
-		paddingHorizontal: 9,
 		borderWidth: 1,
 		borderColor: '#fecdd3',
 		borderRadius: 9,
@@ -362,11 +365,6 @@ const styles = StyleSheet.create({
 	},
 	removeButtonPressed: {
 		backgroundColor: '#ffe4e6',
-	},
-	removeButtonText: {
-		fontSize: 11,
-		fontWeight: '600',
-		color: '#be123c',
 	},
 });
 
