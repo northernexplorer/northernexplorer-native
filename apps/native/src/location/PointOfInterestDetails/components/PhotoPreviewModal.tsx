@@ -571,27 +571,26 @@ export function PhotoPreviewModal({
 					<Pressable style={styles.modalFooter} onPress={e => e.stopPropagation()}>
 						<View style={styles.userInfo}>
 							<UserAvatar username={imageData.user.username} onPress={handleUserProfileNavigation} />
-							<NEButton unstyled primitive="pressable" style={styles.userDetails} onPress={handleUserProfileNavigation}>
-								<Text style={styles.userName}>{formatName(imageData.user)}</Text>
-								{imageData.altText && <Text style={styles.altText}>{imageData.altText}</Text>}
-							</NEButton>
+							<View style={styles.userDetails}>
+								<NEButton unstyled primitive="pressable" onPress={handleUserProfileNavigation}>
+									<Text style={styles.userName}>{formatName(imageData.user)}</Text>
+								</NEButton>
+								{imageData.altText &&
+									(imageData.pointOfInterest ? (
+										<NEButton
+											unstyled
+											primitive="pressable"
+											onPress={handlePoiNavigation}
+											accessibilityRole="link"
+											accessibilityLabel={`Navigate to ${imageData.pointOfInterest.name}`}
+										>
+											<Text style={[styles.altText, styles.altTextLink]}>{imageData.altText}</Text>
+										</NEButton>
+									) : (
+										<Text style={styles.altText}>{imageData.altText}</Text>
+									))}
+							</View>
 						</View>
-
-						{imageData.pointOfInterest?.name ? (
-							<NEButton
-								unstyled
-								primitive="pressable"
-								style={({pressed}) => [styles.poiButton, pressed && styles.poiButtonPressed]}
-								onPress={handlePoiNavigation}
-								accessibilityRole="button"
-								accessibilityLabel={`Navigate to ${imageData.pointOfInterest.name}`}
-							>
-								<Ionicons name="location-sharp" size={14} color="#38bdf8" />
-								<Text style={styles.poiName} numberOfLines={1}>
-									{imageData.pointOfInterest.name}
-								</Text>
-							</NEButton>
-						) : null}
 
 						<View style={styles.modalActions}>
 							{/* Admin Moderation Actions */}
@@ -805,24 +804,8 @@ const styles = StyleSheet.create({
 		color: '#94a3b8',
 		fontSize: 12,
 	},
-	poiButton: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'center',
-		backgroundColor: 'rgba(255, 255, 255, 0.12)',
-		paddingHorizontal: 12,
-		paddingVertical: 6,
-		borderRadius: 16,
-		gap: 6,
-		maxWidth: '40%',
-	},
-	poiButtonPressed: {
-		backgroundColor: 'rgba(255, 255, 255, 0.2)',
-	},
-	poiName: {
-		color: '#ffffff',
-		fontSize: 13,
-		fontWeight: '600',
+	altTextLink: {
+		textDecorationLine: 'underline',
 	},
 	modalActions: {
 		flexDirection: 'row',
