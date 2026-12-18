@@ -5,7 +5,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {NEButton, NEFormField, NEFormattedTextAreaField, NEDropdownField, NECoordinateField} from '@northernexplorer/ui';
 import {getUrlSafeString} from '@northernexplorer/tools';
 import {PointOfInterestCreateType, PointOfInterestTypeEnum, PublishStatusEnum, RolesEnum} from '@northernexplorer/types';
-import {styles as detailStyles} from '~/location/PointOfInterestDetails/styles';
+import {styles} from '~/location/PointOfInterestDetails/styles';
 import {Markdown} from '~/layout/Layout';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
@@ -188,7 +188,7 @@ export function PointOfInterestAdd() {
 
 	return (
 		<ScrollView style={formStyles.container} contentContainerStyle={formStyles.contentContainer}>
-			<View style={detailStyles.content}>
+			<View style={styles.content}>
 				{step < 4 && renderStepIndicator()}
 
 				{/* STEP 1: POI Details Form */}

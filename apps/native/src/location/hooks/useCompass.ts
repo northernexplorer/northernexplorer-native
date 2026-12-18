@@ -1,6 +1,6 @@
 import {useState, useRef, useCallback} from 'react';
 import {Platform, Animated, Easing} from 'react-native';
-import * as Location from 'expo-location';
+import {LocationSubscription, LocationHeadingObject, requestForegroundPermissionsAsync, watchHeadingAsync} from 'expo-location';
 import {useFocusEffect} from 'expo-router';
 import {getCardinalDirection} from '~/location/lib/getCardinalDirection';
 
@@ -22,13 +22,13 @@ export function useCompass() {
 
 	useFocusEffect(
 		useCallback(() => {
-			let subscription: Location.LocationSubscription | null = null;
+			let subscription: LocationSubscription | null = null;
 			let mounted = true;
 			let throttleTimer: ReturnType<typeof setTimeout> | null = null;
 			let lastUpdateTime = 0;
-			let latestHeadingData: Location.LocationHeadingObject | null = null;
+			let latestHeadingData: LocationHeadingObject | null = null;
 
-			const updateHeading = (headingData: Location.LocationHeadingObject) => {
+			const updateHeading = (headingData: LocationHeadingObject) => {
 				if (!mounted) return;
 
 				const rawAngle = headingData.trueHeading >= 0 ? headingData.trueHeading : headingData.magHeading;
@@ -57,13 +57,13 @@ export function useCompass() {
 					return;
 				}
 
-				const {status} = await Location.requestForegroundPermissionsAsync();
+				const {status} = await requestForegroundPermissionsAsync();
 				if (status !== 'granted') {
 					if (mounted) setIsAvailable(false);
 					return;
 				}
 
-				const sub = await Location.watchHeadingAsync(headingData => {
+				const sub = await watchHeadingAsync(headingData => {
 					if (!mounted) return;
 
 					latestHeadingData = headingData;

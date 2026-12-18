@@ -2,7 +2,7 @@ import {NEButton} from '@northernexplorer/ui';
 import {type ComponentType} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {styles as pointOfInterestStyles} from '../styles';
+import {styles} from '../styles';
 import {PointOfInterestListPickerForm} from './PointOfInterestListPickerForm';
 import {formStore} from '~/core/formStore';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -19,7 +19,7 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: {pointOfInter
 	const isInAnyList = Boolean(lists?.some(list => list.containsPointOfInterest));
 	if (!authentication?.userId) return null;
 	return (
-		<View style={styles.actions}>
+		<View style={localStyles.actions}>
 			<NEButton
 				unstyled
 				primitive="pressable"
@@ -35,7 +35,7 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: {pointOfInter
 					);
 					formStore.showForm(pickerForm);
 				}}
-				style={({pressed}) => [pointOfInterestStyles.listActionButton, {alignSelf: 'stretch'}, pressed && styles.favoriteButtonPressed]}
+				style={({pressed}) => [styles.listActionButton, {alignSelf: 'stretch'}, pressed && localStyles.favoriteButtonPressed]}
 				accessibilityRole="button"
 				accessibilityLabel={isInAnyList ? 'Saved to a list' : 'Save to a list'}
 			>
@@ -45,7 +45,7 @@ export function AddNewPointOfInterestFavorite({pointOfInterestId}: {pointOfInter
 	);
 }
 
-const styles = StyleSheet.create({
+const localStyles = StyleSheet.create({
 	actions: {flexDirection: 'row', alignItems: 'center', gap: 8},
 	favoriteButtonPressed: {opacity: 0.75},
 });
