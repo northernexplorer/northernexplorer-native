@@ -182,6 +182,24 @@ export function Admin() {
 				},
 			],
 		},
+		{
+			title: 'Reports',
+			description: 'Explore community score rankings.',
+			items: [
+				{
+					name: 'Top Explorers - All Time',
+					description: 'Rank users by their current total score.',
+					icon: 'trophy-outline',
+					onPress: () => router.push({pathname: '/admin/top-explorers', params: {period: 'allTime'}}),
+				},
+				{
+					name: 'Top Explorers - Last 30 days',
+					description: 'Rank users by score changes in the last 30 days.',
+					icon: 'stats-chart-outline',
+					onPress: () => router.push({pathname: '/admin/top-explorers', params: {period: 'last30Days'}}),
+				},
+			],
+		},
 	];
 
 	return (
