@@ -161,6 +161,16 @@ export type UserEvents = {
 	pointOfInterest?: PointOfInterestSummary;
 };
 
+export type TopExplorerPeriod = 'allTime' | 'last30Days' | 'last90Days';
+
+export type TopExplorerType = {
+	id: string;
+	username: string;
+	firstName: string;
+	lastName: string;
+	score: number;
+};
+
 export const UserController = {
 	getCaptcha: {
 		params: {} as Record<string, never>,
@@ -221,6 +231,10 @@ export const UserController = {
 	getAllPaginated: {
 		params: {} as {limit?: number; offset?: number},
 		response: {} as {items: UserType[]; totalCount: number},
+	},
+	getTopExplorers: {
+		params: {} as {period: TopExplorerPeriod},
+		response: {} as TopExplorerType[],
 	},
 	getAvatarDetails: {
 		params: {} as {username: string},

@@ -1,4 +1,12 @@
-import {EditProfileParams, ImageType, PointOfInterestSummary, UserEvents, UserType} from '@northernexplorer/types';
+import {
+	EditProfileParams,
+	ImageType,
+	PointOfInterestSummary,
+	TopExplorerPeriod,
+	TopExplorerType,
+	UserEvents,
+	UserType,
+} from '@northernexplorer/types';
 import {wrap} from '@mikro-orm/core';
 import {BaseRepository} from '../../core/BaseRepository';
 import {User} from '../entities/User';
@@ -69,6 +77,30 @@ export class UserRepository extends BaseRepository<User> {
 
 	isPostApproved(user: User) {
 		return user.score >= 500;
+	}
+
+	async getTopExplorers(period: TopExplorerPeriod): Promise<TopExplorerType[]> {
+		const days = period === 'last30Days' ? 30 : 90;
+		const query =
+			period === 'allTime'
+				? `
+					SELECT id, username, first_name AS "firstName", last_name AS "lastName", score
+					FROM "user"
+					ORDER BY score DESC, username ASC, id ASC
+					LIMIT 100
+				`
+				: `
+					SELECT u.id, u.username, u.first_name AS "firstName", u.last_name AS "lastName", SUM(c.score_delta)::integer AS score
+					FROM "user_score_change" c
+					JOIN "user" u ON u.id = c.user_id
+					WHERE c.changed_at >= CURRENT_TIMESTAMP - INTERVAL '${days} days'
+					GROUP BY u.id, u.username, u.first_name, u.last_name
+					HAVING SUM(c.score_delta) <> 0
+					ORDER BY score DESC, u.username ASC, u.id ASC
+					LIMIT 100
+				`;
+
+		return this.execute<TopExplorerType[]>(query);
 	}
 
 	async getTimeline({user, limit, offset}: {user: User; limit?: number; offset?: number}): Promise<UserEvents[]> {
