@@ -14,9 +14,11 @@ export type DiscountCodeType = {
 	kind: DiscountKind;
 	target: DiscountTarget;
 	value: number;
+	limit: number | null;
+	uses: number;
 };
 
-export type DiscountCodePayload = Omit<DiscountCodeType, 'id'>;
+export type DiscountCodePayload = Omit<DiscountCodeType, 'id' | 'limit' | 'uses'> & {limit?: number | null};
 
 export const DiscountCodeController = {
 	getAll: {

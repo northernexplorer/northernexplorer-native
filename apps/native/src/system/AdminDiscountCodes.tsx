@@ -21,6 +21,7 @@ export function AdminDiscountCodes() {
 		{key: 'kind', title: 'Kind', flex: 2},
 		{key: 'target', title: 'Target', flex: 2},
 		{key: 'value', title: 'Value', flex: 2, render: discount => <Text>{discount.value}</Text>},
+		{key: 'limit', title: 'Uses / limit', flex: 2, render: discount => <Text>{discount.uses} / {discount.limit ?? 'Unlimited'}</Text>},
 	];
 
 	return (

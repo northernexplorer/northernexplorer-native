@@ -19,10 +19,20 @@ export class DiscountCode {
 	@Property({type: 'double'})
 	value: number;
 
+	@Property({type: 'integer', nullable: true})
+	limit: number | null;
+
+	@Property({type: 'integer', default: 0})
+	uses = 0;
+
+	@Property({type: 'integer', version: true})
+	version = 1;
+
 	constructor(data: DiscountCodePayload) {
 		this.code = data.code;
 		this.kind = data.kind;
 		this.target = data.target;
 		this.value = data.value;
+		this.limit = data.limit ?? null;
 	}
 }
