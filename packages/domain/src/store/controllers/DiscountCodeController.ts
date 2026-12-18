@@ -26,7 +26,7 @@ export class DiscountCodeController extends BaseController {
 		if (!Number.isFinite(params.value) || params.value <= 0 || (params.kind === DiscountKind.Percentage && params.value > 100)) {
 			throw new Error('Invalid discount value');
 		}
-		if (params.limit != null && (!Number.isInteger(params.limit) || params.limit < 1 || params.limit > 2147483647)) {
+		if (!Number.isInteger(params.limit) || params.limit < 1 || params.limit > 2147483647) {
 			throw new Error('Invalid discount limit');
 		}
 		const discountCode = new DiscountCode({...params, code: params.code.toUpperCase()});

@@ -106,7 +106,7 @@ test('discounts are authenticated, validated, quoted and snapshotted at checkout
 	const cart = makeCart(userId);
 	const product = makeProduct(productId);
 	cart.items.add(new CartItem({cart, product, quantity: 1}));
-	const discount = new DiscountCode({code: 'SAVE', kind: 'percentage', target: 'product', value: 50});
+	const discount = new DiscountCode({code: 'SAVE', kind: 'percentage', target: 'product', value: 50, limit: 10});
 	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
 	await assert.rejects(controller.applyDiscount({code: 'SAVE'}, undefined), /logged in/);
 	await assert.rejects(controller.removeDiscount({}, undefined), /logged in/);
@@ -132,7 +132,7 @@ test('discounts are authenticated, validated, quoted and snapshotted at checkout
 test('fixed shipping discounts are capped and removable on an empty cart', async () => {
 	const cart = makeCart(userId);
 	const product = makeProduct(productId);
-	const discount = new DiscountCode({code: 'SHIP', kind: 'fixed', target: 'shipping', value: 100});
+	const discount = new DiscountCode({code: 'SHIP', kind: 'fixed', target: 'shipping', value: 100, limit: 10});
 	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
 	await controller.applyDiscount({code: 'SHIP'}, auth());
 	assert.equal((await controller.get({}, auth())).pricing, null);

@@ -44,8 +44,8 @@ export function AdminDiscountCodeCreate() {
 		const value = Number(values.value);
 		if (!/^\d+(\.\d+)?$/.test(values.value.trim()) || !Number.isFinite(value) || value <= 0) nextErrors.value = 'Enter a positive value.';
 		else if (values.kind === DiscountKind.Percentage && value > 100) nextErrors.value = 'Percentage cannot exceed 100.';
-		const limit = values.limit.trim() ? Number(values.limit) : null;
-		if (limit !== null && (!/^\d+$/.test(values.limit.trim()) || !Number.isInteger(limit) || limit < 1 || limit > 2147483647)) {
+		const limit = Number(values.limit);
+		if (!/^\d+$/.test(values.limit.trim()) || !Number.isInteger(limit) || limit < 1 || limit > 2147483647) {
 			nextErrors.limit = 'Enter a positive whole number.';
 		}
 		if (Object.keys(nextErrors).length) {
@@ -110,8 +110,8 @@ export function AdminDiscountCodeCreate() {
 				/>
 				<NEFormField
 					fieldName="limit"
-					label="Usage limit (optional)"
-					placeholder="Unlimited"
+					label="Usage limit"
+					placeholder="Enter a usage limit"
 					value={values.limit}
 					updateField={updateField}
 					error={errors.limit}

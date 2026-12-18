@@ -19,8 +19,8 @@ export class DiscountCode {
 	@Property({type: 'double'})
 	value: number;
 
-	@Property({type: 'integer', nullable: true})
-	limit: number | null;
+	@Property({type: 'integer'})
+	limit: number;
 
 	@Property({type: 'integer', default: 0})
 	uses = 0;
@@ -33,6 +33,6 @@ export class DiscountCode {
 		this.kind = data.kind;
 		this.target = data.target;
 		this.value = data.value;
-		this.limit = data.limit ?? null;
+		this.limit = data.limit;
 	}
 }
