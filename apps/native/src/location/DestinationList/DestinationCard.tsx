@@ -14,7 +14,13 @@ import {SubscriptionRequiredNotice} from '~/location/components/SubscriptionRequ
 import {DifficultyLabel} from '~/location/components/DifficultyLabel';
 
 type Props = {
-	site: PointOfInterestType;
+	site: Pick<
+		PointOfInterestType,
+		'id' | 'name' | 'description' | 'image' | 'lat' | 'lon' | 'rating' | 'difficulty' | 'reviews' | 'entranceCost' | 'conditions'
+	> & {
+		country: {name: string};
+		region: {name: string};
+	};
 	userCoords: {lat: number | string; lon: number | string} | null;
 	searchQuery?: string;
 };
@@ -58,7 +64,7 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 	const rawRating = site.rating ? (typeof site.rating === 'number' ? site.rating : parseFloat(String(site.rating))) : 0;
 	const averageRating = !isNaN(rawRating) && rawRating > 0 ? rawRating : 0;
 	const ratingLabel = averageRating > 0 ? getRatingLabel(averageRating) : null;
-	const reviewCount = site.reviews?.length ?? 0;
+	const reviewCount = site.reviews?.length;
 	const difficultyInfo = site.difficulty ? DIFFICULTY_CONFIG[site.difficulty] : null;
 	const costText = site.entranceCost ? COST_LABEL_MAP[site.entranceCost].badge : null;
 	const conditionList = site.conditions ?? [];
@@ -122,7 +128,7 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 									<View style={styles.locationHeaderRow}>
 										<View style={styles.locationBadge}>
 											<MaterialCommunityIcons name="map-marker" size={13} color="#0284c7" />
-											<Text style={styles.locationText} numberOfLines={1}>
+											<Text style={styles.locationText}>
 												{site.region.name}, {site.country.name}
 											</Text>
 										</View>
@@ -135,9 +141,7 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 									</View>
 
 									{/* Title */}
-									<Text style={styles.title} numberOfLines={searchQuery ? undefined : 1}>
-										{highlight(site.name)}
-									</Text>
+									<Text style={styles.title}>{highlight(site.name)}</Text>
 
 									{/* Description */}
 									{site.description ? (
@@ -158,9 +162,11 @@ export function DestinationCard({site, userCoords, searchQuery = ''}: Props) {
 													<Text style={styles.ratingScore}>{averageRating.toFixed(1)}</Text>
 												</View>
 												{ratingLabel && <Text style={styles.ratingLabel}>{ratingLabel}</Text>}
-												<Text style={styles.reviewCount}>
-													({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
-												</Text>
+												{reviewCount !== undefined && (
+													<Text style={styles.reviewCount}>
+														({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
+													</Text>
+												)}
 											</>
 										) : (
 											<View style={styles.noRatingContainer}>
@@ -298,6 +304,7 @@ const styles = StyleSheet.create({
 	},
 	summaryContainer: {
 		flex: 1,
+		minWidth: 0,
 		padding: 16,
 		justifyContent: 'space-between',
 		gap: 10,
@@ -315,8 +322,10 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		gap: 4,
 		flexShrink: 1,
+		minWidth: 0,
 	},
 	locationText: {
+		flexShrink: 1,
 		color: '#0284c7',
 		fontSize: 12,
 		fontWeight: '700',
