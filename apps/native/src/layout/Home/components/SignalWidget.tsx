@@ -2,7 +2,7 @@ import {NEButton} from '@northernexplorer/ui';
 import {ComponentProps, useEffect, useState} from 'react';
 import {Text, Platform} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import * as Location from 'expo-location';
+import {LocationSubscription, requestForegroundPermissionsAsync, watchPositionAsync, Accuracy} from 'expo-location';
 import {Link} from 'expo-router';
 import {styles} from '~/layout/Home/styles';
 
@@ -22,14 +22,14 @@ export function SignalWidget() {
 	useEffect(() => {
 		if (isWeb) return;
 
-		let locationSubscription: Location.LocationSubscription | null = null;
+		let locationSubscription: LocationSubscription | null = null;
 
 		(async () => {
-			const {status} = await Location.requestForegroundPermissionsAsync();
+			const {status} = await requestForegroundPermissionsAsync();
 			if (status === 'granted') {
-				locationSubscription = await Location.watchPositionAsync(
+				locationSubscription = await watchPositionAsync(
 					{
-						accuracy: Location.Accuracy.High,
+						accuracy: Accuracy.High,
 						timeInterval: 4000,
 						distanceInterval: 1,
 					},

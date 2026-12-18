@@ -7,7 +7,7 @@ import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {alertStore} from '~/core/alertStore';
-import {styles as layoutStyles} from '~/layout/Layout/styles';
+import {styles} from '~/layout/Layout/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
 const statusOptions = Object.values(OrderStatusEnum).map(status => ({label: status, value: status}));
@@ -27,31 +27,31 @@ export function AdminOrderDetails() {
 
 	const order = data?.find(item => item.id === id);
 	return (
-		<ScrollView style={styles.container} contentContainerStyle={styles.content}>
-			{isOffline && <Text style={styles.message}>Offline. Orders may be out of date.</Text>}
+		<ScrollView style={localStyles.container} contentContainerStyle={localStyles.content}>
+			{isOffline && <Text style={localStyles.message}>Offline. Orders may be out of date.</Text>}
 			{!data ? (
 				<NEButton unstyled onPress={refetch} accessibilityRole="button">
-					<Text style={styles.message}>Orders unavailable. Retry</Text>
+					<Text style={localStyles.message}>Orders unavailable. Retry</Text>
 				</NEButton>
 			) : !order ? (
 				<Text>Order not found.</Text>
 			) : (
 				<>
-					<Text style={layoutStyles.title}>
+					<Text style={styles.title}>
 						{order.purchaser.firstName} {order.purchaser.lastName}'s Order
 					</Text>
-					<View style={styles.order}>
-						<View style={styles.card}>
-							<Text style={styles.sectionTitle}>Order details</Text>
-							<Text style={styles.secondary} selectable>
+					<View style={localStyles.order}>
+						<View style={localStyles.card}>
+							<Text style={localStyles.sectionTitle}>Order details</Text>
+							<Text style={localStyles.secondary} selectable>
 								Order {order.id}
 							</Text>
-							<Text style={styles.secondary}>Placed {new Date(order.createdAt).toLocaleString()}</Text>
+							<Text style={localStyles.secondary}>Placed {new Date(order.createdAt).toLocaleString()}</Text>
 						</View>
-						<View style={styles.card}>
-							<Text style={styles.sectionTitle}>Order status</Text>
-							<Text style={styles.secondary}>Update the status as this order progresses.</Text>
-							<View style={styles.statusField}>
+						<View style={localStyles.card}>
+							<Text style={localStyles.sectionTitle}>Order status</Text>
+							<Text style={localStyles.secondary}>Update the status as this order progresses.</Text>
+							<View style={localStyles.statusField}>
 								<NEDropdownField
 									fieldName="status"
 									label="Status"
@@ -63,65 +63,65 @@ export function AdminOrderDetails() {
 								/>
 							</View>
 						</View>
-						<View style={styles.card}>
-							<Text style={styles.sectionTitle}>Customer</Text>
-							<Text style={styles.itemName}>
+						<View style={localStyles.card}>
+							<Text style={localStyles.sectionTitle}>Customer</Text>
+							<Text style={localStyles.itemName}>
 								{order.purchaser.firstName} {order.purchaser.lastName}
 							</Text>
-							<Text style={styles.secondary}>@{order.purchaser.username}</Text>
-							<Text style={styles.secondary} selectable>
+							<Text style={localStyles.secondary}>@{order.purchaser.username}</Text>
+							<Text style={localStyles.secondary} selectable>
 								{order.purchaser.email}
 							</Text>
 						</View>
-						<View style={styles.card}>
-							<Text style={styles.sectionTitle}>Shipping address</Text>
+						<View style={localStyles.card}>
+							<Text style={localStyles.sectionTitle}>Shipping address</Text>
 							{order.shippingAddress ? (
 								<>
-									<Text style={styles.itemName}>{order.shippingAddress.fullName}</Text>
-									<Text style={styles.secondary}>{order.shippingAddress.line1}</Text>
-									{Boolean(order.shippingAddress.line2) && <Text style={styles.secondary}>{order.shippingAddress.line2}</Text>}
-									<Text style={styles.secondary}>
+									<Text style={localStyles.itemName}>{order.shippingAddress.fullName}</Text>
+									<Text style={localStyles.secondary}>{order.shippingAddress.line1}</Text>
+									{Boolean(order.shippingAddress.line2) && <Text style={localStyles.secondary}>{order.shippingAddress.line2}</Text>}
+									<Text style={localStyles.secondary}>
 										{order.shippingAddress.city}, {order.shippingAddress.region} {order.shippingAddress.postalCode}
 									</Text>
-									<Text style={styles.secondary}>{order.shippingAddress.country}</Text>
+									<Text style={localStyles.secondary}>{order.shippingAddress.country}</Text>
 								</>
 							) : (
-								<Text style={styles.secondary}>Not provided</Text>
+								<Text style={localStyles.secondary}>Not provided</Text>
 							)}
 						</View>
-						<View style={styles.card}>
-							<Text style={styles.sectionTitle}>Payment option</Text>
-							<Text style={styles.secondary}>{order.paymentMethod === 'E_TRANSFER' ? 'E-transfer' : 'Not provided'}</Text>
+						<View style={localStyles.card}>
+							<Text style={localStyles.sectionTitle}>Payment option</Text>
+							<Text style={localStyles.secondary}>{order.paymentMethod === 'E_TRANSFER' ? 'E-transfer' : 'Not provided'}</Text>
 						</View>
-						<View style={styles.card}>
-							<Text style={styles.sectionTitle}>Items</Text>
+						<View style={localStyles.card}>
+							<Text style={localStyles.sectionTitle}>Items</Text>
 							{order.items.map(item => (
-								<View key={item.id} style={styles.item}>
-									<View style={styles.itemDetails}>
-										<Text style={styles.itemName}>{item.name}</Text>
-										<Text style={styles.secondary}>{item.description}</Text>
+								<View key={item.id} style={localStyles.item}>
+									<View style={localStyles.itemDetails}>
+										<Text style={localStyles.itemName}>{item.name}</Text>
+										<Text style={localStyles.secondary}>{item.description}</Text>
 									</View>
-									<Text style={styles.itemPrice}>
+									<Text style={localStyles.itemPrice}>
 										{item.quantity} × CAD {item.price}
 									</Text>
 								</View>
 							))}
 						</View>
 						{order.pricing && (
-							<View style={styles.card}>
-								<Text style={styles.sectionTitle}>Order total</Text>
-								<Text style={styles.secondary}>Subtotal: CAD {order.pricing.subtotal.toFixed(2)}</Text>
+							<View style={localStyles.card}>
+								<Text style={localStyles.sectionTitle}>Order total</Text>
+								<Text style={localStyles.secondary}>Subtotal: CAD {order.pricing.subtotal.toFixed(2)}</Text>
 								{Boolean(order.discountCode) && typeof order.pricing.discount === 'number' && (
-									<Text style={styles.secondary}>Discount: −CAD {order.pricing.discount.toFixed(2)}</Text>
+									<Text style={localStyles.secondary}>Discount: −CAD {order.pricing.discount.toFixed(2)}</Text>
 								)}
-								<Text style={styles.secondary}>Shipping: CAD {order.pricing.shipping.toFixed(2)}</Text>
-								<Text style={styles.secondary}>GST: CAD {order.pricing.gst.toFixed(2)}</Text>
-								<Text style={styles.itemName}>Total: CAD {order.pricing.total.toFixed(2)}</Text>
+								<Text style={localStyles.secondary}>Shipping: CAD {order.pricing.shipping.toFixed(2)}</Text>
+								<Text style={localStyles.secondary}>GST: CAD {order.pricing.gst.toFixed(2)}</Text>
+								<Text style={localStyles.itemName}>Total: CAD {order.pricing.total.toFixed(2)}</Text>
 							</View>
 						)}
 						<NEButton
 							unstyled
-							style={[styles.saveButton, (isOffline || saving) && styles.saveButtonDisabled]}
+							style={[localStyles.saveButton, (isOffline || saving) && localStyles.saveButtonDisabled]}
 							disabled={isOffline || saving}
 							accessibilityRole="button"
 							onPress={async () => {
@@ -132,7 +132,7 @@ export function AdminOrderDetails() {
 								}
 							}}
 						>
-							<Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save Order'}</Text>
+							<Text style={localStyles.saveButtonText}>{saving ? 'Saving...' : 'Save Order'}</Text>
 						</NEButton>
 					</View>
 				</>
@@ -141,7 +141,7 @@ export function AdminOrderDetails() {
 	);
 }
 
-const styles = StyleSheet.create({
+const localStyles = StyleSheet.create({
 	container: {flex: 1},
 	content: {gap: 16, paddingBottom: 32},
 	order: {gap: 16, width: '100%', maxWidth: 800},

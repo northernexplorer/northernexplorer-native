@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import * as types from '@northernexplorer/types';
 import {test} from 'node:test';
+import types from '@northernexplorer/types';
 import {SubscriptionLevelController} from './SubscriptionLevelController.ts';
 
-const {RolesEnum} = types.default;
-
+const {RolesEnum} = types;
 const enabled = {id: 'enabled', name: 'Pathfinder', enabled: true, cost: 1};
 const disabled = {id: 'disabled', name: 'Legacy', enabled: false, cost: 2};
 const feature = {

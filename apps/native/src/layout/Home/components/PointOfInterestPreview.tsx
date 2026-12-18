@@ -3,7 +3,7 @@ import {Image, StyleSheet, Text, View} from 'react-native';
 import {calculateHaversineDistance, getImageUrl} from '@northernexplorer/tools';
 import {Ionicons} from '@expo/vector-icons';
 import {ImageHeaderType} from '@northernexplorer/types';
-import {styles as globalStyles} from '~/layout/Home/styles';
+import {styles} from '~/layout/Home/styles';
 import {config} from '~/config';
 import {useLocation} from '~/location/state/location/useLocation';
 import {DIFFICULTY_CONFIG} from '~/location/PointOfInterestDetails/components/reviewOptions';
@@ -75,7 +75,7 @@ export function PointOfInterestPreview({
 	const difficultyInfo = difficulty ? DIFFICULTY_CONFIG[difficulty] : null;
 
 	return (
-		<View style={[globalStyles.tile, widgetStyles.card, theme === 'light' && widgetStyles.lightCard]}>
+		<View style={[styles.tile, widgetStyles.card, theme === 'light' && widgetStyles.lightCard]}>
 			<Image
 				source={{
 					uri: getImageUrl({
