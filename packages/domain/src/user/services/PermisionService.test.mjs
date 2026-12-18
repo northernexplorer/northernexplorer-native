@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {RolesEnum} from '@northernexplorer/types';
+import types from '@northernexplorer/types';
 import {PermissionService} from './PermisionService.ts';
 
+const {RolesEnum} = types;
 const service = new PermissionService();
 const ownerId = 'user-1';
 const otherId = 'user-2';
