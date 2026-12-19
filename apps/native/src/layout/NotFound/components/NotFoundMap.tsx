@@ -1,7 +1,7 @@
 import {NEButton} from '@northernexplorer/ui';
 import {useRef} from 'react';
 import {View, Text, StyleSheet} from 'react-native';
-import {Map as NativeMap, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
+import {Map, Camera, Marker, CameraRef} from '@maplibre/maplibre-react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {useRouter} from 'expo-router';
 import {useMap} from '~/location/state/map/useMap';
@@ -33,7 +33,7 @@ export function NotFoundMap() {
 				accessibilityRole="button"
 				accessibilityLabel="Open Full Interactive Map"
 			>
-				<NativeMap style={styles.map} mapStyle={baseLayer} attribution={false} logo={false}>
+				<Map style={styles.map} mapStyle={baseLayer} attribution={false} logo={false}>
 					<Camera ref={cameraRef} zoom={4} center={[centerLon, centerLat]} />
 
 					<Marker lngLat={[centerLon, centerLat]} anchor="bottom">
@@ -50,7 +50,7 @@ export function NotFoundMap() {
 							</View>
 						</View>
 					</Marker>
-				</NativeMap>
+				</Map>
 
 				{/* Compass Floating Header */}
 				<View style={styles.compassOverlay}>

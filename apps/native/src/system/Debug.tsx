@@ -2,7 +2,7 @@ import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-nativ
 import {Redirect} from 'expo-router';
 import {formatTime} from '@northernexplorer/tools';
 import {RolesEnum} from '@northernexplorer/types';
-import {DebugInfoRow as InfoRow} from './DebugInfoRow';
+import {DebugInfoRow} from './DebugInfoRow';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {config} from '~/config';
@@ -41,21 +41,21 @@ export function Debug() {
 					</View>
 				) : (
 					<>
-						<InfoRow label="Node.js" value={data.nodeVersion} />
-						<InfoRow label="Platform" value={data.platform} />
-						<InfoRow label="Uptime" value={formatTime(data.uptimeSeconds)} />
-						<InfoRow label="Resident memory" value={`${(data.memoryUsageBytes / 1024 / 1024).toFixed(1)} MB`} />
-						<InfoRow label="Checked at" value={new Date(data.checkedAt).toLocaleString()} />
+						<DebugInfoRow label="Node.js" value={data.nodeVersion} />
+						<DebugInfoRow label="Platform" value={data.platform} />
+						<DebugInfoRow label="Uptime" value={formatTime(data.uptimeSeconds)} />
+						<DebugInfoRow label="Resident memory" value={`${(data.memoryUsageBytes / 1024 / 1024).toFixed(1)} MB`} />
+						<DebugInfoRow label="Checked at" value={new Date(data.checkedAt).toLocaleString()} />
 					</>
 				)}
-				<InfoRow label="Effective server URL" value={config.SERVER_URL} />
+				<DebugInfoRow label="Effective server URL" value={config.SERVER_URL} />
 			</View>
 
 			<View style={styles.section}>
 				<Text style={styles.sectionTitle}>Web Environment Variables</Text>
 				<Text style={styles.note}>These EXPO_PUBLIC values are bundled into the web app and are visible to its users.</Text>
 				{webEnvironmentVariables.map(variable => (
-					<InfoRow key={variable.name} label={variable.name} value={variable.value?.trim() || 'Not set'} />
+					<DebugInfoRow key={variable.name} label={variable.name} value={variable.value?.trim() || 'Not set'} />
 				))}
 			</View>
 		</ScrollView>

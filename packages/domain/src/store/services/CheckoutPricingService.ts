@@ -11,6 +11,9 @@ export class CheckoutPricingService {
 		rates: RateRepository,
 		discount: DiscountCode | null = null,
 	): Promise<CheckoutPricing> {
+		if (discount && discount.uses >= discount.limit) {
+			throw new CheckoutPricingError('This discount code has reached its usage limit.');
+		}
 		let subtotal = 0;
 		let totalWeightGrams = 0;
 		for (const {product, quantity} of items) {

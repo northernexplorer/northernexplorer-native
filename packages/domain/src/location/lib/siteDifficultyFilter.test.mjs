@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as types from '@northernexplorer/types';
+import types from '@northernexplorer/types';
 import {buildSiteDifficultyFilter} from './siteDifficultyFilter.ts';
 
-const {SiteDifficultyEnum} = types.default;
+const {SiteDifficultyEnum} = types;
 
 test('omits the difficulty condition when neither bound is provided', () => {
 	assert.deepEqual(buildSiteDifficultyFilter(), {sql: '', params: []});

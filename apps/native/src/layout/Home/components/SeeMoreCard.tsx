@@ -2,7 +2,7 @@ import {NEButton} from '@northernexplorer/ui';
 import {View, Text, StyleSheet} from 'react-native';
 import {Link, Href} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {styles as globalStyles} from '~/layout/Home/styles';
+import {styles} from '~/layout/Home/styles';
 
 type Props = {
 	href?: Href;
@@ -13,12 +13,12 @@ export function SeeMoreCard({href = '/destinations', title = 'See More'}: Props)
 	return (
 		<Link href={href} asChild>
 			<NEButton unstyled primitive="pressable" style={({pressed}) => [{opacity: pressed ? 0.85 : 1}]}>
-				<View style={[globalStyles.tile, styles.card]}>
-					<View style={styles.iconCircle}>
+				<View style={[styles.tile, localStyles.card]}>
+					<View style={localStyles.iconCircle}>
 						<Ionicons name="arrow-forward" size={28} color="#38bdf8" />
 					</View>
-					<View style={styles.actionPill}>
-						<Text style={styles.actionText}>{title}</Text>
+					<View style={localStyles.actionPill}>
+						<Text style={localStyles.actionText}>{title}</Text>
 						<Ionicons name="arrow-forward" size={14} color="#38bdf8" />
 					</View>
 				</View>
@@ -27,7 +27,7 @@ export function SeeMoreCard({href = '/destinations', title = 'See More'}: Props)
 	);
 }
 
-const styles = StyleSheet.create({
+const localStyles = StyleSheet.create({
 	card: {
 		width: 170,
 		height: 240,

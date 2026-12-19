@@ -69,6 +69,7 @@ export class CartController extends BaseController {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 		const discount = await this.repos.discountCode.findOne({code: params.code.trim().toUpperCase()});
 		if (!discount) throw new Error('We couldn’t find that discount code. Please check and try again.');
+		if (discount.uses >= discount.limit) throw new Error('This discount code has reached its usage limit.');
 		return this.toCartType(await this.repos.cart.setDiscount(userId, discount));
 	}
 

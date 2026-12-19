@@ -76,6 +76,7 @@ export class CartRepository extends BaseRepository<Cart> {
 			rates,
 			cart.discountCode,
 		);
+		if (cart.discountCode) cart.discountCode.uses += 1;
 		const order = new Order(cart.user);
 		order.pricing = pricing;
 		order.discountCode = cart.discountCode?.code ?? null;
