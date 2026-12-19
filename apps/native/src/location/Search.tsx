@@ -1,6 +1,7 @@
 import {NEButton} from '@northernexplorer/ui';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {useLocalSearchParams, useRouter} from 'expo-router';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {PointOfInterestTypeEnum, RolesEnum, VisitedFilterEnum} from '@northernexplorer/types';
 import {SearchResults} from './SearchResults';
@@ -24,11 +25,15 @@ export type SearchFilters = {
 };
 
 export function Search() {
-	const [searchText, setSearchText] = useState('');
-	const [query, setQuery] = useState('');
-	const [hasSubmitted, setHasSubmitted] = useState(false);
-	const [page, setPage] = useState(1);
+	const router = useRouter();
+	const params = useLocalSearchParams<{query?: string; page?: string}>();
+	const query = params.query ?? '';
+	const hasSubmitted = params.query !== undefined;
+	const parsedPage = params.page && /^\d+$/.test(params.page) ? Number(params.page) : 1;
+	const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+	const [searchText, setSearchText] = useState(query);
 	const [searchVersion, setSearchVersion] = useState(0);
+	const previousFiltersKey = useRef<string | null>(null);
 	const mapState = useMap();
 	const permissions = usePermissions();
 	const authentication = useAuthentication();
@@ -49,13 +54,20 @@ export function Search() {
 	const filtersKey = JSON.stringify(filters);
 
 	useEffect(() => {
-		setPage(1);
-	}, [filtersKey]);
+		setSearchText(query);
+	}, [query]);
+
+	useEffect(() => {
+		if (previousFiltersKey.current !== null && previousFiltersKey.current !== filtersKey) {
+			router.setParams({page: undefined});
+		}
+		previousFiltersKey.current = filtersKey;
+	}, [filtersKey, router]);
 
 	const handleSearch = () => {
-		setPage(1);
-		setQuery(searchText.trim());
-		setHasSubmitted(true);
+		const trimmedQuery = searchText.trim();
+		setSearchText(trimmedQuery);
+		router.setParams({query: trimmedQuery, page: undefined});
 		setSearchVersion(version => version + 1);
 	};
 
@@ -94,7 +106,7 @@ export function Search() {
 					query={query}
 					page={page}
 					filters={filters}
-					onPageChange={setPage}
+					onPageChange={newPage => router.setParams({page: newPage === 1 ? undefined : String(newPage)})}
 					onRetry={retrySearch}
 				/>
 			)}

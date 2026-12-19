@@ -84,11 +84,29 @@ function createController({
 
 const auth = (id = userId) => ({userId: id, email: `${id}@example.com`, ipAddress: ''});
 
+test('usage limits are checked at application and checkout and count successful orders only', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId, inStock, 3);
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	const discount = new DiscountCode({code: 'LIMITED', kind: 'fixed', target: 'product', value: 1, limit: 1});
+	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
+	await controller.applyDiscount({code: 'LIMITED'}, auth());
+	assert.equal(discount.uses, 0);
+	await controller.checkout(checkoutParams, auth());
+	assert.equal(discount.uses, 1);
+	await assert.rejects(controller.applyDiscount({code: 'LIMITED'}, auth()), /limit/i);
+	cart.discountCode = discount;
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	await assert.rejects(controller.checkout(checkoutParams, auth()), /limit/i);
+	assert.equal(discount.uses, 1);
+	assert.equal(cart.items.getItems().length, 1);
+});
+
 test('discounts are authenticated, validated, quoted and snapshotted at checkout', async () => {
 	const cart = makeCart(userId);
 	const product = makeProduct(productId);
 	cart.items.add(new CartItem({cart, product, quantity: 1}));
-	const discount = new DiscountCode({code: 'SAVE', kind: 'percentage', target: 'product', value: 50});
+	const discount = new DiscountCode({code: 'SAVE', kind: 'percentage', target: 'product', value: 50, limit: 10});
 	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
 	await assert.rejects(controller.applyDiscount({code: 'SAVE'}, undefined), /logged in/);
 	await assert.rejects(controller.removeDiscount({}, undefined), /logged in/);
@@ -114,7 +132,7 @@ test('discounts are authenticated, validated, quoted and snapshotted at checkout
 test('fixed shipping discounts are capped and removable on an empty cart', async () => {
 	const cart = makeCart(userId);
 	const product = makeProduct(productId);
-	const discount = new DiscountCode({code: 'SHIP', kind: 'fixed', target: 'shipping', value: 100});
+	const discount = new DiscountCode({code: 'SHIP', kind: 'fixed', target: 'shipping', value: 100, limit: 10});
 	const controller = createController({carts: [cart], products: [product], discounts: [discount]});
 	await controller.applyDiscount({code: 'SHIP'}, auth());
 	assert.equal((await controller.get({}, auth())).pricing, null);

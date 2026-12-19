@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {DiscountCodeController} from './DiscountCodeController.ts';
 
 const admin = {userId: 'admin', email: 'admin@example.com', roles: ['Admin'], ipAddress: '127.0.0.1'};
-const payload = {code: 'SAVE10', kind: 'percentage', target: 'product', value: 10};
+const payload = {code: 'SAVE10', kind: 'percentage', target: 'product', value: 10, limit: 10};
 
 function setup() {
 	const persisted = [];
@@ -29,9 +29,9 @@ function setup() {
 
 test('admin creates and lists percentage and fixed discount codes', async () => {
 	const {controller, persisted, stats} = setup();
-	for (const input of [payload, {code: 'SHIP', kind: 'fixed', target: 'shipping', value: 12.5}, {...payload, code: 'ALL', value: 100}]) {
+	for (const input of [payload, {code: 'SHIP', kind: 'fixed', target: 'shipping', value: 12.5, limit: 1}, {...payload, code: 'ALL', value: 100}]) {
 		const result = await controller.create(input, admin);
-		assert.deepEqual({...result}, {...input, id: result.id});
+		assert.deepEqual({...result}, {...input, id: result.id, uses: 0, version: 1});
 		assert.match(result.id, /^[0-9a-f-]{36}$/);
 	}
 	assert.deepEqual(await controller.getAll({}, admin), persisted);
@@ -109,4 +109,15 @@ test('propagates persistence errors such as duplicate codes', async () => {
 		},
 	});
 	await assert.rejects(controller.create(payload, admin), error);
+});
+
+test('requires a positive integer usage limit', async () => {
+	const {controller} = setup();
+	assert.equal((await controller.create({...payload, limit: 3}, admin)).limit, 3);
+	const {limit: omitted, ...withoutLimit} = payload;
+	void omitted;
+	await assert.rejects(controller.create(withoutLimit, admin), /limit/i);
+	for (const limit of [null, 0, -1, 1.5, '2', Infinity, 2147483648]) {
+		await assert.rejects(controller.create({...payload, limit}, admin), /limit/i);
+	}
 });

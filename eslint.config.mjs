@@ -3,7 +3,7 @@ import tsPlugin from '@typescript-eslint/eslint-plugin';
 import prettierPlugin from 'eslint-plugin-prettier';
 import prettierConfig from 'eslint-config-prettier';
 import reactPlugin from 'eslint-plugin-react';
-import * as jsoncParser from 'jsonc-eslint-parser';
+import {meta, parseForESLint} from 'jsonc-eslint-parser';
 import path from 'path';
 import reactImport from 'eslint-plugin-import';
 
@@ -24,17 +24,37 @@ export default [
 	{
 		plugins: {
 			react: reactPlugin,
+			local: {
+				rules: {
+					'no-renamed-imports': {
+						create(context) {
+							return {
+								ImportSpecifier(node) {
+									if ((node.imported.name ?? node.imported.value) !== node.local.name) {
+										context.report({node, message: "Do not rename named imports using 'as'."});
+									}
+								},
+							};
+						},
+					},
+				},
+			},
 		},
 		settings: {
 			react: {version: 'detect'},
 		},
 		rules: {
+			'local/no-renamed-imports': 'error',
 			'no-restricted-syntax': [
 				'error',
 				{
 					selector:
 						'CallExpression[callee.type="MemberExpression"][callee.object.type="ThisExpression"][callee.property.name="persist"] > NewExpression',
 					message: 'Do not instantiate a new object directly inside this.persist(...).',
+				},
+				{
+					selector: 'ImportNamespaceSpecifier',
+					message: "Do not use namespace imports ('import * as ...').",
 				},
 			],
 			'no-restricted-imports': [
@@ -66,7 +86,7 @@ export default [
 	{
 		files: ['**/*.json'],
 		languageOptions: {
-			parser: jsoncParser,
+			parser: {meta, parseForESLint},
 		},
 		plugins: {
 			prettier: prettierPlugin,
