@@ -11,7 +11,7 @@ import {ReviewMetadataBadges} from './ReviewMetadataBadges';
 import {ReviewLikes} from './ReviewLikes';
 import {ReviewReplies} from './ReviewReplies';
 import {useApiMutation} from '~/core/useApiMutation';
-import {styles as globalStyles} from '~/location/PointOfInterestDetails/styles';
+import {styles} from '~/location/PointOfInterestDetails/styles';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {alertStore} from '~/core/alertStore';
 import {UserAvatar} from '~/layout/Layout/components/UserAvatar';
@@ -77,15 +77,15 @@ export function Reviews({data, refetch, targetReviewId, targetReplyId}: ReviewsP
 
 		if (editingReviewId === review.id) {
 			return (
-				<View key={review.id} style={globalStyles.reviewCard}>
+				<View key={review.id} style={styles.reviewCard}>
 					<ReviewForm initialData={review} refetch={handleSuccess} onCancel={() => setEditingReviewId(null)} />
 				</View>
 			);
 		}
 
 		return (
-			<View key={review.id} style={[globalStyles.reviewCard, isMine && reviewStyles.myReviewCard]}>
-				<View style={globalStyles.headerRow}>
+			<View key={review.id} style={[styles.reviewCard, isMine && reviewStyles.myReviewCard]}>
+				<View style={styles.headerRow}>
 					<View style={reviewStyles.userInfo}>
 						<UserAvatar username={review.user.username} onPress={() => navigateToProfile(review.user.username)} />
 						<View style={reviewStyles.userDetails}>
@@ -96,7 +96,7 @@ export function Reviews({data, refetch, targetReviewId, targetReplyId}: ReviewsP
 									onPress={() => navigateToProfile(review.user.username)}
 									style={reviewStyles.namePressable}
 								>
-									<Text style={globalStyles.userName} numberOfLines={1} ellipsizeMode="tail">
+									<Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
 										{formatName(review.user)}
 									</Text>
 								</NEButton>
@@ -168,7 +168,7 @@ export function Reviews({data, refetch, targetReviewId, targetReplyId}: ReviewsP
 
 				<ReviewMetadataBadges difficulty={review.difficulty} entranceCost={review.entranceCost} conditions={review.conditions} />
 
-				<Text style={globalStyles.description}>{review.description}</Text>
+				<Text style={styles.description}>{review.description}</Text>
 				<ReviewLikes reviewId={review.id} currentUserId={authentication?.userId} />
 				{((review.status === ReviewStatusEnum.Approved && data.status === PublishStatusEnum.Published) ||
 					review.user.id === authentication?.userId) && (
@@ -183,7 +183,7 @@ export function Reviews({data, refetch, targetReviewId, targetReplyId}: ReviewsP
 			{!userHasReviewed && <ReviewForm refetch={refetch} />}
 
 			<View style={reviewStyles.headerSection}>
-				<Text style={globalStyles.reviewTitle}>Community Reviews ({reviews.length})</Text>
+				<Text style={styles.reviewTitle}>Community Reviews ({reviews.length})</Text>
 			</View>
 
 			{reviews.length === 0 ? (

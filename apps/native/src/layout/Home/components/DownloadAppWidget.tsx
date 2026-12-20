@@ -2,7 +2,7 @@ import {NEButton} from '@northernexplorer/ui';
 import {ComponentProps} from 'react';
 import {View, Text, StyleSheet, Linking, Platform} from 'react-native';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
-import {styles as globalStyles} from '~/layout/Home/styles';
+import {styles} from '~/layout/Home/styles';
 
 type MobileOS = 'android' | 'ios' | null;
 
@@ -82,31 +82,31 @@ export function DownloadAppWidget() {
 	};
 
 	return (
-		<View style={globalStyles.sectionContainer}>
+		<View style={styles.sectionContainer}>
 			<NEButton
 				unstyled
 				primitive="pressable"
-				style={({pressed}) => [globalStyles.tile, styles.container, pressed && styles.cardPressed]}
+				style={({pressed}) => [styles.tile, localStyles.container, pressed && localStyles.cardPressed]}
 				onPress={handleDownload}
 				accessibilityRole="button"
 				accessibilityLabel={config.accessibilityLabel}
 			>
-				<View style={styles.inner}>
-					<View style={styles.content}>
-						<View style={styles.headerRow}>
-							<MaterialCommunityIcons name={config.iconName} size={16} color="#00F0FF" style={styles.headerIcon} />
-							<Text style={styles.title}>GET THE APP</Text>
+				<View style={localStyles.inner}>
+					<View style={localStyles.content}>
+						<View style={localStyles.headerRow}>
+							<MaterialCommunityIcons name={config.iconName} size={16} color="#00F0FF" style={localStyles.headerIcon} />
+							<Text style={localStyles.title}>GET THE APP</Text>
 						</View>
-						<Text style={styles.description} numberOfLines={1}>
+						<Text style={localStyles.description} numberOfLines={1}>
 							Get the best experience with our native app.
 						</Text>
 					</View>
 
-					<View style={styles.storeBadge}>
-						<MaterialCommunityIcons name={config.iconName} size={20} color="#00F0FF" style={styles.badgeIcon} />
-						<View style={styles.badgeTextContainer}>
-							<Text style={styles.badgeSubtext}>{config.badgeSubtext}</Text>
-							<Text style={styles.badgeTitle}>{config.badgeTitle}</Text>
+					<View style={localStyles.storeBadge}>
+						<MaterialCommunityIcons name={config.iconName} size={20} color="#00F0FF" style={localStyles.badgeIcon} />
+						<View style={localStyles.badgeTextContainer}>
+							<Text style={localStyles.badgeSubtext}>{config.badgeSubtext}</Text>
+							<Text style={localStyles.badgeTitle}>{config.badgeTitle}</Text>
 						</View>
 					</View>
 				</View>
@@ -115,7 +115,7 @@ export function DownloadAppWidget() {
 	);
 }
 
-const styles = StyleSheet.create({
+const localStyles = StyleSheet.create({
 	container: {
 		backgroundColor: 'rgba(255, 255, 255, 0.04)',
 		borderColor: 'rgba(0, 240, 255, 0.2)',

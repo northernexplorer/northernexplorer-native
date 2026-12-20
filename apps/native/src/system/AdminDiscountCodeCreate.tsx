@@ -8,7 +8,7 @@ import {useIsOffline} from '~/core/ConnectivityContext';
 import {alertStore} from '~/core/alertStore';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 
-type Fields = 'code' | 'kind' | 'target' | 'value';
+type Fields = 'code' | 'kind' | 'target' | 'value' | 'limit';
 const kindOptions = [
 	{label: 'Percentage', value: DiscountKind.Percentage},
 	{label: 'Fixed', value: DiscountKind.Fixed},
@@ -23,7 +23,7 @@ export function AdminDiscountCodeCreate() {
 	const authentication = useAuthentication();
 	const isAdmin = Boolean(authentication?.roles?.includes(RolesEnum.Admin));
 	const {isOffline} = useIsOffline();
-	const [values, setValues] = useState<Record<Fields, string>>({code: '', kind: '', target: '', value: ''});
+	const [values, setValues] = useState<Record<Fields, string>>({code: '', kind: '', target: '', value: '', limit: ''});
 	const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
 	const {mutate, loading} = useApiMutation('store', 'DiscountCodeController', 'create');
 
@@ -44,6 +44,10 @@ export function AdminDiscountCodeCreate() {
 		const value = Number(values.value);
 		if (!/^\d+(\.\d+)?$/.test(values.value.trim()) || !Number.isFinite(value) || value <= 0) nextErrors.value = 'Enter a positive value.';
 		else if (values.kind === DiscountKind.Percentage && value > 100) nextErrors.value = 'Percentage cannot exceed 100.';
+		const limit = Number(values.limit);
+		if (!/^\d+$/.test(values.limit.trim()) || !Number.isInteger(limit) || limit < 1 || limit > 2147483647) {
+			nextErrors.limit = 'Enter a positive whole number.';
+		}
 		if (Object.keys(nextErrors).length) {
 			setErrors(nextErrors);
 			return;
@@ -53,6 +57,7 @@ export function AdminDiscountCodeCreate() {
 			kind: values.kind as DiscountKind,
 			target: values.target as DiscountTarget,
 			value,
+			limit,
 		});
 		if (result) {
 			alertStore.showAlert({message: 'Discount code created successfully.', type: 'success'});
@@ -102,6 +107,16 @@ export function AdminDiscountCodeCreate() {
 					error={errors.value}
 					loading={loading}
 					keyboardType="decimal-pad"
+				/>
+				<NEFormField
+					fieldName="limit"
+					label="Usage limit"
+					placeholder="Enter a usage limit"
+					value={values.limit}
+					updateField={updateField}
+					error={errors.limit}
+					loading={loading}
+					keyboardType="number-pad"
 				/>
 			</View>
 			<NEFormActions

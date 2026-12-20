@@ -1,19 +1,16 @@
 import {useEffect, useState} from 'react';
 import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Link} from 'expo-router';
-import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
-import {NEButton, NEImageView, NESpinner} from '@northernexplorer/ui';
-import {calculateHaversineDistance, getImageUrl, getUrlSafeString} from '@northernexplorer/tools';
-import {PointOfInterestListType, SiteDifficultyEnum} from '@northernexplorer/types';
+import {Ionicons} from '@expo/vector-icons';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
+import {PointOfInterestListType} from '@northernexplorer/types';
 import {PointOfInterestListForm} from './PointOfInterestListForm';
-import {config} from '~/config';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useLocation} from '~/location/state/location/useLocation';
-import {DIFFICULTY_CONFIG} from '~/location/PointOfInterestDetails/components/reviewOptions';
+import {DestinationCard} from '~/location/DestinationList/DestinationCard';
 import {alertStore} from '~/core/alertStore';
 import {formStore} from '~/core/formStore';
-import {DifficultyLabel} from '~/location/components/DifficultyLabel';
 import {ProfileSection} from '~/user/Profile/components/ProfileSection';
 
 export function FavoritePointsOfInterest() {
@@ -180,27 +177,6 @@ export function FavoritePointsOfInterest() {
 		});
 	};
 
-	const calculateDistance = (lat: number | string, lon: number | string) => {
-		if (!coords) return null;
-		if (!coords.lat || !coords.lon) return null;
-		const userLat = Number(coords.lat);
-		const userLon = Number(coords.lon);
-		const siteLat = Number(lat);
-		const siteLon = Number(lon);
-
-		if (isNaN(userLat) || isNaN(userLon) || isNaN(siteLat) || isNaN(siteLon)) {
-			return null;
-		}
-
-		const distInKm = calculateHaversineDistance(userLat, userLon, siteLat, siteLon);
-		if (isNaN(distInKm)) return null;
-
-		if (distInKm < 1) {
-			return `${Math.round(distInKm * 1000)} m away`;
-		}
-		return `${distInKm.toFixed(1)} km away`;
-	};
-
 	if (listsLoading || loading) {
 		return (
 			<View style={styles.loadingContainer}>
@@ -261,100 +237,18 @@ export function FavoritePointsOfInterest() {
 					</View>
 				}
 			>
-				{favorites.map((favorite, index) => {
+				{favorites.map(favorite => {
 					const poi = favorite.pointOfInterest;
-					const countryName = poi.country;
-					const regionName = poi.region;
-					const locationName = [regionName, countryName].filter(Boolean).join(', ');
-					const description = poi.description.trim();
-					const difficultyInfo = poi.difficulty ? DIFFICULTY_CONFIG[poi.difficulty as SiteDifficultyEnum] : null;
-					const distanceText = calculateDistance(poi.lat, poi.lon);
-					const rawRating = poi.rating ? (typeof poi.rating === 'number' ? poi.rating : parseFloat(String(poi.rating))) : 0;
-					const averageRating = !isNaN(rawRating) && rawRating > 0 ? rawRating : 0;
 					const isCurrentlyRemoving = removingId === poi.id;
 
 					return (
-						<View key={favorite.id} style={[styles.favoriteRow, index < favorites.length - 1 && styles.favoriteDivider]}>
-							<Link
-								href={{
-									pathname: '/[country]/[region]/[name]/[id]',
-									params: {
-										country: getUrlSafeString(countryName),
-										region: getUrlSafeString(regionName),
-										id: getUrlSafeString(poi.id),
-										name: getUrlSafeString(poi.name),
-									},
-								}}
-								asChild
-							>
-								<NEButton
-									unstyled
-									primitive="pressable"
-									style={({pressed}) => [styles.favoriteLink, pressed && styles.favoriteLinkPressed]}
-								>
-									<NEImageView
-										source={{
-											uri: getImageUrl({
-												path: favorite.image.url,
-												cdn: config.CONTENT_DELIVERY_NETWORK,
-												processed: favorite.image.processed,
-												size: 'thumbnail',
-											}),
-										}}
-										style={styles.favoriteImage}
-									/>
-									<View style={styles.favoriteCopy}>
-										<Text style={styles.favoriteTitle} numberOfLines={1}>
-											{poi.name}
-										</Text>
-										{locationName ? (
-											<View style={styles.locationRow}>
-												<MaterialCommunityIcons name="map-marker" size={14} color="#0284c7" />
-												<Text style={styles.locationText} numberOfLines={1}>
-													{locationName}
-												</Text>
-											</View>
-										) : null}
-										<View style={styles.metadataRow}>
-											{difficultyInfo && (
-												<View
-													style={[
-														styles.difficultyBadge,
-														{
-															backgroundColor: difficultyInfo.bgColor,
-															borderColor: difficultyInfo.borderColor,
-														},
-													]}
-												>
-													<DifficultyLabel
-														difficulty={poi.difficulty as SiteDifficultyEnum}
-														iconSize={12}
-														textStyle={styles.difficultyText}
-													/>
-												</View>
-											)}
-											{averageRating > 0 && (
-												<View style={styles.ratingBadge}>
-													<Ionicons name="star" size={12} color="#f59e0b" />
-													<Text style={styles.ratingText}>{averageRating.toFixed(1)}</Text>
-												</View>
-											)}
-											{distanceText && (
-												<View style={styles.distanceRow}>
-													<MaterialCommunityIcons name="navigation-variant-outline" size={12} color="#0369a1" />
-													<Text style={styles.distanceText}>{distanceText}</Text>
-												</View>
-											)}
-										</View>
-										{description ? (
-											<Text style={styles.cardDescription} numberOfLines={2}>
-												{description}
-											</Text>
-										) : null}
-									</View>
-									<Ionicons name="chevron-forward" size={17} color="#94a3b8" />
-								</NEButton>
-							</Link>
+						<View key={favorite.id} style={styles.favoriteRow}>
+							<View style={styles.favoriteCard}>
+								<DestinationCard
+									site={{...poi, image: favorite.image, country: {name: poi.country}, region: {name: poi.region}}}
+									userCoords={coords}
+								/>
+							</View>
 							<NEButton
 								unstyled
 								primitive="pressable"
@@ -368,10 +262,7 @@ export function FavoritePointsOfInterest() {
 								{isCurrentlyRemoving ? (
 									<ActivityIndicator size="small" color="#be123c" />
 								) : (
-									<>
-										<Ionicons name="trash-outline" size={15} color="#be123c" />
-										<Text style={styles.removeButtonText}>Remove</Text>
-									</>
+									<Ionicons name="close" size={20} color="#be123c" />
 								)}
 							</NEButton>
 						</View>
@@ -454,116 +345,19 @@ const styles = StyleSheet.create({
 	},
 	favoriteRow: {
 		flexDirection: 'row',
-		alignItems: 'center',
+		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 12,
+		marginBottom: 16,
 	},
-	favoriteDivider: {
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: '#edf0f2',
-	},
-	favoriteLink: {
+	favoriteCard: {
 		flex: 1,
 		minWidth: 0,
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 10,
-		padding: 4,
-		borderRadius: 10,
-	},
-	favoriteLinkPressed: {
-		backgroundColor: '#f8fafc',
-	},
-	favoriteImage: {
-		width: 64,
-		height: 64,
-		borderRadius: 10,
-		backgroundColor: '#e2e8f0',
-	},
-	favoriteCopy: {
-		flex: 1,
-		minWidth: 0,
-		gap: 5,
-	},
-	favoriteTitle: {
-		color: '#212529',
-		fontSize: 15,
-		fontWeight: '700',
-		lineHeight: 20,
-	},
-	metadataRow: {
-		flexDirection: 'row',
-		flexWrap: 'wrap',
-		alignItems: 'center',
-		gap: 6,
-	},
-	difficultyBadge: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 4,
-		paddingHorizontal: 7,
-		paddingVertical: 3,
-		borderRadius: 7,
-		borderWidth: 1,
-	},
-	difficultyText: {
-		fontSize: 11,
-		fontWeight: '700',
-	},
-	ratingBadge: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 4,
-		paddingHorizontal: 7,
-		paddingVertical: 3,
-		borderWidth: 1,
-		borderColor: '#fde68a',
-		borderRadius: 7,
-		backgroundColor: '#fffbeb',
-	},
-	ratingText: {
-		color: '#92400e',
-		fontSize: 11,
-		fontWeight: '700',
-	},
-	locationRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 4,
-	},
-	locationText: {
-		fontSize: 12,
-		fontWeight: '600',
-		color: '#0284c7',
-		flex: 1,
-		minWidth: 0,
-	},
-	distanceRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 4,
-		paddingHorizontal: 7,
-		paddingVertical: 3,
-		borderRadius: 7,
-		backgroundColor: '#f0f9ff',
-	},
-	distanceText: {
-		fontSize: 11,
-		color: '#0369a1',
-		fontWeight: '500',
-	},
-	cardDescription: {
-		fontSize: 12,
-		color: '#64748b',
-		lineHeight: 17,
 	},
 	removeButton: {
+		width: 36,
 		minHeight: 36,
-		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		gap: 5,
-		paddingHorizontal: 9,
 		borderWidth: 1,
 		borderColor: '#fecdd3',
 		borderRadius: 9,
@@ -571,11 +365,6 @@ const styles = StyleSheet.create({
 	},
 	removeButtonPressed: {
 		backgroundColor: '#ffe4e6',
-	},
-	removeButtonText: {
-		fontSize: 11,
-		fontWeight: '600',
-		color: '#be123c',
 	},
 });
 
