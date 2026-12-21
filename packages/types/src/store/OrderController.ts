@@ -19,7 +19,7 @@ export type ShippingAddress = {
 	country: string;
 };
 
-export type PaymentMethod = 'E_TRANSFER';
+export type PaymentMethod = 'E_TRANSFER' | 'SQUARE';
 
 export type OrderItemType = {
 	id: string;
@@ -37,6 +37,7 @@ export type OrderType = {
 	createdAt: Date;
 	shippingAddress: ShippingAddress | null;
 	paymentMethod: PaymentMethod | null;
+	paymentUrl: string | null;
 	pricing: CheckoutPricing | null;
 	discountCode: string | null;
 	discountKind: DiscountKind | null;

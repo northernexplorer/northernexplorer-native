@@ -7,6 +7,7 @@ import {Order} from '../entities/Order';
 import {OrderItem} from '../entities/OrderItem';
 import {RateRepository} from '../../system/repositories/RateRepository';
 import {CheckoutPricingService} from '../services/CheckoutPricingService';
+import {SquareCheckoutProvider, SquareCheckoutService} from '../services/SquareCheckoutService';
 import {DiscountCode} from '../entities/DiscountCode';
 import {ProductRepository} from './ProductRepository';
 
@@ -60,7 +61,14 @@ export class CartRepository extends BaseRepository<Cart> {
 		});
 	}
 
-	async checkout(userId: string, productRepository: ProductRepository, rates: RateRepository, params: CartCheckoutParams): Promise<{id: string}> {
+	async checkout(
+		userId: string,
+		productRepository: ProductRepository,
+		rates: RateRepository,
+		params: CartCheckoutParams,
+		squareCheckout?: SquareCheckoutProvider,
+	): Promise<{id: string; paymentUrl: string | null}> {
+		if (!['E_TRANSFER', 'SQUARE'].includes(params.paymentMethod)) throw new Error('Invalid payment method');
 		const cart = await this.getOwned(userId);
 		const items = [...cart.items.getItems()];
 		if (!items.length) throw new Error('Cart is empty');
@@ -76,16 +84,22 @@ export class CartRepository extends BaseRepository<Cart> {
 			rates,
 			cart.discountCode,
 		);
-		if (cart.discountCode) cart.discountCode.uses += 1;
 		const order = new Order(cart.user);
 		order.pricing = pricing;
 		order.discountCode = cart.discountCode?.code ?? null;
 		order.discountKind = cart.discountCode?.kind ?? null;
 		order.discountTarget = cart.discountCode?.target ?? null;
 		order.discountValue = cart.discountCode?.value ?? null;
-		cart.discountCode = null;
 		order.shippingAddress = {...params.shippingAddress};
 		order.paymentMethod = params.paymentMethod;
+		if (params.paymentMethod === 'SQUARE') {
+			const paymentLink = await (squareCheckout ?? new SquareCheckoutService()).createPaymentLink(order.id, Math.round(pricing.total * 100));
+			order.squareOrderId = paymentLink.squareOrderId;
+			order.squarePaymentLinkId = paymentLink.paymentLinkId;
+			order.paymentUrl = paymentLink.paymentUrl;
+		}
+		if (cart.discountCode) cart.discountCode.uses += 1;
+		cart.discountCode = null;
 		this.persist(order);
 		for (const [index, item] of items.entries()) {
 			const product = products[index];
@@ -95,7 +109,7 @@ export class CartRepository extends BaseRepository<Cart> {
 			cart.items.remove(item);
 		}
 		await this.flush();
-		return {id: order.id};
+		return {id: order.id, paymentUrl: order.paymentUrl};
 	}
 
 	private async updateOwned(userId: string, updateCart: (cart: Cart) => Promise<void> | void): Promise<Cart> {

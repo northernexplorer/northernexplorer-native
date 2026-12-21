@@ -5,6 +5,8 @@ import {PermissionService} from '../../user/services/PermisionService';
 import {Cart} from '../entities/Cart';
 import {Product} from '../entities/Product';
 import {CheckoutPricingError, CheckoutPricingService} from '../services/CheckoutPricingService';
+import {Repositories} from '../../core/repositories';
+import {SquareCheckoutProvider} from '../services/SquareCheckoutService';
 
 type Route<M extends keyof ROUTES['store']['CartController']> = RouteDefinition<'store', 'CartController'>[M];
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -15,6 +17,13 @@ const isUuid = (value: string) => uuidPattern.test(value);
 export class CartController extends BaseController {
 	private permissionService = new PermissionService();
 	private pricingService = new CheckoutPricingService();
+
+	constructor(
+		repos: Repositories,
+		private squareCheckout?: SquareCheckoutProvider,
+	) {
+		super(repos);
+	}
 
 	async get(params: Params<Route<'get'>>, auth?: AuthContext): Promise<Response<Route<'get'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
@@ -60,9 +69,10 @@ export class CartController extends BaseController {
 	async checkout(params: Params<Route<'checkout'>>, auth?: AuthContext): Promise<Response<Route<'checkout'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 		const {country, postalCode} = params.shippingAddress;
+		if (!['E_TRANSFER', 'SQUARE'].includes(params.paymentMethod)) throw new Error('Invalid payment method');
 		if (!/^(CA|Canada)$/i.test(country.trim())) throw new Error('Checkout is available only in Canada');
 		if (!postalCodePattern.test(postalCode.trim())) throw new Error('Invalid Canadian postal code');
-		return this.repos.cart.checkout(userId, this.repos.product, this.repos.rate, params);
+		return this.repos.cart.checkout(userId, this.repos.product, this.repos.rate, params, this.squareCheckout);
 	}
 
 	async applyDiscount(params: Params<Route<'applyDiscount'>>, auth?: AuthContext): Promise<Response<Route<'applyDiscount'>>> {

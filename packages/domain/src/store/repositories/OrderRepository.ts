@@ -1,15 +1,20 @@
 import {OrderStatusEnum, OrderType} from '@northernexplorer/types';
 import {BaseRepository} from '../../core/BaseRepository';
 import {Order} from '../entities/Order';
+import {SquareCheckoutService} from '../services/SquareCheckoutService';
 
 export class OrderRepository extends BaseRepository<Order> {
+	private squareCheckout = new SquareCheckoutService();
+
 	async getAll(): Promise<OrderType[]> {
 		const orders = await this.find({}, {populate: ['user', 'items'], orderBy: {createdAt: 'desc', id: 'asc'}});
+		await this.reconcileSquarePayments(orders);
 		return orders.map(order => this.toOrderType(order));
 	}
 
 	async getForUser(userId: string): Promise<OrderType[]> {
 		const orders = await this.find({user: {id: userId}}, {populate: ['user', 'items'], orderBy: {createdAt: 'desc', id: 'asc'}});
+		await this.reconcileSquarePayments(orders);
 		return orders.map(order => this.toOrderType(order));
 	}
 
@@ -20,6 +25,7 @@ export class OrderRepository extends BaseRepository<Order> {
 			createdAt: order.createdAt,
 			shippingAddress: order.shippingAddress,
 			paymentMethod: order.paymentMethod,
+			paymentUrl: order.paymentUrl,
 			pricing: order.pricing,
 			discountCode: order.discountCode,
 			discountKind: order.discountKind,
@@ -44,6 +50,27 @@ export class OrderRepository extends BaseRepository<Order> {
 					quantity: item.quantity,
 				})),
 		};
+	}
+
+	private async reconcileSquarePayments(orders: Order[]): Promise<void> {
+		const candidates = orders.filter(
+			order => order.status === OrderStatusEnum.Pending && order.paymentMethod === 'SQUARE' && order.squareOrderId && order.pricing,
+		);
+		const paidOrders = await Promise.all(
+			candidates.map(async order => {
+				try {
+					return (await this.squareCheckout.isPaymentComplete(order.id, order.squareOrderId!, Math.round(order.pricing!.total * 100)))
+						? order
+						: null;
+				} catch {
+					return null;
+				}
+			}),
+		);
+		const paid = paidOrders.filter((order): order is Order => order !== null);
+		if (!paid.length) return;
+		for (const order of paid) order.status = OrderStatusEnum.Paid;
+		await this.flush();
 	}
 
 	async updateStatus(id: string, status: OrderStatusEnum): Promise<void> {

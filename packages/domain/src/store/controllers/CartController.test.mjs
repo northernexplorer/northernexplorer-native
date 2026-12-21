@@ -43,6 +43,7 @@ function createController({
 	carts = [],
 	products = [],
 	discounts = [],
+	squareCheckout,
 	rates = [
 		{type: 'GST', rate: 0.05, effectiveDate: new Date('2026-01-01')},
 		{type: 'shipping', rate: 10, effectiveDate: new Date('2026-01-01')},
@@ -72,12 +73,15 @@ function createController({
 			entityManager.flushes++;
 		},
 	};
-	const controller = new CartController({
-		cart: new CartRepository(entityManager, Cart),
-		product: new ProductRepository(entityManager, Product),
-		rate: new RateRepository(entityManager, Rate),
-		discountCode: new DiscountCodeRepository(entityManager, DiscountCode),
-	});
+	const controller = new CartController(
+		{
+			cart: new CartRepository(entityManager, Cart),
+			product: new ProductRepository(entityManager, Product),
+			rate: new RateRepository(entityManager, Rate),
+			discountCode: new DiscountCodeRepository(entityManager, DiscountCode),
+		},
+		squareCheckout,
+	);
 	controller.testEntityManager = entityManager;
 	return controller;
 }
@@ -259,6 +263,54 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(item.quantity, 2);
 	product.name = 'Changed';
 	assert.equal(item.name, 'Product');
+});
+
+test('Square checkout creates a pending order with a resumable payment link', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId, inStock, 3);
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	let createdLink;
+	const controller = createController({
+		carts: [cart],
+		products: [product],
+		squareCheckout: {
+			createPaymentLink: async (orderId, amountCents) => {
+				createdLink = {orderId, amountCents};
+				return {paymentLinkId: 'square-link', squareOrderId: 'square-order', paymentUrl: 'https://square.link/u/example'};
+			},
+		},
+	});
+	const result = await controller.checkout({...checkoutParams, paymentMethod: 'SQUARE'}, auth());
+	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
+	assert.deepEqual(createdLink, {orderId: result.id, amountCents: 2100});
+	assert.equal(result.paymentUrl, 'https://square.link/u/example');
+	assert.equal(order.status, 'Pending');
+	assert.equal(order.paymentMethod, 'SQUARE');
+	assert.equal(order.squareOrderId, 'square-order');
+	assert.equal(order.squarePaymentLinkId, 'square-link');
+	assert.equal(order.paymentUrl, 'https://square.link/u/example');
+	assert.equal(product.inventoryCount, 2);
+	assert.equal(cart.items.getItems().length, 0);
+});
+
+test('Square link failure leaves the cart, discount and inventory unchanged', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId, inStock, 3);
+	const discount = new DiscountCode({code: 'SAVE', kind: 'fixed', target: 'product', value: 1, limit: 10});
+	cart.discountCode = discount;
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	const controller = createController({
+		carts: [cart],
+		products: [product],
+		squareCheckout: {createPaymentLink: async () => Promise.reject(new Error('Square unavailable'))},
+	});
+	await assert.rejects(controller.checkout({...checkoutParams, paymentMethod: 'SQUARE'}, auth()), /Square unavailable/);
+	assert.equal(controller.testEntityManager.persisted.length, 0);
+	assert.equal(controller.testEntityManager.flushes, 0);
+	assert.equal(product.inventoryCount, 3);
+	assert.equal(cart.items.getItems().length, 1);
+	assert.equal(cart.discountCode, discount);
+	assert.equal(discount.uses, 0);
 });
 
 test('cart pricing uses latest effective rates and rounds totals', async () => {

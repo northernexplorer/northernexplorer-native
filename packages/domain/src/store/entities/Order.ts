@@ -28,6 +28,15 @@ export class Order {
 	@Property({type: 'string', nullable: true})
 	paymentMethod: PaymentMethod | null = null;
 
+	@Property({type: 'string', nullable: true})
+	squareOrderId: string | null = null;
+
+	@Property({type: 'string', nullable: true})
+	squarePaymentLinkId: string | null = null;
+
+	@Property({type: 'text', nullable: true})
+	paymentUrl: string | null = null;
+
 	@Property({type: 'double', nullable: true})
 	subtotal: number | null = null;
 

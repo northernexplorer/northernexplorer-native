@@ -17,7 +17,7 @@ export type CartRemoveParams = {
 };
 
 export type CartCheckoutParams = {shippingAddress: ShippingAddress; paymentMethod: PaymentMethod};
-export type CartCheckoutResponse = {id: string};
+export type CartCheckoutResponse = {id: string; paymentUrl: string | null};
 
 export const CartController = {
 	get: {

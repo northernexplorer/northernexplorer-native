@@ -26,4 +26,7 @@ Northern Explorer is a data and mapping platform built for modern explorers. Com
 ## API CORS
 The server allows `http://localhost:7001`, `https://northernexplorer.org`, and `https://www.northernexplorer.org` by default. Set the server's `CORS` environment variable to a comma-separated list to replace these defaults; only include trusted origins. If you configure `CORS` in production, include `https://www.northernexplorer.org` and redeploy or restart the API for the change to take effect.
 
+## Square checkout
+Set `SQUARE_ACCESS_TOKEN` and `SQUARE_LOCATION_ID` on the server to enable Square-hosted checkout. Set `SQUARE_ENVIRONMENT=sandbox` to use Square's sandbox; otherwise the production API is used. Without Square credentials, Square checkout fails before an order is committed or inventory is reduced. Square payments are verified server-side when order history or admin orders are loaded; browser redirects do not mark orders as paid, and pending orders retain their checkout link so the buyer can resume payment.
+
 For more detailed documentation, check out the docs directory.
