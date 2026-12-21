@@ -2996,6 +2996,7 @@ __metadata:
     "@mikro-orm/core": "npm:^7.1.15"
     "@mikro-orm/decorators": "npm:^7.1.15"
     "@mikro-orm/postgresql": "npm:^7.1.15"
+    "@northernexplorer/services": "npm:*"
     "@northernexplorer/tools": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@types/bcrypt": "npm:^6.0.0"
@@ -3007,12 +3008,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@northernexplorer/tools@npm:*, @northernexplorer/tools@workspace:packages/tools":
+"@northernexplorer/services@npm:*, @northernexplorer/services@workspace:packages/services":
   version: 0.0.0-use.local
-  resolution: "@northernexplorer/tools@workspace:packages/tools"
+  resolution: "@northernexplorer/services@workspace:packages/services"
   dependencies:
     "@aws-sdk/client-s3": "npm:^3.1127.0"
     "@types/node": "npm:^22.20.8"
+  languageName: unknown
+  linkType: soft
+
+"@northernexplorer/tools@npm:*, @northernexplorer/tools@workspace:packages/tools":
+  version: 0.0.0-use.local
+  resolution: "@northernexplorer/tools@workspace:packages/tools"
   peerDependencies:
     "@expo/vector-icons": "*"
     react: "*"
@@ -9607,7 +9614,7 @@ __metadata:
     "@mikro-orm/core": "npm:^7.1.15"
     "@mikro-orm/postgresql": "npm:^7.1.15"
     "@northernexplorer/domain": "npm:*"
-    "@northernexplorer/tools": "npm:*"
+    "@northernexplorer/services": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@types/sharp": "npm:^0.32.0"
     dotenv: "npm:^17.4.2"

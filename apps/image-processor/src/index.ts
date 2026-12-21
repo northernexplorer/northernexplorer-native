@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import {MikroORM} from '@mikro-orm/core';
 import {PostgreSqlDriver} from '@mikro-orm/postgresql';
-import {SpacesManagementService} from '@northernexplorer/tools';
+import {SpacesManagementService} from '@northernexplorer/services';
 import {config} from './config';
 import ormConfig from './mikro-orm.config';
 import {processBatch} from './processBatch';

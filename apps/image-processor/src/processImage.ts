@@ -1,7 +1,7 @@
 import {Readable} from 'stream';
 import type {EntityManager} from '@mikro-orm/core';
 import {PostgreSqlDriver} from '@mikro-orm/postgresql';
-import {SpacesManagementService} from '@northernexplorer/tools';
+import {SpacesManagementService} from '@northernexplorer/services';
 import {Image, Report, User} from '@northernexplorer/domain';
 import {ReportReasonEnum, ReportTypeEnum} from '@northernexplorer/types';
 import {streamToBuffer} from './lib/streamToBuffer';

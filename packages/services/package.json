@@ -1,0 +1,21 @@
+{
+	"name": "@northernexplorer/services",
+	"version": "2026.12.21",
+	"private": true,
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"scripts": {
+		"build": "tsc",
+		"clean": "rm -rf dist node_modules/.cache",
+		"test.deps": "depcheck --specials=typescript"
+	},
+	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1127.0"
+	},
+	"devDependencies": {
+		"@types/node": "^22.20.8"
+	}
+}
