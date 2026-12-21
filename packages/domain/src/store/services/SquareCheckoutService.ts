@@ -9,6 +9,8 @@ type SquarePaymentLinkResponse = {
 	payment_link?: {id?: string; order_id?: string; url?: string};
 };
 
+type SquareErrorResponse = {errors?: {code?: unknown}[]};
+
 type SquareOrderResponse = {
 	order?: {
 		id?: string;
@@ -128,7 +130,18 @@ export class SquareCheckoutService {
 	}
 
 	private async readJson(response: Response): Promise<unknown> {
-		if (!response.ok) throw new Error(`Square API request failed with status ${response.status}`);
+		if (!response.ok) {
+			let code: string | undefined;
+			try {
+				const result = (await response.json()) as SquareErrorResponse;
+				code = (Array.isArray(result.errors) ? result.errors : [])
+					.map(error => error.code)
+					.find((candidate): candidate is string => typeof candidate === 'string' && /^[A-Z0-9_]{1,64}$/.test(candidate));
+			} catch {
+				// Use the status alone when Square returns an unreadable error response.
+			}
+			throw new Error(`Square API request failed with status ${response.status}${code ? ` (${code})` : ''}`);
+		}
 		return response.json();
 	}
 

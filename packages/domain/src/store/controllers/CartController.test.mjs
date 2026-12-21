@@ -357,6 +357,41 @@ test('cart pricing uses latest effective rates and rounds totals', async () => {
 	});
 });
 
+test('zero-weight products have consistent cart and Square checkout pricing', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId);
+	product.weight = 0;
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	let squareAmountCents;
+	const controller = createController({
+		carts: [cart],
+		products: [product],
+		squareCheckout: {
+			createPaymentLink: async (_orderId, amountCents) => {
+				squareAmountCents = amountCents;
+				return {paymentLinkId: 'square-link', squareOrderId: 'square-order', paymentUrl: 'https://square.link/u/example'};
+			},
+		},
+	});
+
+	const quote = (await controller.get({}, auth())).pricing;
+	const result = await controller.checkout(checkoutParams, auth());
+	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
+
+	assert.deepEqual(quote, {
+		subtotal: 10,
+		shipping: 0,
+		discount: 0,
+		gst: 0.5,
+		total: 10.5,
+		totalWeightGrams: 0,
+		shippingRate: 10,
+		gstRate: 0.05,
+	});
+	assert.deepEqual(order.pricing, quote);
+	assert.equal(squareAmountCents, 1050);
+});
+
 test('unavailable pricing leaves cart accessible while checkout rejects without changes', async () => {
 	const cart = makeCart(userId);
 	const product = makeProduct(productId);
@@ -374,7 +409,7 @@ test('unavailable pricing leaves cart accessible while checkout rejects without 
 	});
 	assert.equal((await invalidRate.get({}, auth())).pricing, null);
 	await assert.rejects(invalidRate.checkout(checkoutParams, auth()), /rate/i);
-	product.weight = 0;
+	product.weight = -1;
 	const invalid = createController({carts: [cart], products: [product]});
 	assert.equal((await invalid.get({}, auth())).pricing, null);
 	await assert.rejects(invalid.checkout(checkoutParams, auth()), /weight/i);

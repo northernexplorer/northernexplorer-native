@@ -112,7 +112,9 @@ export function Cart() {
 				<Text style={styles.emptyTitle}>Order created</Text>
 				<Text style={styles.message}>Order {completedOrder.id}</Text>
 				<Text style={styles.message}>
-					{completedOrder.paymentUrl ? 'Complete payment securely with Square.' : 'No payment has been collected.'}
+					{completedOrder.paymentUrl
+						? 'Complete payment securely with Square. If the checkout page did not open, use the button below.'
+						: 'No payment has been collected.'}
 				</Text>
 				{completedOrder.paymentUrl && (
 					<NEButton
@@ -309,6 +311,20 @@ export function Cart() {
 				<Text>Shipping: {pricing ? formatPrice(pricing.shipping) : 'Price unavailable'}</Text>
 				<Text>GST: {pricing ? formatPrice(pricing.gst) : 'Price unavailable'}</Text>
 				<Text style={styles.checkoutTitle}>Total: {pricing ? formatPrice(pricing.total) : 'Price unavailable'}</Text>
+				{!pricing && (
+					<View style={styles.catalogNotice}>
+						<Text style={styles.message}>
+							{isOffline
+								? 'Reconnect to the internet to calculate pricing and check out.'
+								: 'Pricing is unavailable right now. Try again; if it remains unavailable, contact support.'}
+						</Text>
+						{!isOffline && (
+							<NEButton unstyled primitive="pressable" onPress={() => void refetchCart()} disabled={busy} accessibilityRole="button">
+								<Text style={styles.linkText}>Retry pricing</Text>
+							</NEButton>
+						)}
+					</View>
+				)}
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Shipping address</Text>
@@ -327,12 +343,16 @@ export function Cart() {
 				{shippingAddress.postalCode.length > 0 && !postalCodePattern.test(shippingAddress.postalCode.trim()) && (
 					<Text>Enter a valid Canadian postal code.</Text>
 				)}
+				{addressFields.some(field => field.required && !shippingAddress[field.key].trim()) && (
+					<Text style={styles.message}>Complete the required shipping address fields to continue.</Text>
+				)}
 				<Text style={styles.addressLabel}>Country: Canada</Text>
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Payment</Text>
 				<Text style={styles.message}>Pay securely by credit or debit card through Square.</Text>
 			</View>
+			{isOffline && <Text style={styles.message}>Reconnect to the internet before checking out.</Text>}
 			<NEButton
 				unstyled
 				primitive="pressable"

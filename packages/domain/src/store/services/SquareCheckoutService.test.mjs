@@ -50,8 +50,13 @@ test('rejects missing Square configuration and failed link creation', async () =
 	});
 	await assert.rejects(unconfigured.createPaymentLink(localOrderId, 4200), /not configured/);
 
-	const {service} = createService(async () => jsonResponse({errors: [{code: 'UNAUTHORIZED'}]}, 401));
-	await assert.rejects(service.createPaymentLink(localOrderId, 4200), /status 401/);
+	const {service} = createService(async () => jsonResponse({errors: [{code: 'UNAUTHORIZED', detail: 'Sensitive request information'}]}, 401));
+	await assert.rejects(service.createPaymentLink(localOrderId, 4200), error => {
+		assert.match(error.message, /status 401/);
+		assert.match(error.message, /UNAUTHORIZED/);
+		assert.doesNotMatch(error.message, /Sensitive request information|square-token/);
+		return true;
+	});
 	await assert.rejects(service.createPaymentLink(localOrderId, 0), /positive total/);
 });
 

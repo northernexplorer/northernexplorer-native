@@ -18,7 +18,7 @@ export class CheckoutPricingService {
 		let totalWeightGrams = 0;
 		for (const {product, quantity} of items) {
 			if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new CheckoutPricingError('Invalid cart quantity');
-			if (!Number.isFinite(product.weight) || product.weight <= 0) throw new CheckoutPricingError('Invalid product weight');
+			if (!Number.isFinite(product.weight) || product.weight < 0) throw new CheckoutPricingError('Invalid product weight');
 			const price = Number(product.price);
 			if (!product.price.trim() || !Number.isFinite(price) || price < 0) throw new CheckoutPricingError('Invalid product price');
 			subtotal += price * quantity;
