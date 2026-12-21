@@ -24,7 +24,6 @@ export class OrderRepository extends BaseRepository<Order> {
 			status: order.status,
 			createdAt: order.createdAt,
 			shippingAddress: order.shippingAddress,
-			paymentMethod: order.paymentMethod,
 			paymentUrl: order.paymentUrl,
 			pricing: order.pricing,
 			discountCode: order.discountCode,
@@ -53,9 +52,7 @@ export class OrderRepository extends BaseRepository<Order> {
 	}
 
 	private async reconcileSquarePayments(orders: Order[]): Promise<void> {
-		const candidates = orders.filter(
-			order => order.status === OrderStatusEnum.Pending && order.paymentMethod === 'SQUARE' && order.squareOrderId && order.pricing,
-		);
+		const candidates = orders.filter(order => order.status === OrderStatusEnum.Pending && order.squareOrderId && order.pricing);
 		const paidOrders = await Promise.all(
 			candidates.map(async order => {
 				try {

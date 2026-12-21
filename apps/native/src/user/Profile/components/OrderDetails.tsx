@@ -54,11 +54,9 @@ export function OrderDetails() {
 							)}
 						</View>
 						<View style={styles.detailBlock}>
-							<Text style={styles.sectionTitle}>Payment option</Text>
-							<Text style={styles.text}>
-								{order.paymentMethod === 'E_TRANSFER' ? 'E-transfer' : order.paymentMethod === 'SQUARE' ? 'Square' : 'Not provided'}
-							</Text>
-							{order.status === 'Pending' && order.paymentMethod === 'SQUARE' && order.paymentUrl && (
+							<Text style={styles.sectionTitle}>Payment</Text>
+							<Text style={styles.text}>{order.paymentUrl ? 'Square' : 'Details unavailable'}</Text>
+							{order.status === 'Pending' && order.paymentUrl && (
 								<NEButton
 									unstyled
 									primitive="pressable"

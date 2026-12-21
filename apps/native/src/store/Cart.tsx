@@ -64,7 +64,7 @@ export function Cart() {
 		if (!canCheckout || checkoutPending.current || !authentication?.userId) return;
 		checkoutPending.current = true;
 		try {
-			const order = await checkout({shippingAddress, paymentMethod: 'SQUARE'});
+			const order = await checkout({shippingAddress});
 			if (order) {
 				setCompletedOrder({id: order.id, userId: authentication.userId, paymentUrl: order.paymentUrl});
 				await refetchCart();

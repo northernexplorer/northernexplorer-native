@@ -16,7 +16,7 @@ export type CartRemoveParams = {
 	productId: string;
 };
 
-export type CartCheckoutParams = {shippingAddress: ShippingAddress; paymentMethod: 'SQUARE'};
+export type CartCheckoutParams = {shippingAddress: ShippingAddress};
 export type CartCheckoutResponse = {id: string; paymentUrl: string | null};
 
 export const CartController = {

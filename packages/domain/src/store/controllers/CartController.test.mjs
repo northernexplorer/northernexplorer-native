@@ -19,7 +19,6 @@ const inStock = 'In Stock';
 const unavailable = 'Unavailable';
 const checkoutParams = {
 	shippingAddress: {fullName: 'Ada Lovelace', line1: '1 Main St', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'},
-	paymentMethod: 'SQUARE',
 };
 
 const defaultSquareCheckout = {
@@ -247,7 +246,7 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(order.user.id, userId);
 	assert.equal(order.status, 'Pending');
 	assert.deepEqual(order.shippingAddress, checkoutParams.shippingAddress);
-	assert.equal(order.paymentMethod, 'SQUARE');
+	assert.equal('paymentMethod' in order, false);
 	assert.deepEqual(order.pricing, {
 		subtotal: 20,
 		shipping: 20,
@@ -288,12 +287,12 @@ test('Square checkout creates a pending order with a resumable payment link', as
 			},
 		},
 	});
-	const result = await controller.checkout({...checkoutParams, paymentMethod: 'SQUARE'}, auth());
+	const result = await controller.checkout(checkoutParams, auth());
 	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
 	assert.deepEqual(createdLink, {orderId: result.id, amountCents: 2100});
 	assert.equal(result.paymentUrl, 'https://square.link/u/example');
 	assert.equal(order.status, 'Pending');
-	assert.equal(order.paymentMethod, 'SQUARE');
+	assert.equal('paymentMethod' in order, false);
 	assert.equal(order.squareOrderId, 'square-order');
 	assert.equal(order.squarePaymentLinkId, 'square-link');
 	assert.equal(order.paymentUrl, 'https://square.link/u/example');
@@ -312,32 +311,10 @@ test('Square link failure leaves the cart, discount and inventory unchanged', as
 		products: [product],
 		squareCheckout: {createPaymentLink: async () => Promise.reject(new Error('Square unavailable'))},
 	});
-	await assert.rejects(controller.checkout({...checkoutParams, paymentMethod: 'SQUARE'}, auth()), /Square unavailable/);
+	await assert.rejects(controller.checkout(checkoutParams, auth()), /Square unavailable/);
 	assert.equal(controller.testEntityManager.persisted.length, 0);
 	assert.equal(controller.testEntityManager.flushes, 0);
 	assert.equal(product.inventoryCount, 3);
-	assert.equal(cart.items.getItems().length, 1);
-	assert.equal(cart.discountCode, discount);
-	assert.equal(discount.uses, 0);
-});
-
-test('rejects e-transfer checkout at controller and repository without changing cart state', async () => {
-	const cart = makeCart(userId);
-	const product = makeProduct(productId);
-	const discount = new DiscountCode({code: 'SAVE', kind: 'fixed', target: 'product', value: 1, limit: 10});
-	cart.discountCode = discount;
-	cart.items.add(new CartItem({cart, product, quantity: 1}));
-	const controller = createController({carts: [cart], products: [product]});
-	const eTransferParams = {...checkoutParams, paymentMethod: 'E_TRANSFER'};
-
-	await assert.rejects(controller.checkout(eTransferParams, auth()), /Invalid payment method/);
-	await assert.rejects(
-		controller.repos.cart.checkout(userId, controller.repos.product, controller.repos.rate, eTransferParams),
-		/Invalid payment method/,
-	);
-	assert.equal(controller.testEntityManager.persisted.length, 0);
-	assert.equal(controller.testEntityManager.flushes, 0);
-	assert.equal(product.inventoryCount, 2);
 	assert.equal(cart.items.getItems().length, 1);
 	assert.equal(cart.discountCode, discount);
 	assert.equal(discount.uses, 0);
