@@ -1,6 +1,6 @@
 import {Collection} from '@mikro-orm/core';
 import {Entity, Enum, ManyToOne, OneToMany, PrimaryKey, Property} from '@mikro-orm/decorators/legacy';
-import {CheckoutPricing, DiscountKind, DiscountTarget, OrderStatusEnum, PaymentMethod, ShippingAddress} from '@northernexplorer/types';
+import {CheckoutPricing, DiscountKind, DiscountTarget, OrderStatusEnum, ShippingAddress} from '@northernexplorer/types';
 import {v4} from 'uuid';
 import {User} from '../../user/entities/User';
 import {OrderItem} from './OrderItem';
@@ -26,7 +26,13 @@ export class Order {
 	shippingAddress: ShippingAddress | null = null;
 
 	@Property({type: 'string', nullable: true})
-	paymentMethod: PaymentMethod | null = null;
+	squareOrderId: string | null = null;
+
+	@Property({type: 'string', nullable: true})
+	squarePaymentLinkId: string | null = null;
+
+	@Property({type: 'text', nullable: true})
+	paymentUrl: string | null = null;
 
 	@Property({type: 'double', nullable: true})
 	subtotal: number | null = null;

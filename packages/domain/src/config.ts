@@ -14,6 +14,9 @@ export interface DomainConfig {
 	SPACES_BUCKET: string;
 	SPACES_ACCESS_KEY: string;
 	SPACES_SECRET_KEY: string;
+	SQUARE_ACCESS_TOKEN?: string;
+	SQUARE_LOCATION_ID?: string;
+	SQUARE_ENVIRONMENT?: string;
 }
 
 let domainConfig: DomainConfig | undefined;
@@ -34,7 +37,13 @@ const requiredDomainConfigFields: readonly (keyof DomainConfig)[] = [
 	'SPACES_SECRET_KEY',
 ];
 
-const optionalDomainConfigFields: readonly (keyof DomainConfig)[] = ['WEATHER_API_KEY', 'EMAIL_API_KEY'];
+const optionalDomainConfigFields: readonly (keyof DomainConfig)[] = [
+	'WEATHER_API_KEY',
+	'EMAIL_API_KEY',
+	'SQUARE_ACCESS_TOKEN',
+	'SQUARE_LOCATION_ID',
+	'SQUARE_ENVIRONMENT',
+];
 
 export function configureDomainConfig(config?: DomainConfig): void {
 	const candidate = config && typeof config === 'object' ? config : ({} as DomainConfig);

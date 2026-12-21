@@ -1,4 +1,4 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {Linking, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
 import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
@@ -54,8 +54,18 @@ export function OrderDetails() {
 							)}
 						</View>
 						<View style={styles.detailBlock}>
-							<Text style={styles.sectionTitle}>Payment option</Text>
-							<Text style={styles.text}>{order.paymentMethod === 'E_TRANSFER' ? 'E-transfer' : 'Not provided'}</Text>
+							<Text style={styles.sectionTitle}>Payment</Text>
+							<Text style={styles.text}>{order.paymentUrl ? 'Square' : 'Details unavailable'}</Text>
+							{order.status === 'Pending' && order.paymentUrl && (
+								<NEButton
+									unstyled
+									primitive="pressable"
+									onPress={() => void Linking.openURL(order.paymentUrl!).catch(() => undefined)}
+									accessibilityRole="link"
+								>
+									<Text style={styles.link}>Continue to Square checkout</Text>
+								</NEButton>
+							)}
 						</View>
 					</View>
 					<View style={styles.itemsHeader}>

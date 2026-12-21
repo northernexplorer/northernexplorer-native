@@ -1,8 +1,8 @@
-import {Image, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Image, Linking, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
-import {NEButton, NERadioOptions, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -22,15 +22,13 @@ const addressFields: {key: keyof typeof emptyAddress; label: string; required: b
 const postalCodePattern = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-NPRSTV-Z]\d$/i;
 
 export function Cart() {
-	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string} | null>(null);
+	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string; paymentUrl: string | null} | null>(null);
 	const [shippingAddress, setShippingAddress] = useState(emptyAddress);
-	const [paymentMethod, setPaymentMethod] = useState<'E_TRANSFER' | null>(null);
 	const [discountInput, setDiscountInput] = useState('');
 	const checkoutPending = useRef(false);
 	const authentication = useAuthentication();
 	useEffect(() => {
 		setShippingAddress(emptyAddress);
-		setPaymentMethod(null);
 		setDiscountInput('');
 	}, [authentication?.userId]);
 	const isLoggedIn = useIsLoggedIn();
@@ -55,7 +53,6 @@ export function Cart() {
 		!isOffline &&
 		!busy &&
 		Boolean(pricing) &&
-		paymentMethod !== null &&
 		addressFields.every(field => !field.required || shippingAddress[field.key].trim().length > 0) &&
 		postalCodePattern.test(shippingAddress.postalCode.trim()) &&
 		products !== null &&
@@ -67,10 +64,11 @@ export function Cart() {
 		if (!canCheckout || checkoutPending.current || !authentication?.userId) return;
 		checkoutPending.current = true;
 		try {
-			const order = await checkout({shippingAddress, paymentMethod});
+			const order = await checkout({shippingAddress});
 			if (order) {
-				setCompletedOrder({id: order.id, userId: authentication.userId});
+				setCompletedOrder({id: order.id, userId: authentication.userId, paymentUrl: order.paymentUrl});
 				await refetchCart();
+				if (order.paymentUrl) void Linking.openURL(order.paymentUrl).catch(() => undefined);
 			}
 		} finally {
 			checkoutPending.current = false;
@@ -113,7 +111,22 @@ export function Cart() {
 			<View style={styles.emptyState}>
 				<Text style={styles.emptyTitle}>Order created</Text>
 				<Text style={styles.message}>Order {completedOrder.id}</Text>
-				<Text style={styles.message}>No payment has been collected.</Text>
+				<Text style={styles.message}>
+					{completedOrder.paymentUrl
+						? 'Complete payment securely with Square. If the checkout page did not open, use the button below.'
+						: 'No payment has been collected.'}
+				</Text>
+				{completedOrder.paymentUrl && (
+					<NEButton
+						unstyled
+						primitive="pressable"
+						onPress={() => void Linking.openURL(completedOrder.paymentUrl!).catch(() => undefined)}
+						accessibilityRole="link"
+						style={styles.primaryLink}
+					>
+						<Text style={styles.primaryLinkText}>Continue to Square checkout</Text>
+					</NEButton>
+				)}
 				<Link href="/store" asChild>
 					<NEButton unstyled primitive="pressable" style={styles.primaryLink} accessibilityRole="link">
 						<Text style={styles.primaryLinkText}>Browse store</Text>
@@ -298,6 +311,20 @@ export function Cart() {
 				<Text>Shipping: {pricing ? formatPrice(pricing.shipping) : 'Price unavailable'}</Text>
 				<Text>GST: {pricing ? formatPrice(pricing.gst) : 'Price unavailable'}</Text>
 				<Text style={styles.checkoutTitle}>Total: {pricing ? formatPrice(pricing.total) : 'Price unavailable'}</Text>
+				{!pricing && (
+					<View style={styles.catalogNotice}>
+						<Text style={styles.message}>
+							{isOffline
+								? 'Reconnect to the internet to calculate pricing and check out.'
+								: 'Pricing is unavailable right now. Try again; if it remains unavailable, contact support.'}
+						</Text>
+						{!isOffline && (
+							<NEButton unstyled primitive="pressable" onPress={() => void refetchCart()} disabled={busy} accessibilityRole="button">
+								<Text style={styles.linkText}>Retry pricing</Text>
+							</NEButton>
+						)}
+					</View>
+				)}
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Shipping address</Text>
@@ -316,18 +343,16 @@ export function Cart() {
 				{shippingAddress.postalCode.length > 0 && !postalCodePattern.test(shippingAddress.postalCode.trim()) && (
 					<Text>Enter a valid Canadian postal code.</Text>
 				)}
+				{addressFields.some(field => field.required && !shippingAddress[field.key].trim()) && (
+					<Text style={styles.message}>Complete the required shipping address fields to continue.</Text>
+				)}
 				<Text style={styles.addressLabel}>Country: Canada</Text>
 			</View>
 			<View style={styles.checkoutSection}>
-				<Text style={styles.checkoutTitle}>Payment option</Text>
-				<NERadioOptions
-					options={[{label: 'E-transfer', value: 'E_TRANSFER'}]}
-					value={paymentMethod}
-					onChange={setPaymentMethod}
-					disabled={busy}
-				/>
-				<Text style={styles.message}>No payment is collected at checkout.</Text>
+				<Text style={styles.checkoutTitle}>Payment</Text>
+				<Text style={styles.message}>Pay securely by credit or debit card through Square.</Text>
 			</View>
+			{isOffline && <Text style={styles.message}>Reconnect to the internet before checking out.</Text>}
 			<NEButton
 				unstyled
 				primitive="pressable"

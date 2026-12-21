@@ -20,7 +20,6 @@ test('order history filters by authenticated user and returns order snapshots', 
 	const first = new Order(user('first'));
 	first.status = 'Shipped';
 	first.shippingAddress = {fullName: 'Ada', line1: '1 Main', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'};
-	first.paymentMethod = 'E_TRANSFER';
 	first.pricing = {subtotal: 20, shipping: 10, gst: 1.5, total: 31.5, totalWeightGrams: 1000, shippingRate: 10, gstRate: 0.05};
 	const item = new OrderItem(first, {id: 'product', name: 'Map', description: 'Paper map', price: '20.00', imageUrl: null}, 2);
 	first.items.getItems = () => [item];
@@ -40,7 +39,7 @@ test('order history filters by authenticated user and returns order snapshots', 
 		status: 'Shipped',
 		createdAt: first.createdAt,
 		shippingAddress: first.shippingAddress,
-		paymentMethod: 'E_TRANSFER',
+		paymentUrl: null,
 		pricing: first.pricing,
 		discountCode: null,
 		discountKind: null,
@@ -85,7 +84,6 @@ test('admins can persist each order status and see it in the listing', async () 
 	const user = {id: 'user', firstName: 'A', lastName: 'B', username: 'ab', email: 'a@example.com'};
 	const order = new Order(user);
 	order.shippingAddress = {fullName: 'Ada', line1: '1 Main', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'};
-	order.paymentMethod = 'E_TRANSFER';
 	order.pricing = {subtotal: 20, shipping: 10, gst: 1.5, total: 31.5, totalWeightGrams: 1000, shippingRate: 10, gstRate: 0.05};
 	assert.equal(order.status, 'Pending');
 	let savedStatus = order.status;
@@ -105,7 +103,6 @@ test('admins can persist each order status and see it in the listing', async () 
 		assert.equal(savedStatus, status);
 		assert.equal((await controller.getAll({}, auth))[0].status, status);
 		assert.deepEqual((await controller.getAll({}, auth))[0].shippingAddress, order.shippingAddress);
-		assert.equal((await controller.getAll({}, auth))[0].paymentMethod, 'E_TRANSFER');
 		assert.deepEqual((await controller.getAll({}, auth))[0].pricing, order.pricing);
 	}
 	assert.equal(flushes, 5);
@@ -115,14 +112,49 @@ test('admins can persist each order status and see it in the listing', async () 
 	assert.equal(flushes, 5);
 });
 
-test('admin listing returns null shipping and payment details for legacy orders', async () => {
+test('admin listing returns legacy orders without payment method details', async () => {
 	const order = new Order({id: 'user', firstName: 'A', lastName: 'B', username: 'ab', email: 'a@example.com'});
 	const controller = new OrderController({order: new OrderRepository({find: async () => [order]}, Order)});
 	const auth = {userId: 'admin', email: 'admin@example.com', roles: ['Admin'], ipAddress: '127.0.0.1'};
 	const [result] = await controller.getAll({}, auth);
 	assert.equal(result.shippingAddress, null);
-	assert.equal(result.paymentMethod, null);
+	assert.equal('paymentMethod' in result, false);
+	assert.equal(result.paymentUrl, null);
 	assert.equal(result.pricing, null);
+});
+
+test('order history reconciles Square payments by order ID and leaves legacy orders alone', async () => {
+	const user = {id: 'user', firstName: 'A', lastName: 'B', username: 'ab', email: 'a@example.com'};
+	const legacyOrder = new Order(user);
+	legacyOrder.pricing = {subtotal: 20, shipping: 10, gst: 1.5, total: 31.5, totalWeightGrams: 1000, shippingRate: 10, gstRate: 0.05};
+	const squareOrder = new Order(user);
+	squareOrder.squareOrderId = 'square-order';
+	squareOrder.pricing = {subtotal: 20, shipping: 10, gst: 1.5, total: 31.5, totalWeightGrams: 1000, shippingRate: 10, gstRate: 0.05};
+	const calls = [];
+	let flushes = 0;
+	const repository = new OrderRepository(
+		{
+			find: async () => [legacyOrder, squareOrder],
+			flush: async () => flushes++,
+		},
+		Order,
+	);
+	repository.squareCheckout = {
+		isPaymentComplete: async (...args) => {
+			calls.push(args);
+			return true;
+		},
+	};
+	const controller = new OrderController({order: repository});
+	const auth = {userId: user.id, email: user.email, roles: [], ipAddress: '127.0.0.1'};
+
+	const orders = await controller.getMine({}, auth);
+
+	assert.deepEqual(calls, [[squareOrder.id, 'square-order', 3150]]);
+	assert.equal(flushes, 1);
+	assert.equal(legacyOrder.status, 'Pending');
+	assert.equal(squareOrder.status, 'Paid');
+	assert.equal('paymentMethod' in orders[0], false);
 });
 
 test('only authenticated admins can change order status', async () => {

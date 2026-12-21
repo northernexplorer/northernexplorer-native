@@ -19,7 +19,14 @@ const inStock = 'In Stock';
 const unavailable = 'Unavailable';
 const checkoutParams = {
 	shippingAddress: {fullName: 'Ada Lovelace', line1: '1 Main St', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'},
-	paymentMethod: 'E_TRANSFER',
+};
+
+const defaultSquareCheckout = {
+	createPaymentLink: async orderId => ({
+		paymentLinkId: 'square-link',
+		squareOrderId: 'square-order',
+		paymentUrl: `https://square.link/u/${orderId}`,
+	}),
 };
 
 function makeProduct(id, status = inStock, inventoryCount = 2) {
@@ -43,6 +50,7 @@ function createController({
 	carts = [],
 	products = [],
 	discounts = [],
+	squareCheckout = defaultSquareCheckout,
 	rates = [
 		{type: 'GST', rate: 0.05, effectiveDate: new Date('2026-01-01')},
 		{type: 'shipping', rate: 10, effectiveDate: new Date('2026-01-01')},
@@ -72,12 +80,15 @@ function createController({
 			entityManager.flushes++;
 		},
 	};
-	const controller = new CartController({
-		cart: new CartRepository(entityManager, Cart),
-		product: new ProductRepository(entityManager, Product),
-		rate: new RateRepository(entityManager, Rate),
-		discountCode: new DiscountCodeRepository(entityManager, DiscountCode),
-	});
+	const controller = new CartController(
+		{
+			cart: new CartRepository(entityManager, Cart),
+			product: new ProductRepository(entityManager, Product),
+			rate: new RateRepository(entityManager, Rate),
+			discountCode: new DiscountCodeRepository(entityManager, DiscountCode),
+		},
+		squareCheckout,
+	);
 	controller.testEntityManager = entityManager;
 	return controller;
 }
@@ -235,7 +246,7 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(order.user.id, userId);
 	assert.equal(order.status, 'Pending');
 	assert.deepEqual(order.shippingAddress, checkoutParams.shippingAddress);
-	assert.equal(order.paymentMethod, 'E_TRANSFER');
+	assert.equal('paymentMethod' in order, false);
 	assert.deepEqual(order.pricing, {
 		subtotal: 20,
 		shipping: 20,
@@ -259,6 +270,54 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(item.quantity, 2);
 	product.name = 'Changed';
 	assert.equal(item.name, 'Product');
+});
+
+test('Square checkout creates a pending order with a resumable payment link', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId, inStock, 3);
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	let createdLink;
+	const controller = createController({
+		carts: [cart],
+		products: [product],
+		squareCheckout: {
+			createPaymentLink: async (orderId, amountCents) => {
+				createdLink = {orderId, amountCents};
+				return {paymentLinkId: 'square-link', squareOrderId: 'square-order', paymentUrl: 'https://square.link/u/example'};
+			},
+		},
+	});
+	const result = await controller.checkout(checkoutParams, auth());
+	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
+	assert.deepEqual(createdLink, {orderId: result.id, amountCents: 2100});
+	assert.equal(result.paymentUrl, 'https://square.link/u/example');
+	assert.equal(order.status, 'Pending');
+	assert.equal('paymentMethod' in order, false);
+	assert.equal(order.squareOrderId, 'square-order');
+	assert.equal(order.squarePaymentLinkId, 'square-link');
+	assert.equal(order.paymentUrl, 'https://square.link/u/example');
+	assert.equal(product.inventoryCount, 2);
+	assert.equal(cart.items.getItems().length, 0);
+});
+
+test('Square link failure leaves the cart, discount and inventory unchanged', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId, inStock, 3);
+	const discount = new DiscountCode({code: 'SAVE', kind: 'fixed', target: 'product', value: 1, limit: 10});
+	cart.discountCode = discount;
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	const controller = createController({
+		carts: [cart],
+		products: [product],
+		squareCheckout: {createPaymentLink: async () => Promise.reject(new Error('Square unavailable'))},
+	});
+	await assert.rejects(controller.checkout(checkoutParams, auth()), /Square unavailable/);
+	assert.equal(controller.testEntityManager.persisted.length, 0);
+	assert.equal(controller.testEntityManager.flushes, 0);
+	assert.equal(product.inventoryCount, 3);
+	assert.equal(cart.items.getItems().length, 1);
+	assert.equal(cart.discountCode, discount);
+	assert.equal(discount.uses, 0);
 });
 
 test('cart pricing uses latest effective rates and rounds totals', async () => {
@@ -298,6 +357,41 @@ test('cart pricing uses latest effective rates and rounds totals', async () => {
 	});
 });
 
+test('zero-weight products have consistent cart and Square checkout pricing', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId);
+	product.weight = 0;
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	let squareAmountCents;
+	const controller = createController({
+		carts: [cart],
+		products: [product],
+		squareCheckout: {
+			createPaymentLink: async (_orderId, amountCents) => {
+				squareAmountCents = amountCents;
+				return {paymentLinkId: 'square-link', squareOrderId: 'square-order', paymentUrl: 'https://square.link/u/example'};
+			},
+		},
+	});
+
+	const quote = (await controller.get({}, auth())).pricing;
+	const result = await controller.checkout(checkoutParams, auth());
+	const order = controller.testEntityManager.persisted.find(entity => entity.id === result.id);
+
+	assert.deepEqual(quote, {
+		subtotal: 10,
+		shipping: 0,
+		discount: 0,
+		gst: 0.5,
+		total: 10.5,
+		totalWeightGrams: 0,
+		shippingRate: 10,
+		gstRate: 0.05,
+	});
+	assert.deepEqual(order.pricing, quote);
+	assert.equal(squareAmountCents, 1050);
+});
+
 test('unavailable pricing leaves cart accessible while checkout rejects without changes', async () => {
 	const cart = makeCart(userId);
 	const product = makeProduct(productId);
@@ -315,7 +409,7 @@ test('unavailable pricing leaves cart accessible while checkout rejects without 
 	});
 	assert.equal((await invalidRate.get({}, auth())).pricing, null);
 	await assert.rejects(invalidRate.checkout(checkoutParams, auth()), /rate/i);
-	product.weight = 0;
+	product.weight = -1;
 	const invalid = createController({carts: [cart], products: [product]});
 	assert.equal((await invalid.get({}, auth())).pricing, null);
 	await assert.rejects(invalid.checkout(checkoutParams, auth()), /weight/i);

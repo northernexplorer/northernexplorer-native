@@ -90,8 +90,13 @@ export function AdminOrderDetails() {
 							)}
 						</View>
 						<View style={localStyles.card}>
-							<Text style={localStyles.sectionTitle}>Payment option</Text>
-							<Text style={localStyles.secondary}>{order.paymentMethod === 'E_TRANSFER' ? 'E-transfer' : 'Not provided'}</Text>
+							<Text style={localStyles.sectionTitle}>Payment</Text>
+							<Text style={localStyles.secondary}>{order.paymentUrl ? 'Square' : 'Details unavailable'}</Text>
+							{order.paymentUrl && (
+								<Text style={localStyles.secondary} selectable>
+									{order.paymentUrl}
+								</Text>
+							)}
 						</View>
 						<View style={localStyles.card}>
 							<Text style={localStyles.sectionTitle}>Items</Text>
