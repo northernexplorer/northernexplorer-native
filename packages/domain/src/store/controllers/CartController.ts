@@ -69,7 +69,8 @@ export class CartController extends BaseController {
 	async checkout(params: Params<Route<'checkout'>>, auth?: AuthContext): Promise<Response<Route<'checkout'>>> {
 		const {userId} = this.permissionService.isLoggedIn(auth);
 		const {country, postalCode} = params.shippingAddress;
-		if (!['E_TRANSFER', 'SQUARE'].includes(params.paymentMethod)) throw new Error('Invalid payment method');
+		const paymentMethod: unknown = params.paymentMethod;
+		if (paymentMethod !== 'SQUARE') throw new Error('Invalid payment method');
 		if (!/^(CA|Canada)$/i.test(country.trim())) throw new Error('Checkout is available only in Canada');
 		if (!postalCodePattern.test(postalCode.trim())) throw new Error('Invalid Canadian postal code');
 		return this.repos.cart.checkout(userId, this.repos.product, this.repos.rate, params, this.squareCheckout);

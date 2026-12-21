@@ -1,5 +1,5 @@
 import {CartGetResponse, CartType} from './Cart';
-import {PaymentMethod, ShippingAddress} from './OrderController';
+import {ShippingAddress} from './OrderController';
 
 export type CartGetParams = Record<string, never>;
 
@@ -16,7 +16,7 @@ export type CartRemoveParams = {
 	productId: string;
 };
 
-export type CartCheckoutParams = {shippingAddress: ShippingAddress; paymentMethod: PaymentMethod};
+export type CartCheckoutParams = {shippingAddress: ShippingAddress; paymentMethod: 'SQUARE'};
 export type CartCheckoutResponse = {id: string; paymentUrl: string | null};
 
 export const CartController = {

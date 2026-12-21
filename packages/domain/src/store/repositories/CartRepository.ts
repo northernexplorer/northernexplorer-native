@@ -68,7 +68,8 @@ export class CartRepository extends BaseRepository<Cart> {
 		params: CartCheckoutParams,
 		squareCheckout?: SquareCheckoutProvider,
 	): Promise<{id: string; paymentUrl: string | null}> {
-		if (!['E_TRANSFER', 'SQUARE'].includes(params.paymentMethod)) throw new Error('Invalid payment method');
+		const paymentMethod: unknown = params.paymentMethod;
+		if (paymentMethod !== 'SQUARE') throw new Error('Invalid payment method');
 		const cart = await this.getOwned(userId);
 		const items = [...cart.items.getItems()];
 		if (!items.length) throw new Error('Cart is empty');
@@ -92,12 +93,10 @@ export class CartRepository extends BaseRepository<Cart> {
 		order.discountValue = cart.discountCode?.value ?? null;
 		order.shippingAddress = {...params.shippingAddress};
 		order.paymentMethod = params.paymentMethod;
-		if (params.paymentMethod === 'SQUARE') {
-			const paymentLink = await (squareCheckout ?? new SquareCheckoutService()).createPaymentLink(order.id, Math.round(pricing.total * 100));
-			order.squareOrderId = paymentLink.squareOrderId;
-			order.squarePaymentLinkId = paymentLink.paymentLinkId;
-			order.paymentUrl = paymentLink.paymentUrl;
-		}
+		const paymentLink = await (squareCheckout ?? new SquareCheckoutService()).createPaymentLink(order.id, Math.round(pricing.total * 100));
+		order.squareOrderId = paymentLink.squareOrderId;
+		order.squarePaymentLinkId = paymentLink.paymentLinkId;
+		order.paymentUrl = paymentLink.paymentUrl;
 		if (cart.discountCode) cart.discountCode.uses += 1;
 		cart.discountCode = null;
 		this.persist(order);

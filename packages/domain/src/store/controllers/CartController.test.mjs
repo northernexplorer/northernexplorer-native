@@ -19,7 +19,15 @@ const inStock = 'In Stock';
 const unavailable = 'Unavailable';
 const checkoutParams = {
 	shippingAddress: {fullName: 'Ada Lovelace', line1: '1 Main St', line2: '', city: 'Ottawa', region: 'ON', postalCode: 'K1A 0B1', country: 'CA'},
-	paymentMethod: 'E_TRANSFER',
+	paymentMethod: 'SQUARE',
+};
+
+const defaultSquareCheckout = {
+	createPaymentLink: async orderId => ({
+		paymentLinkId: 'square-link',
+		squareOrderId: 'square-order',
+		paymentUrl: `https://square.link/u/${orderId}`,
+	}),
 };
 
 function makeProduct(id, status = inStock, inventoryCount = 2) {
@@ -43,7 +51,7 @@ function createController({
 	carts = [],
 	products = [],
 	discounts = [],
-	squareCheckout,
+	squareCheckout = defaultSquareCheckout,
 	rates = [
 		{type: 'GST', rate: 0.05, effectiveDate: new Date('2026-01-01')},
 		{type: 'shipping', rate: 10, effectiveDate: new Date('2026-01-01')},
@@ -239,7 +247,7 @@ test('checkout snapshots items, decrements stock and clears only the purchaser c
 	assert.equal(order.user.id, userId);
 	assert.equal(order.status, 'Pending');
 	assert.deepEqual(order.shippingAddress, checkoutParams.shippingAddress);
-	assert.equal(order.paymentMethod, 'E_TRANSFER');
+	assert.equal(order.paymentMethod, 'SQUARE');
 	assert.deepEqual(order.pricing, {
 		subtotal: 20,
 		shipping: 20,
@@ -308,6 +316,28 @@ test('Square link failure leaves the cart, discount and inventory unchanged', as
 	assert.equal(controller.testEntityManager.persisted.length, 0);
 	assert.equal(controller.testEntityManager.flushes, 0);
 	assert.equal(product.inventoryCount, 3);
+	assert.equal(cart.items.getItems().length, 1);
+	assert.equal(cart.discountCode, discount);
+	assert.equal(discount.uses, 0);
+});
+
+test('rejects e-transfer checkout at controller and repository without changing cart state', async () => {
+	const cart = makeCart(userId);
+	const product = makeProduct(productId);
+	const discount = new DiscountCode({code: 'SAVE', kind: 'fixed', target: 'product', value: 1, limit: 10});
+	cart.discountCode = discount;
+	cart.items.add(new CartItem({cart, product, quantity: 1}));
+	const controller = createController({carts: [cart], products: [product]});
+	const eTransferParams = {...checkoutParams, paymentMethod: 'E_TRANSFER'};
+
+	await assert.rejects(controller.checkout(eTransferParams, auth()), /Invalid payment method/);
+	await assert.rejects(
+		controller.repos.cart.checkout(userId, controller.repos.product, controller.repos.rate, eTransferParams),
+		/Invalid payment method/,
+	);
+	assert.equal(controller.testEntityManager.persisted.length, 0);
+	assert.equal(controller.testEntityManager.flushes, 0);
+	assert.equal(product.inventoryCount, 2);
 	assert.equal(cart.items.getItems().length, 1);
 	assert.equal(cart.discountCode, discount);
 	assert.equal(discount.uses, 0);

@@ -2,7 +2,7 @@ import {Image, Linking, ScrollView, StyleSheet, Text, TextInput, View} from 'rea
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
-import {NEButton, NERadioOptions, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
@@ -24,13 +24,11 @@ const postalCodePattern = /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-N
 export function Cart() {
 	const [completedOrder, setCompletedOrder] = useState<{id: string; userId: string; paymentUrl: string | null} | null>(null);
 	const [shippingAddress, setShippingAddress] = useState(emptyAddress);
-	const [paymentMethod, setPaymentMethod] = useState<'E_TRANSFER' | 'SQUARE' | null>(null);
 	const [discountInput, setDiscountInput] = useState('');
 	const checkoutPending = useRef(false);
 	const authentication = useAuthentication();
 	useEffect(() => {
 		setShippingAddress(emptyAddress);
-		setPaymentMethod(null);
 		setDiscountInput('');
 	}, [authentication?.userId]);
 	const isLoggedIn = useIsLoggedIn();
@@ -55,7 +53,6 @@ export function Cart() {
 		!isOffline &&
 		!busy &&
 		Boolean(pricing) &&
-		paymentMethod !== null &&
 		addressFields.every(field => !field.required || shippingAddress[field.key].trim().length > 0) &&
 		postalCodePattern.test(shippingAddress.postalCode.trim()) &&
 		products !== null &&
@@ -67,7 +64,7 @@ export function Cart() {
 		if (!canCheckout || checkoutPending.current || !authentication?.userId) return;
 		checkoutPending.current = true;
 		try {
-			const order = await checkout({shippingAddress, paymentMethod});
+			const order = await checkout({shippingAddress, paymentMethod: 'SQUARE'});
 			if (order) {
 				setCompletedOrder({id: order.id, userId: authentication.userId, paymentUrl: order.paymentUrl});
 				await refetchCart();
@@ -333,17 +330,8 @@ export function Cart() {
 				<Text style={styles.addressLabel}>Country: Canada</Text>
 			</View>
 			<View style={styles.checkoutSection}>
-				<Text style={styles.checkoutTitle}>Payment option</Text>
-				<NERadioOptions
-					options={[
-						{label: 'E-transfer', value: 'E_TRANSFER'},
-						{label: 'Credit or debit card (Square)', value: 'SQUARE'},
-					]}
-					value={paymentMethod}
-					onChange={setPaymentMethod}
-					disabled={busy}
-				/>
-				<Text style={styles.message}>Square checkout collects payment securely. E-transfer orders are paid separately.</Text>
+				<Text style={styles.checkoutTitle}>Payment</Text>
+				<Text style={styles.message}>Pay securely by credit or debit card through Square.</Text>
 			</View>
 			<NEButton
 				unstyled
