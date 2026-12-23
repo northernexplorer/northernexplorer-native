@@ -8709,9 +8709,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"maplibre-gl@npm:^5.24.1":
-  version: 5.24.1
-  resolution: "maplibre-gl@npm:5.24.1"
+"maplibre-gl@npm:^5.24.2":
+  version: 5.24.2
+  resolution: "maplibre-gl@npm:5.24.2"
   dependencies:
     "@mapbox/jsonlint-lines-primitives": "npm:^2.0.2"
     "@mapbox/point-geometry": "npm:^1.1.0"
@@ -8732,7 +8732,7 @@ __metadata:
     potpack: "npm:^2.1.0"
     quickselect: "npm:^3.0.0"
     tinyqueue: "npm:^3.0.0"
-  checksum: 10c0/433353c44966edd9baa6c93e0598d69c6dad67185b92ede8e979f189ac23874a94c53cc740480332ef41d40f266777a49961a510706dbcb5d2dbc3464d9e41c4
+  checksum: 10c0/336d57f95e26067774e901b12f53b770c5df6b6a0613ee412dca0dfe1e1f15bd42e93dbd0341e012b95acf28de43c96a15eeabfc427cad2016917f5900e34a4a
   languageName: node
   linkType: hard
 
@@ -9678,7 +9678,7 @@ __metadata:
     expo-router: "npm:~58.1.2"
     expo-splash-screen: "npm:~58.0.16"
     geojson: "npm:^0.5.0"
-    maplibre-gl: "npm:^5.24.1"
+    maplibre-gl: "npm:^5.24.2"
     react: "npm:19.3.0"
     react-dom: "npm:19.3.0"
     react-map-gl: "npm:^8.1.1"
