@@ -1,5 +1,5 @@
 import {createHash} from 'crypto';
-import {SpacesManagementService} from '@northernexplorer/tools';
+import {SpacesManagementService} from '@northernexplorer/services';
 import {Params, Response, RouteDefinition, ROUTES} from '@northernexplorer/types';
 import {wrap} from '@mikro-orm/core';
 import {Repositories} from '../../core/repositories';
