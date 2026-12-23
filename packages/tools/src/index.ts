@@ -1,4 +1,3 @@
-export * from './services';
 export * from './formatting';
 export * from './images';
 export * from './location';

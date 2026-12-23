@@ -24,7 +24,7 @@
 		"@mikro-orm/core": "^7.1.15",
 		"@mikro-orm/decorators": "^7.1.15",
 		"@mikro-orm/postgresql": "^7.1.15",
-		"@northernexplorer/tools": "*",
+		"@northernexplorer/services": "*",
 		"@northernexplorer/types": "*",
 		"bcrypt": "^6.0.0",
 		"jsonwebtoken": "^9.0.3",
