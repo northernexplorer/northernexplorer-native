@@ -7,7 +7,6 @@ import {usePathname} from 'expo-router';
 import {trackEvent} from '@aptabase/react-native';
 import {styles} from './styles';
 import {ScrollContext} from './ScrollContext';
-import {LayoutProviders} from './LayoutProviders';
 import {Sidebar} from '~/layout/Layout/components/Sidebar';
 import {Navigation} from '~/layout/Layout/components/Navigation';
 import {Footer} from '~/layout/Layout/components/Footer';
@@ -104,170 +103,164 @@ export function Layout({
 
 	return (
 		<BrowserTitleProvider title={contentOwnsBrowserTitle && online ? undefined : title}>
-			<LayoutProviders>
-				<SafeAreaView nativeID="site-layout" style={{flex: 1, backgroundColor: '#1a1a1a'}} edges={['top', 'bottom', 'left', 'right']}>
-					<View nativeID="site-layout-inner" style={{flex: 1, width: '100%', maxWidth: '100%', minWidth: 0}}>
-						<Navigation />
+			<SafeAreaView nativeID="site-layout" style={{flex: 1, backgroundColor: '#1a1a1a'}} edges={['top', 'bottom', 'left', 'right']}>
+				<View nativeID="site-layout-inner" style={{flex: 1, width: '100%', maxWidth: '100%', minWidth: 0}}>
+					<Navigation />
 
-						<View nativeID="site-layout-body" style={{flex: 1, position: 'relative'}}>
-							<ScrollView
-								nativeID="site-content-scroll"
-								ref={scrollRef}
-								style={{flex: 1}}
-								scrollEnabled={!disableScroll}
-								contentContainerStyle={{
+					<View nativeID="site-layout-body" style={{flex: 1, position: 'relative'}}>
+						<ScrollView
+							nativeID="site-content-scroll"
+							ref={scrollRef}
+							style={{flex: 1}}
+							scrollEnabled={!disableScroll}
+							contentContainerStyle={{
+								flexGrow: 1,
+								minHeight: '100%',
+								...(disableScroll ? {height: '100%'} : {}),
+							}}
+							keyboardShouldPersistTaps="handled"
+							refreshControl={
+								!disableDragToRefresh ? (
+									<RefreshControl
+										refreshing={refreshing}
+										onRefresh={handleRefresh}
+										tintColor="#38bdf8"
+										colors={['#38bdf8']}
+										progressBackgroundColor="#1a1a1a"
+									/>
+								) : undefined
+							}
+						>
+							{/* Master Wrapper Row */}
+							<View
+								nativeID="site-content-row"
+								style={{
+									flex: 1,
 									flexGrow: 1,
-									minHeight: '100%',
-									...(disableScroll ? {height: '100%'} : {}),
+									width: '100%',
+									minHeight: 0,
+									flexDirection: isMobileView ? 'column' : 'row',
+									alignItems: 'stretch',
 								}}
-								keyboardShouldPersistTaps="handled"
-								refreshControl={
-									!disableDragToRefresh ? (
-										<RefreshControl
-											refreshing={refreshing}
-											onRefresh={handleRefresh}
-											tintColor="#38bdf8"
-											colors={['#38bdf8']}
-											progressBackgroundColor="#1a1a1a"
-										/>
-									) : undefined
-								}
 							>
-								{/* Master Wrapper Row */}
-								<View
-									nativeID="site-content-row"
-									style={{
-										flex: 1,
-										flexGrow: 1,
-										width: '100%',
-										minHeight: 0,
-										flexDirection: isMobileView ? 'column' : 'row',
-										alignItems: 'stretch',
-									}}
-								>
-									{/* Main Left Content Area */}
-									<View nativeID="site-content-main" style={{flex: 1, minWidth: 0, flexDirection: 'column'}}>
-										{online && (
-											<View nativeID="site-content-background" style={[styles.background, {flex: 1, width: '100%'}]}>
-												{/* Padded Content Wrapper */}
-												<View
-													nativeID="site-content-wrapper"
-													style={{
-														flex: 1,
-														padding: fullPage ? 0 : 10,
-														flexDirection: 'column',
-													}}
-												>
-													{!fullPage && (
-														<View style={{paddingBottom: 10}}>
-															{title && displayTitle && <Text style={styles.title}>{title}</Text>}
-															{subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
-														</View>
-													)}
-
-													<View nativeID="site-content" style={{flex: 1, width: '100%'}}>
-														<ScrollContext.Provider value={scrollToTarget}>
-															<Suspense fallback={null}>
-																<Content key={refreshKey} />
-															</Suspense>
-														</ScrollContext.Provider>
+								{/* Main Left Content Area */}
+								<View nativeID="site-content-main" style={{flex: 1, minWidth: 0, flexDirection: 'column'}}>
+									{online && (
+										<View nativeID="site-content-background" style={[styles.background, {flex: 1, width: '100%'}]}>
+											{/* Padded Content Wrapper */}
+											<View
+												nativeID="site-content-wrapper"
+												style={{
+													flex: 1,
+													padding: fullPage ? 0 : 10,
+													flexDirection: 'column',
+												}}
+											>
+												{!fullPage && (
+													<View style={{paddingBottom: 10}}>
+														{title && displayTitle && <Text style={styles.title}>{title}</Text>}
+														{subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
 													</View>
+												)}
+
+												<View nativeID="site-content" style={{flex: 1, width: '100%'}}>
+													<ScrollContext.Provider value={scrollToTarget}>
+														<Suspense fallback={null}>
+															<Content key={refreshKey} />
+														</Suspense>
+													</ScrollContext.Provider>
 												</View>
-
-												{/* Desktop Footer */}
-												{(!fullPage || home) && !isMobileView && <Footer />}
 											</View>
-										)}
-										{!online && <Offline />}
-									</View>
 
-									{/* Standard Sidebar Column */}
-									{(!isMobileFullPage || home) && (
-										<View
-											nativeID="site-sidebar"
-											style={[
-												styles.sidebar,
-												isMobileView ? styles.sidebarMobile : styles.sidebarDesktop,
-												disableScroll && {minHeight: 0},
-											]}
-										>
-											<Sidebar key={refreshKey} components={sidebar} />
+											{/* Desktop Footer */}
+											{(!fullPage || home) && !isMobileView && <Footer />}
 										</View>
 									)}
-
-									{/* Mobile Footer */}
-									{(!fullPage || home) && isMobileView && <Footer />}
+									{!online && <Offline />}
 								</View>
-							</ScrollView>
 
-							{/* Floating Mobile Sidebar Elements (Overlayed on Screen Root) */}
-							{isMobileFullPage && sidebar && sidebar.length > 0 && (
-								<>
-									{isSidebarVisible && (
-										<View
-											nativeID="site-sidebar-overlay"
-											style={{
-												position: 'absolute',
-												bottom: floatingMenuBottom,
-												left: 16,
-												right: 16,
-												maxHeight: '60%',
-												backgroundColor: '#1a1a1a',
-												borderRadius: 16,
-												borderWidth: 1,
-												borderColor: '#333333',
-												padding: 16,
-												zIndex: 99,
-												shadowColor: '#000',
-												shadowOffset: {width: 0, height: 4},
-												shadowOpacity: 0.3,
-												shadowRadius: 8,
-												elevation: 10,
-											}}
-										>
-											<ScrollView nestedScrollEnabled style={{maxHeight: '100%'}}>
-												<Sidebar key={refreshKey} components={sidebar} />
-											</ScrollView>
-										</View>
-									)}
+								{/* Standard Sidebar Column */}
+								{(!isMobileFullPage || home) && (
+									<View
+										nativeID="site-sidebar"
+										style={[
+											styles.sidebar,
+											isMobileView ? styles.sidebarMobile : styles.sidebarDesktop,
+											disableScroll && {minHeight: 0},
+										]}
+									>
+										<Sidebar key={refreshKey} components={sidebar} />
+									</View>
+								)}
 
-									<NEButton
-										unstyled
-										primitive="pressable"
-										nativeID="site-sidebar-button"
-										onPress={() => setIsSidebarVisible(prev => !prev)}
+								{/* Mobile Footer */}
+								{(!fullPage || home) && isMobileView && <Footer />}
+							</View>
+						</ScrollView>
+
+						{/* Floating Mobile Sidebar Elements (Overlayed on Screen Root) */}
+						{isMobileFullPage && sidebar && sidebar.length > 0 && (
+							<>
+								{isSidebarVisible && (
+									<View
+										nativeID="site-sidebar-overlay"
 										style={{
 											position: 'absolute',
-											bottom: floatingButtonBottom,
+											bottom: floatingMenuBottom,
+											left: 16,
 											right: 16,
-											zIndex: 100,
+											maxHeight: '60%',
 											backgroundColor: '#1a1a1a',
+											borderRadius: 16,
 											borderWidth: 1,
 											borderColor: '#333333',
-											width: 48,
-											height: 48,
-											borderRadius: 24,
-											justifyContent: 'center',
-											alignItems: 'center',
+											padding: 16,
+											zIndex: 99,
 											shadowColor: '#000',
-											shadowOffset: {width: 0, height: 2},
-											shadowOpacity: 0.25,
-											shadowRadius: 4,
-											elevation: 8,
+											shadowOffset: {width: 0, height: 4},
+											shadowOpacity: 0.3,
+											shadowRadius: 8,
+											elevation: 10,
 										}}
 									>
-										<MaterialCommunityIcons
-											name={isSidebarVisible ? 'close' : 'view-dashboard-outline'}
-											size={24}
-											color="#ffffff"
-										/>
-									</NEButton>
-								</>
-							)}
-						</View>
+										<ScrollView nestedScrollEnabled style={{maxHeight: '100%'}}>
+											<Sidebar key={refreshKey} components={sidebar} />
+										</ScrollView>
+									</View>
+								)}
+
+								<NEButton
+									unstyled
+									primitive="pressable"
+									nativeID="site-sidebar-button"
+									onPress={() => setIsSidebarVisible(prev => !prev)}
+									style={{
+										position: 'absolute',
+										bottom: floatingButtonBottom,
+										right: 16,
+										zIndex: 100,
+										backgroundColor: '#1a1a1a',
+										borderWidth: 1,
+										borderColor: '#333333',
+										width: 48,
+										height: 48,
+										borderRadius: 24,
+										justifyContent: 'center',
+										alignItems: 'center',
+										shadowColor: '#000',
+										shadowOffset: {width: 0, height: 2},
+										shadowOpacity: 0.25,
+										shadowRadius: 4,
+										elevation: 8,
+									}}
+								>
+									<MaterialCommunityIcons name={isSidebarVisible ? 'close' : 'view-dashboard-outline'} size={24} color="#ffffff" />
+								</NEButton>
+							</>
+						)}
 					</View>
-				</SafeAreaView>
-			</LayoutProviders>
+				</View>
+			</SafeAreaView>
 		</BrowserTitleProvider>
 	);
 }

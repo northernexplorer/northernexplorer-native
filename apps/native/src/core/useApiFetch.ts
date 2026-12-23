@@ -15,7 +15,7 @@ export interface UseApiFetchOptions<TData = unknown, TContext = unknown> {
 	onSuccess?: (data: TData, requestContext: TContext) => void;
 }
 
-export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K], TContext = unknown>(
+function useApiFetchBase<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K], TContext = unknown>(
 	category: C,
 	controller: K,
 	method: M,
@@ -162,11 +162,39 @@ export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C
 		getCachedData,
 	]);
 
+	return {data, loading, error, refetch: fetchData};
+}
+
+export function useApiFetch<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K], TContext = unknown>(
+	category: C,
+	controller: K,
+	method: M,
+	params: GetParams<C, K, M> | null,
+	options?: UseApiFetchOptions<GetResponse<C, K, M>, TContext>,
+) {
+	const result = useApiFetchBase(category, controller, method, params, options);
+
 	useFocusEffect(
 		useCallback(() => {
-			fetchData();
-		}, [fetchData]),
+			result.refetch();
+		}, [result.refetch]),
 	);
 
-	return {data, loading, error, refetch: fetchData};
+	return result;
+}
+
+export function useApiFetchOnMount<C extends NonEmptyCategory, K extends keyof ROUTES[C], M extends keyof ROUTES[C][K], TContext = unknown>(
+	category: C,
+	controller: K,
+	method: M,
+	params: GetParams<C, K, M> | null,
+	options?: UseApiFetchOptions<GetResponse<C, K, M>, TContext>,
+) {
+	const result = useApiFetchBase(category, controller, method, params, options);
+
+	useEffect(() => {
+		void result.refetch();
+	}, [result.refetch]);
+
+	return result;
 }

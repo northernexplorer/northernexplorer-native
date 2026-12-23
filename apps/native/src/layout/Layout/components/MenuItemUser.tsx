@@ -43,7 +43,7 @@ export function MenuItemUser() {
 						primitive="pressable"
 						style={StyleSheet.flatten([styles.menuItemAvatar, isActiveProfile && !isActiveLogout && styles.activeItemAvatar])}
 					>
-						<UserAvatar key={username} size={30} username={username} />
+						<UserAvatar key={username} size={30} username={username} fetchDetails={false} />
 					</NEButton>
 				</Link>
 			)}
