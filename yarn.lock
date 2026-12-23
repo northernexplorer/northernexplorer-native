@@ -2996,7 +2996,6 @@ __metadata:
     "@mikro-orm/decorators": "npm:^7.1.15"
     "@mikro-orm/postgresql": "npm:^7.1.15"
     "@northernexplorer/services": "npm:*"
-    "@northernexplorer/tools": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@types/bcrypt": "npm:^6.0.0"
     "@types/jsonwebtoken": "npm:~9.0.10"
