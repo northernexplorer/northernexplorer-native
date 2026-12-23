@@ -3387,14 +3387,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-async-storage/async-storage@npm:2.2.1":
-  version: 2.2.1
-  resolution: "@react-native-async-storage/async-storage@npm:2.2.1"
+"@react-native-async-storage/async-storage@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@react-native-async-storage/async-storage@npm:2.2.0"
   dependencies:
     merge-options: "npm:^3.0.4"
   peerDependencies:
     react-native: ^0.0.0-0 || >=0.65 <1.0
-  checksum: 10c0/f82d5b731ecc4524aa87bc45179b321d7c8c869a485214d8262304f95db1536f6afdb65614e3c79fbde0acba9f49ba7a0201d825d3aeb7b56bda16cec423fc15
+  checksum: 10c0/84900eba46a40225c4ac9bf5eb58885200dc1e789d873ecda46a2a213870cc7110536ed1fd7a74b873071f3603c093958fbd84c635d6f6d4f94bfbb616ffa0ef
   languageName: node
   linkType: hard
 
@@ -9662,7 +9662,7 @@ __metadata:
     "@northernexplorer/tools": "npm:*"
     "@northernexplorer/types": "npm:*"
     "@northernexplorer/ui": "npm:*"
-    "@react-native-async-storage/async-storage": "npm:2.2.1"
+    "@react-native-async-storage/async-storage": "npm:2.2.0"
     "@react-native-community/netinfo": "npm:12.0.1"
     "@reduxjs/toolkit": "npm:^2.12.0"
     "@types/node": "npm:^22.20.8"
