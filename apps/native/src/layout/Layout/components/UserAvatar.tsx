@@ -68,10 +68,11 @@ interface Props {
 	size?: number;
 	onPress?: () => void;
 	disabled?: boolean;
+	fetchDetails?: boolean;
 }
 
 export function UserAvatar(props: Props) {
-	const {size = 36, username, onPress, disabled = false} = props;
+	const {size = 36, username, onPress, disabled = false, fetchDetails = true} = props;
 	const dispatch = useAppDispatch();
 	const cacheKey = normalizeUsername(username);
 	const cachedAvatar = useAppSelector(state => state.avatar.byUsername[cacheKey]);
@@ -81,7 +82,17 @@ export function UserAvatar(props: Props) {
 		[dispatch, username],
 	);
 
-	const {data: responseData, loading} = useApiFetch('user', 'UserController', 'getAvatarDetails', {username}, {onRequestStart, onSuccess});
+	const {data: responseData, loading} = useApiFetch(
+		'user',
+		'UserController',
+		'getAvatarDetails',
+		{username},
+		{
+			skip: !fetchDetails,
+			onRequestStart,
+			onSuccess,
+		},
+	);
 
 	if (!username) return null;
 

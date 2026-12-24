@@ -10,6 +10,7 @@ import {AppBootstrap} from '~/layout/Layout/components/Boostrap';
 import {ConnectivityProvider} from '~/core/ConnectivityProvider';
 import {AlertHandler} from '~/layout/Layout/components/AlertHandler';
 import {FormHandler} from '~/layout/Layout/components/FormHandler';
+import {LayoutProviders} from '~/layout/Layout/LayoutProviders';
 import {config} from '~/config';
 
 if (config.APTABASE_KEY && !__DEV__) {
@@ -32,11 +33,13 @@ export default function Layout() {
 							<AlertHandler>
 								<FormHandler>
 									<AppBootstrap />
-									<Stack
-										screenOptions={{
-											headerShown: false,
-										}}
-									/>
+									<LayoutProviders>
+										<Stack
+											screenOptions={{
+												headerShown: false,
+											}}
+										/>
+									</LayoutProviders>
 								</FormHandler>
 							</AlertHandler>
 						</PersistGate>
