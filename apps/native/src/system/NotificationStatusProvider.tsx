@@ -1,7 +1,6 @@
-import {PropsWithChildren, createContext, useCallback, useContext} from 'react';
+import {PropsWithChildren, createContext, useCallback, useContext, useEffect} from 'react';
 import {AppState} from 'react-native';
-import {useFocusEffect} from 'expo-router';
-import {useApiFetch} from '~/core/useApiFetch';
+import {useApiFetchOnMount} from '~/core/useApiFetch';
 
 type NotificationStatus = {
 	hasUnread: boolean;
@@ -14,35 +13,37 @@ const NotificationStatusContext = createContext<NotificationStatus>({
 });
 
 export function NotificationStatusProvider({children, userId}: PropsWithChildren<{userId?: string}>) {
-	const {data, refetch} = useApiFetch('system', 'NotificationController', 'getUnreadStatus', userId ? {} : null, {skip: !userId});
+	const {data, refetch} = useApiFetchOnMount('system', 'NotificationController', 'getUnreadStatus', userId ? {} : null, {
+		skip: !userId,
+	});
 
-	useFocusEffect(
-		useCallback(() => {
-			let interval: ReturnType<typeof setInterval> | undefined;
-			const startPolling = () => {
-				if (!interval) interval = setInterval(() => void refetch(), 60_000);
-			};
-			const stopPolling = () => {
-				if (interval) clearInterval(interval);
-				interval = undefined;
-			};
+	useEffect(() => {
+		if (!userId) return;
 
-			if (AppState.currentState === 'active') startPolling();
-			const subscription = AppState.addEventListener('change', state => {
-				if (state === 'active') {
-					void refetch();
-					startPolling();
-				} else {
-					stopPolling();
-				}
-			});
+		let interval: ReturnType<typeof setInterval> | undefined;
+		const startPolling = () => {
+			if (!interval) interval = setInterval(() => void refetch(), 60_000);
+		};
+		const stopPolling = () => {
+			if (interval) clearInterval(interval);
+			interval = undefined;
+		};
 
-			return () => {
+		if (AppState.currentState === 'active') startPolling();
+		const subscription = AppState.addEventListener('change', state => {
+			if (state === 'active') {
+				void refetch();
+				startPolling();
+			} else {
 				stopPolling();
-				subscription.remove();
-			};
-		}, [refetch]),
-	);
+			}
+		});
+
+		return () => {
+			stopPolling();
+			subscription.remove();
+		};
+	}, [userId, refetch]);
 
 	const refreshUnreadStatus = useCallback(() => refetch(), [refetch]);
 
