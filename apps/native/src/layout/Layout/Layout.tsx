@@ -16,6 +16,22 @@ import {Update} from '~/layout/Layout/components/Update';
 import {BrowserTitleProvider} from '~/layout/Layout/components/useBrowserTitle';
 import './Print';
 
+const APTABASE_SESSION_TIMEOUT = 60 * 60 * 1000;
+const trackedAptabasePaths = new Set<string>();
+let lastAptabaseEventAt: number | undefined;
+
+function trackScreenViewOncePerSession(path: string, label: string) {
+	const now = Date.now();
+	if (lastAptabaseEventAt !== undefined && now - lastAptabaseEventAt > APTABASE_SESSION_TIMEOUT) {
+		trackedAptabasePaths.clear();
+	}
+	if (trackedAptabasePaths.has(path)) return;
+
+	trackEvent('screen_view', {path, label});
+	trackedAptabasePaths.add(path);
+	lastAptabaseEventAt = now;
+}
+
 interface Props {
 	Content: ComponentType;
 	sidebar?: ComponentType[];
@@ -83,7 +99,7 @@ export function Layout({
 	useEffect(() => {
 		if (currentPath && !__DEV__) {
 			const label = title || currentPath;
-			trackEvent('screen_view', {path: currentPath, label});
+			trackScreenViewOncePerSession(currentPath, label);
 		}
 	}, [currentPath, title, home]);
 
