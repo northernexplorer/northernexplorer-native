@@ -116,7 +116,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 					text: 'Delete',
 					style: 'destructive',
 					onPress: async () => {
-						if (operationInProgress.current || saving || isOffline || !product || loadedId !== id) return;
+						if (operationInProgress.current) return;
 						operationInProgress.current = true;
 						try {
 							const result = await deleteProduct({id});
