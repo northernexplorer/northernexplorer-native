@@ -1,4 +1,4 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
 import {RolesEnum} from '@northernexplorer/types';
@@ -100,23 +100,6 @@ export function AllUsers() {
 
 	return (
 		<View style={styles.container}>
-			<View style={styles.filters}>
-				{[
-					{label: 'All', value: undefined},
-					{label: RolesEnum.Admin, value: RolesEnum.Admin},
-					{label: RolesEnum.FeaturePreview, value: RolesEnum.FeaturePreview},
-				].map(filter => (
-					<Pressable
-						key={filter.label}
-						accessibilityRole="button"
-						accessibilityState={{selected: role === filter.value}}
-						onPress={() => router.setParams({role: filter.value, page: undefined})}
-						style={[styles.filterButton, role === filter.value && styles.selectedFilterButton]}
-					>
-						<Text style={[styles.filterText, role === filter.value && styles.selectedFilterText]}>{filter.label}</Text>
-					</Pressable>
-				))}
-			</View>
 			<NETable
 				data={users}
 				columns={columns}
@@ -134,28 +117,6 @@ export function AllUsers() {
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
-	},
-	filters: {
-		flexDirection: 'row',
-		gap: 8,
-		padding: 12,
-	},
-	filterButton: {
-		paddingHorizontal: 12,
-		paddingVertical: 6,
-		borderRadius: 16,
-		backgroundColor: '#f1f3f5',
-	},
-	selectedFilterButton: {
-		backgroundColor: '#212529',
-	},
-	filterText: {
-		fontSize: 13,
-		fontWeight: '500',
-		color: '#495057',
-	},
-	selectedFilterText: {
-		color: '#ffffff',
 	},
 	userName: {
 		fontSize: 14,
