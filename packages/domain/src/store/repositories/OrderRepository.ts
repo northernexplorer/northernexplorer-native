@@ -77,4 +77,11 @@ export class OrderRepository extends BaseRepository<Order> {
 		order.status = status;
 		await this.flush();
 	}
+
+	async deleteById(id: string): Promise<void> {
+		const order = await this.findOne({id});
+		if (!order) throw new Error('Order not found');
+		this.remove(order);
+		await this.flush();
+	}
 }
