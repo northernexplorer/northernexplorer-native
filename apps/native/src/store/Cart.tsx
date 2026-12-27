@@ -1,4 +1,4 @@
-import {Image, Linking, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Image, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
@@ -9,6 +9,7 @@ import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 import {useCart} from '~/store/CartState';
+import {openCheckoutUrl} from '~/store/checkoutNavigation';
 
 const emptyAddress = {fullName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: 'Canada'};
 const addressFields: {key: keyof typeof emptyAddress; label: string; required: boolean}[] = [
@@ -68,7 +69,7 @@ export function Cart() {
 			if (order) {
 				setCompletedOrder({id: order.id, userId: authentication.userId, paymentUrl: order.paymentUrl});
 				await refetchCart();
-				if (order.paymentUrl) void Linking.openURL(order.paymentUrl).catch(() => undefined);
+				if (order.paymentUrl) void openCheckoutUrl(order.paymentUrl).catch(() => undefined);
 			}
 		} finally {
 			checkoutPending.current = false;
@@ -120,7 +121,7 @@ export function Cart() {
 					<NEButton
 						unstyled
 						primitive="pressable"
-						onPress={() => void Linking.openURL(completedOrder.paymentUrl!).catch(() => undefined)}
+						onPress={() => void openCheckoutUrl(completedOrder.paymentUrl!).catch(() => undefined)}
 						accessibilityRole="link"
 						style={styles.primaryLink}
 					>

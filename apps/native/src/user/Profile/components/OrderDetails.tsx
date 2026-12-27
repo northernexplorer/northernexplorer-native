@@ -1,9 +1,10 @@
-import {Linking, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams} from 'expo-router';
 import {NEButton, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
+import {openCheckoutUrl} from '~/store/checkoutNavigation';
 
 export function OrderDetails() {
 	const {username, id} = useLocalSearchParams<{username: string; id: string}>();
@@ -60,7 +61,7 @@ export function OrderDetails() {
 								<NEButton
 									unstyled
 									primitive="pressable"
-									onPress={() => void Linking.openURL(order.paymentUrl!).catch(() => undefined)}
+									onPress={() => void openCheckoutUrl(order.paymentUrl!).catch(() => undefined)}
 									accessibilityRole="link"
 								>
 									<Text style={styles.link}>Continue to Square checkout</Text>
