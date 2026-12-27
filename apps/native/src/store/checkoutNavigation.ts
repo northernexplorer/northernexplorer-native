@@ -1,4 +1,5 @@
-import {Linking, Platform} from 'react-native';
+import {Platform} from 'react-native';
+import {openBrowserAsync} from 'expo-web-browser';
 
 export async function openCheckoutUrl(url: string): Promise<void> {
 	if (Platform.OS === 'web') {
@@ -6,5 +7,5 @@ export async function openCheckoutUrl(url: string): Promise<void> {
 		return;
 	}
 
-	await Linking.openURL(url);
+	await openBrowserAsync(url);
 }
