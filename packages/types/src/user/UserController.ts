@@ -225,11 +225,11 @@ export const UserController = {
 		response: {} as GenericResponseType,
 	},
 	getAll: {
-		params: {} as {limit?: number; offset?: number},
+		params: {} as {limit?: number; offset?: number; role?: RolesEnum},
 		response: {} as UserType[],
 	},
 	getAllPaginated: {
-		params: {} as {limit?: number; offset?: number},
+		params: {} as {limit?: number; offset?: number; role?: RolesEnum},
 		response: {} as {items: UserType[]; totalCount: number},
 	},
 	getTopExplorers: {

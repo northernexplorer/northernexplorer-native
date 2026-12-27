@@ -2,6 +2,7 @@ import {
 	EditProfileParams,
 	ImageType,
 	PointOfInterestSummary,
+	RolesEnum,
 	TopExplorerPeriod,
 	TopExplorerType,
 	UserEvents,
@@ -37,8 +38,9 @@ export class UserRepository extends BaseRepository<User> {
 		return this.findOneOrFail({username}, {populate: ['avatar', 'subscription', 'subscription.subscriptionLevel']});
 	}
 
-	async getAll({limit, offset}: {limit?: number; offset?: number}): Promise<UserType[]> {
+	async getAll({limit, offset, role}: {limit?: number; offset?: number; role?: RolesEnum}): Promise<UserType[]> {
 		const users = await this.findAll({
+			where: this.getRoleFilter(role),
 			populate: ['avatar', 'subscription', 'subscription.subscriptionLevel'],
 			orderBy: {firstName: 'asc'},
 			limit,
@@ -73,6 +75,14 @@ export class UserRepository extends BaseRepository<User> {
 				subscriptionTier: subscriptionStatus,
 			} as unknown as UserType;
 		});
+	}
+
+	async countByRole(role?: RolesEnum): Promise<number> {
+		return this.count(this.getRoleFilter(role));
+	}
+
+	private getRoleFilter(role?: RolesEnum) {
+		return role ? {roles: {$contains: [role]}} : {};
 	}
 
 	isPostApproved(user: User) {
