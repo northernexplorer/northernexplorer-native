@@ -14,7 +14,8 @@
 			"infoPlist": {
 				"ITSAppUsesNonExemptEncryption": false,
 				"NSPhotoLibraryUsageDescription": "Allow Northern Explorer to access your photos so you can select images to upload."
-			}
+			},
+			"buildNumber": "2"
 		},
 		"android": {
 			"intentFilters": [
