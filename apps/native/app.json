@@ -53,6 +53,7 @@
 		},
 		"extra": {
 			"router": {
+				"origin": "https://northernexplorer.org",
 				"asyncRoutes": {
 					"web": false
 				}
@@ -75,7 +76,12 @@
 					}
 				}
 			],
-			"expo-router",
+			[
+				"expo-router",
+				{
+					"origin": "https://northernexplorer.org"
+				}
+			],
 			[
 				"expo-location",
 				{
