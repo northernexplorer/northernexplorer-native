@@ -12,8 +12,10 @@
 			"bundleIdentifier": "org.northernexplorer.app",
 			"associatedDomains": ["applinks:northernexplorer.org"],
 			"infoPlist": {
+				"ITSAppUsesNonExemptEncryption": false,
 				"NSPhotoLibraryUsageDescription": "Allow Northern Explorer to access your photos so you can select images to upload."
-			}
+			},
+			"buildNumber": "3"
 		},
 		"android": {
 			"intentFilters": [
@@ -51,6 +53,7 @@
 		},
 		"extra": {
 			"router": {
+				"origin": "https://northernexplorer.org",
 				"asyncRoutes": {
 					"web": false
 				}
@@ -73,7 +76,12 @@
 					}
 				}
 			],
-			"expo-router",
+			[
+				"expo-router",
+				{
+					"origin": "https://northernexplorer.org"
+				}
+			],
 			[
 				"expo-location",
 				{

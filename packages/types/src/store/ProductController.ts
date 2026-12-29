@@ -32,4 +32,8 @@ export const ProductController = {
 		params: {} as ProductPayload & {id: string},
 		response: null as unknown as ProductType,
 	},
+	delete: {
+		params: {} as {id: string},
+		response: null as unknown as {success: boolean},
+	},
 };
