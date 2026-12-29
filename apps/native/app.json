@@ -1,112 +1,103 @@
 {
-  "expo": {
-    "name": "Northern Explorer",
-    "slug": "northernexplorer-native",
-    "scheme": "northernexplorer-native",
-    "version": "2026.12.23",
-    "orientation": "default",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "org.northernexplorer.app",
-      "associatedDomains": [
-        "applinks:northernexplorer.org"
-      ],
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "Allow Northern Explorer to access your photos so you can select images to upload."
-      },
-      "buildNumber": "3"
-    },
-    "android": {
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "autoVerify": true,
-          "data": [
-            {
-              "scheme": "https",
-              "host": "northernexplorer.org",
-              "path": "/user/activate"
-            },
-            {
-              "scheme": "https",
-              "host": "northernexplorer.org",
-              "path": "/user/reset-password"
-            }
-          ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
-        }
-      ],
-      "adaptiveIcon": {
-        "backgroundColor": "#1a1a1a",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false,
-      "package": "org.northernexplorer.app",
-      "permissions": [
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.INTERNET"
-      ],
-      "versionCode": 36
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "extra": {
-      "router": {
-        "origin": "https://northernexplorer.org",
-        "asyncRoutes": {
-          "web": false
-        }
-      },
-      "eas": {
-        "projectId": "03aa8d6a-1e97-407b-b899-ca055989cd8a"
-      }
-    },
-    "plugins": [
-      [
-        "expo-splash-screen",
-        {
-          "backgroundColor": "#1a1a1a",
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "dark": {
-            "backgroundColor": "#1a1a1a",
-            "image": "./assets/splash-icon.png"
-          }
-        }
-      ],
-      [
-        "expo-router",
-        {
-          "origin": "https://northernexplorer.org"
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Allow Northern Explorer to access your location to show your position on the map and find nearby points of interest."
-        }
-      ],
-      "@maplibre/maplibre-react-native",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "enableMinifyInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true
-          }
-        }
-      ]
-    ]
-  }
+	"expo": {
+		"name": "Northern Explorer",
+		"slug": "northernexplorer-native",
+		"scheme": "northernexplorer-native",
+		"version": "2026.12.23",
+		"orientation": "default",
+		"icon": "./assets/icon.png",
+		"userInterfaceStyle": "light",
+		"ios": {
+			"supportsTablet": true,
+			"bundleIdentifier": "org.northernexplorer.app",
+			"associatedDomains": ["applinks:northernexplorer.org"],
+			"infoPlist": {
+				"ITSAppUsesNonExemptEncryption": false,
+				"NSPhotoLibraryUsageDescription": "Allow Northern Explorer to access your photos so you can select images to upload."
+			},
+			"buildNumber": "3"
+		},
+		"android": {
+			"intentFilters": [
+				{
+					"action": "VIEW",
+					"autoVerify": true,
+					"data": [
+						{
+							"scheme": "https",
+							"host": "northernexplorer.org",
+							"path": "/user/activate"
+						},
+						{
+							"scheme": "https",
+							"host": "northernexplorer.org",
+							"path": "/user/reset-password"
+						}
+					],
+					"category": ["BROWSABLE", "DEFAULT"]
+				}
+			],
+			"adaptiveIcon": {
+				"backgroundColor": "#1a1a1a",
+				"foregroundImage": "./assets/android-icon-foreground.png",
+				"backgroundImage": "./assets/android-icon-background.png",
+				"monochromeImage": "./assets/android-icon-monochrome.png"
+			},
+			"predictiveBackGestureEnabled": false,
+			"package": "org.northernexplorer.app",
+			"permissions": ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION", "android.permission.INTERNET"],
+			"versionCode": 36
+		},
+		"web": {
+			"favicon": "./assets/favicon.png"
+		},
+		"extra": {
+			"router": {
+				"origin": "https://northernexplorer.org",
+				"asyncRoutes": {
+					"web": false
+				}
+			},
+			"eas": {
+				"projectId": "03aa8d6a-1e97-407b-b899-ca055989cd8a"
+			}
+		},
+		"plugins": [
+			[
+				"expo-splash-screen",
+				{
+					"backgroundColor": "#1a1a1a",
+					"image": "./assets/splash-icon.png",
+					"imageWidth": 200,
+					"resizeMode": "contain",
+					"dark": {
+						"backgroundColor": "#1a1a1a",
+						"image": "./assets/splash-icon.png"
+					}
+				}
+			],
+			[
+				"expo-router",
+				{
+					"origin": "https://northernexplorer.org"
+				}
+			],
+			[
+				"expo-location",
+				{
+					"locationWhenInUsePermission": "Allow Northern Explorer to access your location to show your position on the map and find nearby points of interest."
+				}
+			],
+			"@maplibre/maplibre-react-native",
+			[
+				"expo-build-properties",
+				{
+					"android": {
+						"enableMinifyInReleaseBuilds": true,
+						"enableShrinkResourcesInReleaseBuilds": true
+					}
+				}
+			]
+		]
+	}
 }
