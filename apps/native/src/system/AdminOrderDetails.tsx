@@ -1,7 +1,7 @@
 import {useRef, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
-import {NEButton, NEDropdownField, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NEFormActions, NESpinner} from '@northernexplorer/ui';
 import {OrderStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -58,6 +58,19 @@ export function AdminOrderDetails() {
 				},
 			],
 		});
+	};
+	const handleSubmit = async () => {
+		if (!order || operationInProgress.current || isOffline) return;
+		operationInProgress.current = true;
+		try {
+			const result = await updateStatus({id: order.id, status: draft?.id === order.id ? draft.status : order.status});
+			if (result?.success) {
+				alertStore.showAlert({message: 'Order updated successfully.', type: 'success'});
+				await refetch();
+			}
+		} finally {
+			operationInProgress.current = false;
+		}
 	};
 
 	return (
@@ -158,36 +171,17 @@ export function AdminOrderDetails() {
 								<Text style={localStyles.itemName}>Total: CAD {order.pricing.total.toFixed(2)}</Text>
 							</View>
 						)}
-						<NEButton
-							unstyled
-							style={[localStyles.saveButton, (isOffline || saving) && localStyles.saveButtonDisabled]}
-							disabled={isOffline || saving}
-							accessibilityRole="button"
-							onPress={async () => {
-								if (operationInProgress.current || isOffline) return;
-								operationInProgress.current = true;
-								try {
-									const result = await updateStatus({id: order.id, status: draft?.id === order.id ? draft.status : order.status});
-									if (result?.success) {
-										alertStore.showAlert({message: 'Order updated successfully.', type: 'success'});
-										await refetch();
-									}
-								} finally {
-									operationInProgress.current = false;
-								}
-							}}
-						>
-							<Text style={localStyles.saveButtonText}>{saving ? 'Saving...' : 'Save Order'}</Text>
-						</NEButton>
-						<NEButton
-							unstyled
-							style={[localStyles.deleteButton, (isOffline || saving) && localStyles.saveButtonDisabled]}
-							disabled={isOffline || saving}
-							accessibilityRole="button"
-							onPress={handleDelete}
-						>
-							<Text style={localStyles.deleteButtonText}>{deleting ? 'Deleting...' : 'Delete Order'}</Text>
-						</NEButton>
+						<NEFormActions
+							onCancel={() => router.push('/admin/orders')}
+							onSubmit={handleSubmit}
+							onDelete={handleDelete}
+							loading={saving}
+							submitLabel="Save Order"
+							submitDisabled={isOffline}
+							deleteLabel="Delete Order"
+							deleteLoading={deleting}
+							deleteDisabled={isOffline}
+						/>
 					</View>
 				</>
 			)}
@@ -216,10 +210,5 @@ const localStyles = StyleSheet.create({
 	itemDetails: {flex: 1, minWidth: 180, gap: 4},
 	itemName: {color: '#1e293b', fontSize: 15, fontWeight: '600'},
 	itemPrice: {color: '#334155', fontSize: 14, fontWeight: '600'},
-	saveButton: {alignSelf: 'flex-end', backgroundColor: '#0088cc', borderRadius: 6, paddingHorizontal: 20, paddingVertical: 12},
-	deleteButton: {alignSelf: 'flex-end', backgroundColor: '#dc2626', borderRadius: 6, paddingHorizontal: 20, paddingVertical: 12},
-	saveButtonDisabled: {opacity: 0.5},
-	saveButtonText: {color: '#fff', fontWeight: '600'},
-	deleteButtonText: {color: '#fff', fontWeight: '600'},
 	message: {fontSize: 14, color: '#b45309'},
 });
