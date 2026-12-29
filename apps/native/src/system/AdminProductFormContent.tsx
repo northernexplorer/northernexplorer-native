@@ -214,20 +214,14 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 			<NEFormActions
 				onCancel={() => router.push('/admin/products')}
 				onSubmit={handleSubmit}
+				onDelete={editing && product && loadedId === id ? handleDelete : undefined}
 				loading={saving}
 				submitLabel={editing ? 'Save Product' : 'Create Product'}
 				submitDisabled={isOffline || (editing && (!product || loadedId !== id))}
+				deleteLabel="Delete Product"
+				deleteLoading={deleting}
+				deleteDisabled={isOffline}
 			/>
-			{editing && product && loadedId === id && (
-				<NEButton
-					type="negative"
-					label="Delete Product"
-					style={styles.deleteButton}
-					onPress={handleDelete}
-					disabled={isOffline || saving}
-					loading={deleting}
-				/>
-			)}
 		</ScrollView>
 	);
 }
@@ -237,6 +231,5 @@ const styles = StyleSheet.create({
 	content: {padding: 24, paddingBottom: 32},
 	heading: {fontSize: 22, fontWeight: '700', color: '#111', marginVertical: 12},
 	formGroup: {gap: 16, marginVertical: 12},
-	deleteButton: {marginTop: 16},
 	message: {fontSize: 14, color: '#b45309', marginVertical: 8},
 });
