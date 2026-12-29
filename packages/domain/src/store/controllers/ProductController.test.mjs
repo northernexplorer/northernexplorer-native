@@ -16,6 +16,7 @@ const payload = {
 
 function setup(existing) {
 	const persisted = [];
+	const removed = [];
 	let flushes = 0;
 	let lookups = 0;
 	const em = {
@@ -32,9 +33,10 @@ function setup(existing) {
 				if (!existing || id !== existing.id) throw new Error('not found');
 				return existing;
 			},
+			remove: entity => removed.push(entity),
 		},
 	});
-	return {controller, persisted, stats: () => ({flushes, lookups})};
+	return {controller, persisted, removed, stats: () => ({flushes, lookups})};
 }
 
 test('admin creates and edits a product preserving decimal precision', async () => {
@@ -63,6 +65,7 @@ test('mutations reject unauthenticated and non-admin callers before accessing da
 		const {controller, persisted, stats} = setup();
 		await assert.rejects(controller.create(payload, auth));
 		await assert.rejects(controller.edit({id: 'missing', ...payload}, auth));
+		await assert.rejects(controller.delete({id: 'missing'}, auth));
 		assert.deepEqual(stats(), {flushes: 0, lookups: 0});
 		assert.equal(persisted.length, 0);
 	}
@@ -71,6 +74,22 @@ test('mutations reject unauthenticated and non-admin callers before accessing da
 test('edit rejects missing products without flushing', async () => {
 	const {controller, stats} = setup();
 	await assert.rejects(controller.edit({id: 'missing', ...payload}, admin), /not found/);
+	assert.deepEqual(stats(), {flushes: 0, lookups: 1});
+});
+
+test('admin deletes an existing product and flushes once', async () => {
+	const product = {...payload, id: 'product-1'};
+	const {controller, removed, stats} = setup(product);
+
+	assert.deepEqual(await controller.delete({id: product.id}, admin), {success: true});
+	assert.deepEqual(removed, [product]);
+	assert.deepEqual(stats(), {flushes: 1, lookups: 1});
+});
+
+test('delete rejects missing products without flushing', async () => {
+	const {controller, stats} = setup();
+
+	await assert.rejects(controller.delete({id: 'missing'}, admin), /not found/);
 	assert.deepEqual(stats(), {flushes: 0, lookups: 1});
 });
 
