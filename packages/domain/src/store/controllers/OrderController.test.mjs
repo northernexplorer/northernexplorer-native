@@ -166,3 +166,39 @@ test('only authenticated admins can change order status', async () => {
 	}
 	assert.equal(calls, 0);
 });
+
+test('only authenticated admins can delete orders', async () => {
+	const deletedIds = [];
+	const controller = new OrderController({order: {deleteById: async id => deletedIds.push(id)}});
+	const auth = {userId: 'admin', email: 'admin@example.com', roles: ['Admin'], ipAddress: '127.0.0.1'};
+	for (const invalid of [undefined, {...auth, roles: []}, {...auth, userId: undefined}, {...auth, email: undefined}]) {
+		await assert.rejects(controller.delete({id: 'order-1'}, invalid));
+	}
+	assert.deepEqual(deletedIds, []);
+	assert.deepEqual(await controller.delete({id: 'order-1'}, auth), {success: true});
+	assert.deepEqual(deletedIds, ['order-1']);
+});
+
+test('deleting an order removes its items and rejects missing orders', async () => {
+	const user = {id: 'user', firstName: 'A', lastName: 'B', username: 'ab', email: 'a@example.com'};
+	const order = new Order(user);
+	const item = new OrderItem(order, {id: 'product', name: 'Map', description: 'Paper map', price: '20.00', imageUrl: null}, 2);
+	order.items.getItems = () => [item];
+	const removed = [];
+	let flushes = 0;
+	const em = {
+		findOne: async (_entity, where) => (where.id === order.id ? order : null),
+		remove: entity => removed.push(entity),
+		flush: async () => flushes++,
+	};
+	const controller = new OrderController({order: new OrderRepository(em, Order)});
+	const auth = {userId: 'admin', email: 'admin@example.com', roles: ['Admin'], ipAddress: '127.0.0.1'};
+
+	assert.deepEqual(await controller.delete({id: order.id}, auth), {success: true});
+	assert.deepEqual(removed, [order]);
+	assert.deepEqual(order.items.getItems(), [item]);
+	assert.equal(flushes, 1);
+	await assert.rejects(controller.delete({id: 'missing'}, auth), /Order not found/);
+	assert.deepEqual(removed, [order]);
+	assert.equal(flushes, 1);
+});
