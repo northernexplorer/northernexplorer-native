@@ -57,4 +57,8 @@ export const OrderController = {
 		params: {} as {id: string; status: OrderStatusEnum},
 		response: {} as {success: boolean},
 	},
+	delete: {
+		params: {} as {id: string},
+		response: {} as {success: boolean},
+	},
 };
