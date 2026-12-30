@@ -6,6 +6,7 @@ import {RolesEnum} from '@northernexplorer/types';
 import {useApiMutation} from '~/core/useApiMutation';
 import {alertStore} from '~/core/alertStore';
 import {formStore} from '~/core/formStore';
+import {formatRoleLabel} from '~/user/roleLabels';
 
 export function showEditRolesForm(userId: string, username: string, initialRoles: RolesEnum[], onSaved: () => Promise<unknown>) {
 	const roleForm = () => (
@@ -63,7 +64,7 @@ function EditRolesForm({
 						onPress={() => setRoles(current => (current.includes(role) ? current.filter(item => item !== role) : [...current, role]))}
 					>
 						<Ionicons name={checked ? 'checkbox' : 'square-outline'} size={22} color="#0088cc" />
-						<Text style={roleStyles.text}>{role}</Text>
+						<Text style={roleStyles.text}>{formatRoleLabel(role)}</Text>
 					</NEButton>
 				);
 			})}
