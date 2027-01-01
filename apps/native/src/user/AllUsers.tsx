@@ -14,16 +14,18 @@ const limit = 20;
 export function AllUsers() {
 	const router = useRouter();
 	const authentication = useAuthentication();
-	const params = useLocalSearchParams<{page?: string}>();
+	const params = useLocalSearchParams<{page?: string; role?: string}>();
 	const page = Math.max(1, parseInt(params.page || '1', 10) || 1);
+	const role = Object.values(RolesEnum).find(value => value === params.role);
 
 	const offset = (page - 1) * limit;
 
-	const {data: users, loading} = useApiFetch('user', 'UserController', 'getAll', {
+	const {data: result, loading} = useApiFetch('user', 'UserController', 'getAllPaginated', {
 		limit,
 		offset,
+		role,
 	});
-	const {data: result} = useApiFetch('user', 'UserController', 'getAllPaginated', {limit, offset});
+	const users = result?.items;
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!authentication.roles?.includes(RolesEnum.Admin)) return <Redirect href="404" />;

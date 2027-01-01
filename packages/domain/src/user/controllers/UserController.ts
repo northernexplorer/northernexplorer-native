@@ -474,7 +474,7 @@ export class UserController extends BaseController {
 
 	getAll(params: Params<Route<'getAll'>>, auth?: AuthContext): Promise<Response<Route<'getAll'>>> {
 		this.permissionService.canAccessAdmin(auth);
-		return this.repos.user.getAll({limit: params.limit, offset: params.offset});
+		return this.repos.user.getAll({limit: params.limit, offset: params.offset, role: params.role});
 	}
 
 	getTopExplorers(params: Params<Route<'getTopExplorers'>>, auth?: AuthContext): Promise<Response<Route<'getTopExplorers'>>> {
@@ -484,7 +484,7 @@ export class UserController extends BaseController {
 
 	async getAllPaginated(params: Params<Route<'getAllPaginated'>>, auth?: AuthContext): Promise<Response<Route<'getAllPaginated'>>> {
 		const items = await this.getAll(params, auth);
-		const totalCount = await this.repos.user.count({});
+		const totalCount = await this.repos.user.countByRole(params.role);
 		return {items, totalCount};
 	}
 
