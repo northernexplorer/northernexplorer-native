@@ -6860,6 +6860,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-web-browser@npm:~58.1.0":
+  version: 58.1.0
+  resolution: "expo-web-browser@npm:58.1.0"
+  peerDependencies:
+    expo: "*"
+    react-native: "*"
+  checksum: 10c0/4c8f14b5d8f4bd083a3ceec11bfb5e432fcacf39c258760da9a7bcacfe2654c4e38f3fe070bf00addb27ac247917030832a24dc79273d1c05a18e3dc1d0d0677
+  languageName: node
+  linkType: hard
+
 "expo@npm:~58.1.5":
   version: 58.1.5
   resolution: "expo@npm:58.1.5"
@@ -9677,6 +9687,7 @@ __metadata:
     expo-location: "npm:~58.0.24"
     expo-router: "npm:~58.1.2"
     expo-splash-screen: "npm:~58.0.16"
+    expo-web-browser: "npm:~58.1.0"
     geojson: "npm:^0.5.0"
     maplibre-gl: "npm:^5.24.2"
     react: "npm:19.3.0"

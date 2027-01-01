@@ -97,7 +97,8 @@
 						"enableShrinkResourcesInReleaseBuilds": true
 					}
 				}
-			]
+			],
+			"expo-web-browser"
 		]
 	}
 }
