@@ -46,4 +46,12 @@ export class ProductController extends BaseController {
 		await this.flush();
 		return this.format(product);
 	}
+
+	async delete(params: Params<Route<'delete'>>, auth?: AuthContext): Promise<Response<Route<'delete'>>> {
+		this.permissionService.canAccessAdmin(auth);
+		const product = await this.repos.product.findOneOrFail({id: params.id});
+		this.repos.product.remove(product);
+		await this.flush();
+		return {success: true};
+	}
 }
