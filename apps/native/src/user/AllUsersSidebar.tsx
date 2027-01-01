@@ -1,6 +1,8 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams, useRouter} from 'expo-router';
 import {RolesEnum} from '@northernexplorer/types';
+import {NERadioOptions} from '@northernexplorer/ui';
+import {formatRoleLabel} from '~/user/roleLabels';
 
 export function AllUsersSidebar() {
 	const router = useRouter();
@@ -10,21 +12,17 @@ export function AllUsersSidebar() {
 	return (
 		<View style={styles.container}>
 			<Text style={styles.heading}>Filter by role</Text>
-			{[
-				{label: 'All', value: undefined},
-				{label: RolesEnum.Admin, value: RolesEnum.Admin},
-				{label: RolesEnum.FeaturePreview, value: RolesEnum.FeaturePreview},
-			].map(filter => (
-				<Pressable
-					key={filter.label}
-					accessibilityRole="button"
-					accessibilityState={{selected: role === filter.value}}
-					onPress={() => router.setParams({role: filter.value, page: undefined})}
-					style={[styles.filterButton, role === filter.value && styles.selectedFilterButton]}
-				>
-					<Text style={[styles.filterText, role === filter.value && styles.selectedFilterText]}>{filter.label}</Text>
-				</Pressable>
-			))}
+			<NERadioOptions
+				accessibilityLabel="Filter by role"
+				options={[
+					{label: 'All', value: ''},
+					{label: formatRoleLabel(RolesEnum.Admin), value: RolesEnum.Admin},
+					{label: formatRoleLabel(RolesEnum.FeaturePreview), value: RolesEnum.FeaturePreview},
+				]}
+				value={role ?? ''}
+				variant="plain"
+				onChange={value => router.setParams({role: value || undefined, page: undefined})}
+			/>
 		</View>
 	);
 }
@@ -41,25 +39,5 @@ const styles = StyleSheet.create({
 		letterSpacing: 0.8,
 		textTransform: 'uppercase',
 		marginBottom: 2,
-	},
-	filterButton: {
-		backgroundColor: '#f1f3f5',
-		borderRadius: 6,
-		paddingVertical: 10,
-		paddingHorizontal: 16,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	selectedFilterButton: {
-		backgroundColor: '#0088cc',
-	},
-	filterText: {
-		color: '#343a40',
-		fontSize: 14,
-		fontWeight: '600',
-		textAlign: 'center',
-	},
-	selectedFilterText: {
-		color: '#ffffff',
 	},
 });
