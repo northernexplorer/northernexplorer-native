@@ -7,6 +7,7 @@ import {Pagination} from '~/core/Pagination';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useApiFetch} from '~/core/useApiFetch';
 import {getSubscriptionColors} from '~/user/subscriptionColors';
+import {formatRoleLabel} from '~/user/roleLabels';
 
 const limit = 20;
 
@@ -52,7 +53,7 @@ export function AllUsers() {
 			key: 'role',
 			title: 'Role',
 			flex: 2,
-			render: user => <Text style={styles.roleText}>{user.roles?.join(', ')}</Text>,
+			render: user => <Text style={styles.roleText}>{user.roles?.map(formatRoleLabel).join(', ')}</Text>,
 		},
 		{
 			key: 'status',

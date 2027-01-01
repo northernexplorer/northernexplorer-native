@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
 import {NEButton, NEDropdownField, NEFormActions, NEFormField, NESpinner, NETextAreaField} from '@northernexplorer/ui';
@@ -36,8 +36,10 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 	const {data, loading, refetch} = useApiFetch('store', 'ProductController', 'getAll', editing && isAdmin ? {} : null);
 	const {mutate: createProduct, loading: creating} = useApiMutation('store', 'ProductController', 'create');
 	const {mutate: editProduct, loading: updating} = useApiMutation('store', 'ProductController', 'edit');
+	const {mutate: deleteProduct, loading: deleting} = useApiMutation('store', 'ProductController', 'delete');
+	const operationInProgress = useRef(false);
 	const product = editing ? data?.find(item => item.id === id) : undefined;
-	const saving = creating || updating;
+	const saving = creating || updating || deleting;
 	useBrowserTitle(product ? `Edit ${product.name}` : undefined, editing ? 'Edit Product' : 'Add Product');
 
 	useEffect(() => {
@@ -67,7 +69,7 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 	};
 
 	const handleSubmit = async () => {
-		if (saving || isOffline || (editing && (!product || loadedId !== id))) return;
+		if (operationInProgress.current || saving || isOffline || (editing && (!product || loadedId !== id))) return;
 		const nextErrors: Partial<Record<Fields, string>> = {};
 		if (!values.name.trim()) nextErrors.name = 'Name is required.';
 		if (!values.description.trim()) nextErrors.description = 'Description is required.';
@@ -90,17 +92,51 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 			status: values.status as StatusEnum,
 			inventoryCount: Number(values.inventoryCount),
 		};
-		const result = editing ? await editProduct({id, ...input}) : await createProduct(input);
-		if (result) {
-			alertStore.showAlert({message: editing ? 'Product updated successfully.' : 'Product created successfully.', type: 'success'});
-			router.replace('/admin/products');
+		operationInProgress.current = true;
+		try {
+			const result = editing ? await editProduct({id, ...input}) : await createProduct(input);
+			if (result) {
+				alertStore.showAlert({message: editing ? 'Product updated successfully.' : 'Product created successfully.', type: 'success'});
+				router.replace('/admin/products');
+			}
+		} finally {
+			operationInProgress.current = false;
 		}
+	};
+
+	const handleDelete = () => {
+		if (!product || !editing || operationInProgress.current || saving || isOffline || loadedId !== id) return;
+		alertStore.showAlert({
+			title: 'Delete Product',
+			message: `Are you sure you want to permanently delete "${product.name}"? It will be removed from existing carts, but completed order history will remain unchanged.`,
+			type: 'warning',
+			buttons: [
+				{text: 'Cancel', style: 'cancel'},
+				{
+					text: 'Delete',
+					style: 'destructive',
+					onPress: async () => {
+						if (operationInProgress.current) return;
+						operationInProgress.current = true;
+						try {
+							const result = await deleteProduct({id});
+							if (result?.success) {
+								alertStore.showAlert({message: 'Product deleted successfully.', type: 'success'});
+								router.replace('/admin/products');
+							}
+						} finally {
+							operationInProgress.current = false;
+						}
+					},
+				},
+			],
+		});
 	};
 
 	return (
 		<ScrollView style={styles.container} contentContainerStyle={styles.content}>
 			<Text style={styles.heading}>{editing ? 'Edit Product' : 'Add Product'}</Text>
-			{isOffline && <Text style={styles.message}>Offline. Reconnect to save changes.</Text>}
+			{isOffline && <Text style={styles.message}>Offline. Reconnect to save changes or delete products.</Text>}
 			{editing && !data && (
 				<NEButton unstyled onPress={refetch}>
 					<Text style={styles.message}>Products unavailable. Retry</Text>
@@ -178,9 +214,13 @@ export function AdminProductForm({editing}: {editing: boolean}) {
 			<NEFormActions
 				onCancel={() => router.push('/admin/products')}
 				onSubmit={handleSubmit}
+				onDelete={editing && product && loadedId === id ? handleDelete : undefined}
 				loading={saving}
 				submitLabel={editing ? 'Save Product' : 'Create Product'}
 				submitDisabled={isOffline || (editing && (!product || loadedId !== id))}
+				deleteLabel="Delete Product"
+				deleteLoading={deleting}
+				deleteDisabled={isOffline}
 			/>
 		</ScrollView>
 	);

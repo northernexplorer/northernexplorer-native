@@ -8,6 +8,7 @@ import styles from '~/user/styles';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {ProfileField, ProfileSection} from '~/user/Profile/components/ProfileSection';
+import {formatRoleLabel} from '~/user/roleLabels';
 
 type Props = {
 	username: string;
@@ -32,7 +33,7 @@ export function ProfileDetails({username}: Props) {
 			<ProfileField label="Score" value={data.score} />
 			<ProfileField label="Status" value={data.isActive ? 'Active' : 'Inactive'} />
 			<ProfileField label="Registered On" value={formatDate(data.createdAt)} />
-			{isAdmin && <ProfileField label="Roles" value={data.roles?.join(', ')} />}
+			{isAdmin && <ProfileField label="Roles" value={data.roles?.map(formatRoleLabel).join(', ')} />}
 			{(isOwner || isAdmin) && (
 				<Link href={`/user/${username}/edit-profile`} asChild>
 					<NEButton unstyled primitive="pressable" style={StyleSheet.flatten([styles.button, {marginTop: 16}])}>

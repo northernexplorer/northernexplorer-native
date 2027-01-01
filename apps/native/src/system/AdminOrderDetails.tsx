@@ -1,7 +1,7 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
-import {Redirect, useLocalSearchParams} from 'expo-router';
-import {NEButton, NEDropdownField, NESpinner} from '@northernexplorer/ui';
+import {Redirect, useLocalSearchParams, useRouter} from 'expo-router';
+import {NEButton, NEDropdownField, NEFormActions, NESpinner} from '@northernexplorer/ui';
 import {OrderStatusEnum, RolesEnum} from '@northernexplorer/types';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
@@ -13,19 +13,66 @@ import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 const statusOptions = Object.values(OrderStatusEnum).map(status => ({label: status, value: status}));
 
 export function AdminOrderDetails() {
+	const router = useRouter();
 	const {id} = useLocalSearchParams<{id: string}>();
 	const authentication = useAuthentication();
 	const isAdmin = Boolean(authentication?.roles?.includes(RolesEnum.Admin));
 	const {isOffline} = useIsOffline();
 	const {data, loading, refetch} = useApiFetch('store', 'OrderController', 'getAll', isAdmin ? {} : null);
-	const {mutate: updateStatus, loading: saving} = useApiMutation('store', 'OrderController', 'updateStatus');
+	const {mutate: updateStatus, loading: updating} = useApiMutation('store', 'OrderController', 'updateStatus');
+	const {mutate: deleteOrder, loading: deleting} = useApiMutation('store', 'OrderController', 'delete');
 	const [draft, setDraft] = useState<{id: string; status: OrderStatusEnum} | null>(null);
+	const operationInProgress = useRef(false);
+	const saving = updating || deleting;
 
 	if (!authentication) return <Redirect href="/user/login" />;
 	if (!isAdmin) return <Redirect href="404" />;
 	if (loading && !data && !isOffline) return <NESpinner />;
 
 	const order = data?.find(item => item.id === id);
+	const handleDelete = () => {
+		if (!order || isOffline || saving || operationInProgress.current) return;
+		alertStore.showAlert({
+			title: 'Delete Order',
+			message:
+				'Are you sure you want to permanently delete this order and all of its items? This does not cancel or refund any Square payment.',
+			type: 'warning',
+			buttons: [
+				{text: 'Cancel', style: 'cancel'},
+				{
+					text: 'Delete',
+					style: 'destructive',
+					onPress: async () => {
+						if (operationInProgress.current) return;
+						operationInProgress.current = true;
+						try {
+							const result = await deleteOrder({id: order.id});
+							if (result?.success) {
+								alertStore.showAlert({message: 'Order deleted successfully.', type: 'success'});
+								router.replace('/admin/orders');
+							}
+						} finally {
+							operationInProgress.current = false;
+						}
+					},
+				},
+			],
+		});
+	};
+	const handleSubmit = async () => {
+		if (!order || operationInProgress.current || isOffline) return;
+		operationInProgress.current = true;
+		try {
+			const result = await updateStatus({id: order.id, status: draft?.id === order.id ? draft.status : order.status});
+			if (result?.success) {
+				alertStore.showAlert({message: 'Order updated successfully.', type: 'success'});
+				await refetch();
+			}
+		} finally {
+			operationInProgress.current = false;
+		}
+	};
+
 	return (
 		<ScrollView style={localStyles.container} contentContainerStyle={localStyles.content}>
 			{isOffline && <Text style={localStyles.message}>Offline. Orders may be out of date.</Text>}
@@ -124,21 +171,17 @@ export function AdminOrderDetails() {
 								<Text style={localStyles.itemName}>Total: CAD {order.pricing.total.toFixed(2)}</Text>
 							</View>
 						)}
-						<NEButton
-							unstyled
-							style={[localStyles.saveButton, (isOffline || saving) && localStyles.saveButtonDisabled]}
-							disabled={isOffline || saving}
-							accessibilityRole="button"
-							onPress={async () => {
-								const result = await updateStatus({id: order.id, status: draft?.id === order.id ? draft.status : order.status});
-								if (result?.success) {
-									alertStore.showAlert({message: 'Order updated successfully.', type: 'success'});
-									await refetch();
-								}
-							}}
-						>
-							<Text style={localStyles.saveButtonText}>{saving ? 'Saving...' : 'Save Order'}</Text>
-						</NEButton>
+						<NEFormActions
+							onCancel={() => router.push('/admin/orders')}
+							onSubmit={handleSubmit}
+							onDelete={handleDelete}
+							loading={saving}
+							submitLabel="Save Order"
+							submitDisabled={isOffline}
+							deleteLabel="Delete Order"
+							deleteLoading={deleting}
+							deleteDisabled={isOffline}
+						/>
 					</View>
 				</>
 			)}
@@ -167,8 +210,5 @@ const localStyles = StyleSheet.create({
 	itemDetails: {flex: 1, minWidth: 180, gap: 4},
 	itemName: {color: '#1e293b', fontSize: 15, fontWeight: '600'},
 	itemPrice: {color: '#334155', fontSize: 14, fontWeight: '600'},
-	saveButton: {alignSelf: 'flex-end', backgroundColor: '#0088cc', borderRadius: 6, paddingHorizontal: 20, paddingVertical: 12},
-	saveButtonDisabled: {opacity: 0.5},
-	saveButtonText: {color: '#fff', fontWeight: '600'},
 	message: {fontSize: 14, color: '#b45309'},
 });

@@ -25,4 +25,11 @@ export class OrderController extends BaseController {
 		await this.repos.order.updateStatus(params.id, params.status);
 		return {success: true};
 	}
+
+	async delete(params: Params<Route<'delete'>>, auth?: AuthContext): Promise<Response<Route<'delete'>>> {
+		this.permissionService.isLoggedIn(auth);
+		this.permissionService.canAccessAdmin(auth);
+		await this.repos.order.deleteById(params.id);
+		return {success: true};
+	}
 }

@@ -1,16 +1,32 @@
-import {Image, Linking, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Image, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Link} from 'expo-router';
 import {useEffect, useRef, useState} from 'react';
 import {StatusEnum} from '@northernexplorer/types';
-import {NEButton, NESpinner} from '@northernexplorer/ui';
+import {NEButton, NEDropdownField, NESpinner} from '@northernexplorer/ui';
 import {useApiFetch} from '~/core/useApiFetch';
 import {useApiMutation} from '~/core/useApiMutation';
 import {useIsOffline} from '~/core/ConnectivityContext';
 import {useAuthentication} from '~/user/state/authentication/useAuthentication';
 import {useIsLoggedIn} from '~/user/state/authentication/useIsLoggedIn';
 import {useCart} from '~/store/CartState';
+import {openCheckoutUrl} from '~/store/checkoutNavigation';
 
 const emptyAddress = {fullName: '', line1: '', line2: '', city: '', region: '', postalCode: '', country: 'Canada'};
+const provinceTerritoryOptions = [
+	'Alberta',
+	'British Columbia',
+	'Manitoba',
+	'New Brunswick',
+	'Newfoundland and Labrador',
+	'Northwest Territories',
+	'Nova Scotia',
+	'Nunavut',
+	'Ontario',
+	'Prince Edward Island',
+	'Quebec',
+	'Saskatchewan',
+	'Yukon',
+].map(name => ({label: name, value: name}));
 const addressFields: {key: keyof typeof emptyAddress; label: string; required: boolean}[] = [
 	{key: 'fullName', label: 'Full name', required: true},
 	{key: 'line1', label: 'Address line 1', required: true},
@@ -68,7 +84,7 @@ export function Cart() {
 			if (order) {
 				setCompletedOrder({id: order.id, userId: authentication.userId, paymentUrl: order.paymentUrl});
 				await refetchCart();
-				if (order.paymentUrl) void Linking.openURL(order.paymentUrl).catch(() => undefined);
+				if (order.paymentUrl) void openCheckoutUrl(order.paymentUrl).catch(() => undefined);
 			}
 		} finally {
 			checkoutPending.current = false;
@@ -120,7 +136,7 @@ export function Cart() {
 					<NEButton
 						unstyled
 						primitive="pressable"
-						onPress={() => void Linking.openURL(completedOrder.paymentUrl!).catch(() => undefined)}
+						onPress={() => void openCheckoutUrl(completedOrder.paymentUrl!).catch(() => undefined)}
 						accessibilityRole="link"
 						style={styles.primaryLink}
 					>
@@ -328,18 +344,30 @@ export function Cart() {
 			</View>
 			<View style={styles.checkoutSection}>
 				<Text style={styles.checkoutTitle}>Shipping address</Text>
-				{addressFields.map(field => (
-					<View key={field.key} style={styles.addressField}>
-						<Text style={styles.addressLabel}>{field.label}</Text>
-						<TextInput
-							style={styles.addressInput}
-							accessibilityLabel={field.label}
-							value={shippingAddress[field.key]}
-							onChangeText={value => setShippingAddress(current => ({...current, [field.key]: value}))}
-							editable={!busy}
+				{addressFields.map(field =>
+					field.key === 'region' ? (
+						<NEDropdownField<'region', string>
+							key={field.key}
+							fieldName="region"
+							label={field.label}
+							value={shippingAddress.region}
+							options={provinceTerritoryOptions}
+							updateField={(_, value) => setShippingAddress(current => ({...current, region: value}))}
+							disabled={busy}
 						/>
-					</View>
-				))}
+					) : (
+						<View key={field.key} style={styles.addressField}>
+							<Text style={styles.addressLabel}>{field.label}</Text>
+							<TextInput
+								style={styles.addressInput}
+								accessibilityLabel={field.label}
+								value={shippingAddress[field.key]}
+								onChangeText={value => setShippingAddress(current => ({...current, [field.key]: value}))}
+								editable={!busy}
+							/>
+						</View>
+					),
+				)}
 				{shippingAddress.postalCode.length > 0 && !postalCodePattern.test(shippingAddress.postalCode.trim()) && (
 					<Text>Enter a valid Canadian postal code.</Text>
 				)}
